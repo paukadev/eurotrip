@@ -39,11 +39,12 @@
       "translados": [
         {
           "modo": "trem",
-          "partida": "Berlin",
+          "partida": "Berlin Hbf",
           "chegada": "Praga",
-          "horario": "Parte da manha 4 horas de viagem ",
-          "valor": 350,
-          "status": "pendente"
+          "horario": "02/01 06:23 → 10:21 (Praha-Holešovice) · RJ 251 · vagão 257, lugares 84–87",
+          "valor": 141.96,
+          "moeda": "EUR",
+          "status": "comprado"
         }
       ],
       "roteiro": [
@@ -73,8 +74,17 @@
           "status": "Gratuito",
           "valor": 0,
           "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-02",
+          "horario": "06:23",
+          "titulo": "Trem RJ 251 Berlin Hbf → Praga (vagão 257, lugares 84–87)",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "EUR"
         }
-      ]     
+      ]
     },
     {
       "name": "Praga",
@@ -96,14 +106,33 @@
       "translados": [
         {
           "modo": "trem",
-          "partida": "Praga",
+          "partida": "Praha hl.n.",
           "chegada": "Viena",
-          "horario": "Horaria da manhã 4 horas de viagem",
-          "valor": 300,
-          "status": "pendente"
+          "horario": "06/01 06:36 → 10:54 (Wien Hbf) · RJ 53 · lugares 94–97 (inclui reserva EUR 14)",
+          "valor": 81.6,
+          "moeda": "EUR",
+          "status": "comprado"
         }
       ],
       "roteiro": [
+        {
+          "data": "2027-01-02",
+          "horario": "10:21",
+          "titulo": "Chegada em Praga (Praha-Holešovice) – trem RJ 251",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-06",
+          "horario": "06:36",
+          "titulo": "Trem RJ 53 Praha hl.n. → Viena (lugares 94–97)",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "EUR"
+        },
         {
           "data": "2027-01-02",
           "horario": "15:00",
@@ -151,13 +180,33 @@
         },
         {
           "modo": "trem",
-          "partida": "Viena",
+          "partida": "Wien Hbf",
           "chegada": "Budapeste",
-          "horario": "2027-01-10T10:15",
-          "status": "pendente"
+          "horario": "10/01 09:40 → 12:35 (Budapest-Keleti) · RJX 269 · lugares 64–67",
+          "valor": 89.6,
+          "moeda": "EUR",
+          "status": "comprado"
         }
       ],
-      "roteiro": [        
+      "roteiro": [
+        {
+          "data": "2027-01-06",
+          "horario": "10:54",
+          "titulo": "Chegada em Viena (Wien Hbf) – trem RJ 53",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-10",
+          "horario": "09:40",
+          "titulo": "Trem RJX 269 Wien Hbf → Budapeste (lugares 64–67)",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "EUR"
+        },
         {
           "data": "2027-01-06",
           "horario": "15:00",
@@ -197,15 +246,34 @@
       ],
       "translados": [
         {
-          "modo": "Voo",
-          "partida": "Budapeste",
+          "modo": "ônibus",
+          "partida": "Budapest Mexikói út",
           "chegada": "Cracóvia",
-          "horario": "2027-01-14T09:15",
-          "valor": 1100,
-          "status": "pendente"
+          "horario": "13/01 23:35 → 14/01 06:25 (Kraków MDA, plataforma G14–G17) · FlixBus N911 · lugares 10C, 10D, 11C, 11D",
+          "valor": 428.95,
+          "moeda": "BRL",
+          "status": "comprado"
         }
       ],
       "roteiro": [
+        {
+          "data": "2027-01-10",
+          "horario": "12:35",
+          "titulo": "Chegada em Budapeste (Keleti) – trem RJX 269",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-13",
+          "horario": "23:35",
+          "titulo": "FlixBus N911 Budapest Mexikói út → Cracóvia (lugares 10C, 10D, 11C, 11D)",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "BRL"
+        },
         {
           "data": "2027-01-10",
           "horario": "15:00",
@@ -245,14 +313,34 @@
       "translados": [
         {
           "modo": "trem",
-          "partida": "Cracovia",
+          "partida": "Kraków Główny",
           "chegada": "Berlin",
-          "horario": "Saida noturna para chegar outro dia",
-          "valor": 600,
-          "status": "pendente"
+          "horario": "16/01 21:28 → 17/01 06:07 (Berlin Hbf) · EC 430 · vagão 16, lugares 61, 62, 63, 68",
+          "valor": 159.96,
+          "moeda": "EUR",
+          "status": "comprado"
         }
       ],
-      "roteiro": []
+      "roteiro": [
+        {
+          "data": "2027-01-14",
+          "horario": "06:25",
+          "titulo": "Chegada em Cracóvia (MDA Bus Station) – FlixBus N911",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "BRL"
+        },
+        {
+          "data": "2027-01-16",
+          "horario": "21:28",
+          "titulo": "Trem noturno EC 430 Kraków Główny → Berlin (vagão 16, lugares 61, 62, 63, 68)",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "EUR"
+        }
+      ]
     },
     {
       "name": "Berlin",
@@ -272,7 +360,17 @@
         }
       ],
       "translados": [],
-      "roteiro": []
+      "roteiro": [
+        {
+          "data": "2027-01-17",
+          "horario": "06:07",
+          "titulo": "Chegada em Berlin Hbf – trem EC 430",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "EUR"
+        }
+      ]
     }
   ]
 }
