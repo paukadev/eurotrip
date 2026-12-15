@@ -194,7 +194,8 @@ export function groupItineraryByDay(stay: Stay): DayGroup[] {
     const totalDays = Math.max(diffInDays(stay.startDate, stay.endDate) + 1, 0);
     for (let i = 0; i < totalDays; i += 1) {
       const date = addDays(stay.startDate, i);
-      const group: DayGroup = { date, label: `Dia ${i + 1}`, activities: [], outOfRange: false };
+      const label = `${String(date.day).padStart(2, "0")}/${String(date.month).padStart(2, "0")}`;
+      const group: DayGroup = { date, label, activities: [], outOfRange: false };
       groups.push(group);
       groupByKey.set(`${date.year}-${date.month}-${date.day}`, group);
     }

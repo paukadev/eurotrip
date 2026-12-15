@@ -84,10 +84,10 @@ test.describe("Itinerary by day", () => {
     await page.goto("/");
     await page.getByTestId("timeline-list").getByRole("link", { name: /praga/i }).click();
 
-    await expect(page.getByRole("heading", { name: "Dia 1" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "24/12" })).toBeVisible();
     await expect(page.getByText(/relogio astronomico|relógio astronômico/i)).toBeVisible();
 
-    await expect(page.getByRole("heading", { name: "Dia 2" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "25/12" })).toBeVisible();
     await expect(page.getByText("Livre.")).toBeVisible();
   });
 });
