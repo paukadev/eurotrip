@@ -7,3 +7,9 @@ dist-ssr
 .env
 test-results
 playwright-report
+
+# Documentos pessoais da viagem (bilhetes, vouchers, seguro)
+docs/*.pdf
+docs/*.jpeg
+docs/*.jpg
+docs/*.png
