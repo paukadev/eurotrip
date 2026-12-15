@@ -358,6 +358,15 @@
           "moeda": "EUR"
         },
         {
+          "data": "2027-01-15",
+          "horario": "08:00",
+          "titulo": "Tour Auschwitz-Birkenau",
+          "tipo": "atracao",
+          "status": "comprado",
+          "valor": 918.33,
+          "moeda": "BRL"
+        },
+        {
           "data": "2027-01-16",
           "horario": "12:00",
           "titulo": "Check-out no hotel",
