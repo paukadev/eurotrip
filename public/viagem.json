@@ -106,6 +106,13 @@
       "translados": [
         {
           "modo": "trem",
+          "partida": "Praga",
+          "chegada": "Pilsen",
+          "horario": "05/01 manhã — chegar antes das 11:00 (tour Pilsner Urquell) · ~1h30 de viagem",
+          "status": "pendente"
+        },
+        {
+          "modo": "trem",
           "partida": "Praha hl.n.",
           "chegada": "Viena",
           "horario": "06/01 06:36 → 10:54 (Wien Hbf) · RJ 53 · lugares 94–97 (inclui reserva EUR 14)",
@@ -123,6 +130,15 @@
           "status": "comprado",
           "valor": 0,
           "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-05",
+          "horario": "11:00",
+          "titulo": "Tour Experiência Pilsner Urquell (Pilsen, República Tcheca)",
+          "tipo": "atracao",
+          "status": "comprado",
+          "valor": 641.45,
+          "moeda": "BRL"
         },
         {
           "data": "2027-01-06",
@@ -301,13 +317,14 @@
       "coordenadas": { "lat": 50.0755, "lon": 14.4378 },
       "hospedagens": [
         {
-          "nome": "A definir",
-          "endereco": "",
-          "checkin": "2027-01-14",  
+          "nome": "ibis Krakow Stare Miasto",
+          "endereco": "Ul. Pawia 15, Cracóvia, Polônia",
+          "checkin": "2027-01-14",
           "checkout": "2027-01-16",
-          "status": "pendente",
-          "valor": 0,
-          "moeda": "BRL"
+          "status": "comprado",
+          "valor": 560.16,
+          "moeda": "BRL",
+          "mapa": "https://www.google.com/maps/search/?api=1&query=ibis%20Krakow%20Stare%20Miasto,%20Ul.%20Pawia%2015,%2050.070725,19.945472&hl=pt"
         }
       ],
       "translados": [
@@ -330,6 +347,24 @@
           "status": "comprado",
           "valor": 0,
           "moeda": "BRL"
+        },
+        {
+          "data": "2027-01-14",
+          "horario": "15:00",
+          "titulo": "Check-in no hotel",
+          "tipo": "viagem",
+          "status": "Gratuito",
+          "valor": 0,
+          "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-16",
+          "horario": "12:00",
+          "titulo": "Check-out no hotel",
+          "tipo": "viagem",
+          "status": "Gratuito",
+          "valor": 0,
+          "moeda": "EUR"
         },
         {
           "data": "2027-01-16",
