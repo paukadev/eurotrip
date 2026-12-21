@@ -11,3 +11,16 @@
   border: 1px solid var(--border-1);
   border-radius: var(--r-2);
 }
+
+.aviso {
+  max-width: 64rem;
+  margin: var(--sp-3) auto 0;
+  padding: var(--sp-2) var(--sp-4);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-align: center;
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-2);
+}
