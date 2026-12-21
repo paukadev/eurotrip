@@ -155,10 +155,14 @@ function Formulario({ casais }: { casais: string[] }) {
         <span>Descrição</span>
         <input value={descricao} maxLength={120} onChange={(e) => setDescricao(e.target.value)} />
       </label>
-      {erro && <p className={styles.erro}>{erro}</p>}
       <button type="submit" className={styles.botao} disabled={salvando}>
         {salvando ? "Salvando…" : "Incluir"}
       </button>
+      {erro && (
+        <p className={styles.erro} role="alert">
+          {erro}
+        </p>
+      )}
     </form>
   );
 }
@@ -178,7 +182,11 @@ function Lista({ gastos }: { gastos: Gasto[] }) {
 
   return (
     <>
-      {erro && <p className={styles.erro}>{erro}</p>}
+      {erro && (
+        <p className={styles.erro} role="alert">
+          {erro}
+        </p>
+      )}
       <ul className={styles.lista}>
         {gastos.map((gasto) => (
           <li key={gasto.id} className={styles.item} data-testid="financeiro-item">
