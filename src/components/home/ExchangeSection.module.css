@@ -97,13 +97,73 @@
   color: var(--text-muted);
 }
 
+/* --- Loading: the loaded layout's silhouette, in the inset style --- */
 .skeleton {
-  height: 12rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.skeletonPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-1);
+}
+
+.skeletonPills .skeletonBlock {
+  width: 5.5rem;
+  height: 2.1rem;
+}
+
+.skeletonBlock {
+  display: block;
   border-radius: var(--r-1);
   background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  animation: skeletonPulse 1.6s ease-in-out infinite;
+}
+
+.skeletonHeadline {
+  width: min(14rem, 60%);
+  height: 1.75rem;
+}
+
+/* same box as the chart: RateChart's 320x132 viewBox, inset panel */
+.skeletonChart {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-muted);
-  font-size: 0.85rem;
+  aspect-ratio: 320 / 132;
+  margin-top: var(--sp-2);
+  border: 1px dashed var(--border-3);
+  border-radius: var(--r-1);
+  background: var(--surface-inset);
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+@keyframes skeletonPulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonBlock {
+    animation: none;
+  }
+}
+
+/* Touch: currency pills and period toggles reach a 44px target */
+@media (max-width: 40rem), (pointer: coarse) {
+  .tab,
+  .period {
+    min-height: 2.75rem;
+  }
+
+  .period {
+    min-width: 2.75rem;
+  }
 }
