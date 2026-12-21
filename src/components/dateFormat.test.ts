@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isoDate,
   formatWeekdayDateRange,
   formatWeekdayDayMonth,
   isSameCalendarDate,
@@ -30,5 +31,11 @@ describe("dateFormat — weekdays", () => {
     expect(isSameCalendarDate(d(2027, 1, 2), d(2027, 1, 2))).toBe(true);
     expect(isSameCalendarDate(d(2027, 1, 2), d(2027, 1, 3))).toBe(false);
     expect(isSameCalendarDate(undefined, d(2027, 1, 2))).toBe(false);
+  });
+});
+
+describe("dateFormat — ISO", () => {
+  it("formats an ISO date for <time dateTime>", () => {
+    expect(isoDate(d(2027, 1, 2))).toBe("2027-01-02");
   });
 });

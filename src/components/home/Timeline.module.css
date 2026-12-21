@@ -38,18 +38,22 @@
   );
 }
 
+/* A station card: [city · dates · nights] [pending dots] [chevron] */
 .item {
   position: relative;
-  display: block;
-  padding: 0.65rem 0.85rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  min-height: 2.75rem;
+  padding: 0.65rem 0.6rem 0.65rem 0.85rem;
   border: 1px solid var(--border-1);
   border-radius: var(--r-1);
   background: var(--surface-1);
   color: var(--text-2);
   transition:
     background 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.15s ease;
+    border-color 0.15s ease;
 }
 
 /* the station node sitting on the rail */
@@ -57,7 +61,7 @@
   content: "";
   position: absolute;
   left: -1.6rem;
-  top: 0.85rem;
+  top: 0.95rem;
   width: 0.7rem;
   height: 0.7rem;
   border-radius: 50%;
@@ -76,10 +80,23 @@
 }
 
 /* the stop "lights up" on hover — warm lamplight */
-.item:hover::before {
+.item:hover::before,
+.current::before {
   background: var(--accent);
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-dim), 0 0 12px var(--accent-glow);
+}
+
+/* today's city: the station stays lit, the card carries the lamp's edge */
+.current {
+  border-color: var(--accent-border);
+  background:
+    linear-gradient(90deg, var(--accent-dim), transparent 60%),
+    var(--surface-1);
+}
+
+.body {
+  min-width: 0;
 }
 
 .name {
@@ -90,7 +107,9 @@
 .dates {
   font-family: var(--font-mono);
   font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-3);
+  white-space: nowrap;
 }
 
 .nights {
@@ -98,4 +117,87 @@
   font-size: 0.8rem;
   color: var(--accent);
   white-space: nowrap;
+}
+
+.here {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+  white-space: nowrap;
+}
+
+/* --- Pending items: one unlit (dashed) lamp per item still to buy --- */
+.dots {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dotRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 1px dashed var(--text-3);
+}
+
+.more {
+  margin-left: 0.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+/* --- "Opens the city" affordance --- */
+.chevron {
+  grid-column: 3;
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-3);
+  transition:
+    transform 0.15s ease,
+    color 0.15s ease;
+}
+
+.item:hover .chevron {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
+.warning {
+  grid-column: 1 / -1;
+}
+
+/* Narrow: dates drop under the city name, so the dash separator goes away */
+@media (max-width: 30rem) {
+  .meta {
+    display: block;
+  }
+
+  .sep {
+    display: none;
+  }
+}
+
+.warning > * {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .item::before,
+  .chevron {
+    transition: none;
+  }
+
+  .item:hover .chevron {
+    transform: none;
+  }
 }

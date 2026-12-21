@@ -1,6 +1,6 @@
 import { Suspense, lazy } from "react";
 import { todayCalendarDate } from "../data/calendar";
-import { countdownState, orderedStays, tripDuration } from "../data/derive";
+import { countdownState, currentStay, orderedStays, tripDuration, tripMilestone } from "../data/derive";
 import { useTrip } from "../app/TripProvider";
 import { CountdownBanner } from "../components/home/CountdownBanner";
 import { Timeline } from "../components/home/Timeline";
@@ -18,19 +18,22 @@ export function HomePage() {
   if (!result.ok) return null;
   const { trip } = result;
 
+  const today = todayCalendarDate();
   const ordered = orderedStays(trip.stays);
   const duration = tripDuration(trip.stays);
-  const countdown = countdownState(trip, todayCalendarDate());
+  const countdown = countdownState(trip, today);
+  const milestone = tripMilestone(trip, today);
+  const current = countdown.phase === "during" ? currentStay(trip.stays, today) : undefined;
 
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
         <p className={styles.eyebrow}>Roteiro de fim de ano</p>
         <h1>{trip.title}</h1>
-        <CountdownBanner state={countdown} />
+        <CountdownBanner state={countdown} milestone={milestone} />
       </header>
 
-      <Timeline stays={ordered} totalDuration={duration} />
+      <Timeline stays={ordered} totalDuration={duration} currentSlug={current?.slug} />
       <ExchangeSection />
       <Suspense fallback={null}>
         <FinanceSection />

@@ -100,6 +100,91 @@ export function countdownState(trip: Trip, today: CalendarDate): CountdownState 
   return { phase: "after" };
 }
 
+// --- Milestones (what is next on the trip) -------------------------------
+
+export interface StayArrival {
+  slug: string;
+  name: string;
+  date?: CalendarDate;
+  /** Raw itinerary time ("16:50") when the arrival day has a timed item. */
+  time?: string;
+}
+
+const ARRIVAL_TITLE = /^chegada\b/i;
+
+/**
+ * When the traveller reaches a stay. Looks at the timed itinerary items on the
+ * stay's first day (or, without a start date, the earliest dated day): an item
+ * titled "Chegada…" wins, otherwise the earliest timed item. With no timed item
+ * that day, only the start date is known.
+ */
+export function stayArrival(stay: Stay): StayArrival {
+  const base = { slug: stay.slug, name: stay.name };
+  const timed = stay.itinerary
+    .filter((activity) => activity.date && activity.time)
+    .sort((a, b) => {
+      const byDate = calendarDateToUTCMillis(a.date!) - calendarDateToUTCMillis(b.date!);
+      if (byDate !== 0) return byDate;
+      return a.time! < b.time! ? -1 : a.time! > b.time! ? 1 : 0;
+    });
+
+  const day = stay.startDate ?? timed[0]?.date;
+  if (!day) return base;
+
+  const sameDay = timed.filter((activity) => calendarDateToUTCMillis(activity.date!) === calendarDateToUTCMillis(day));
+  const pick = sameDay.find((activity) => ARRIVAL_TITLE.test(activity.title.trim())) ?? sameDay[0];
+  return { ...base, date: day, time: pick?.time?.trim() };
+}
+
+/**
+ * The stay the traveller is in on `today`: the latest-starting stay whose range
+ * contains today (on a travel day the destination wins over the origin).
+ */
+export function currentStay(stays: Stay[], today: CalendarDate): Stay | undefined {
+  const todayMillis = calendarDateToUTCMillis(today);
+  let found: Stay | undefined;
+  for (const stay of orderedStays(stays)) {
+    if (!stay.startDate) continue;
+    const end = stay.endDate ?? stay.startDate;
+    if (calendarDateToUTCMillis(stay.startDate) <= todayMillis && todayMillis <= calendarDateToUTCMillis(end)) {
+      found = stay;
+    }
+  }
+  return found;
+}
+
+export type TripMilestone =
+  | { phase: "before"; arrival: StayArrival }
+  | { phase: "during"; current?: { slug: string; name: string }; next?: StayArrival };
+
+/**
+ * The next thing that happens: before the trip, the arrival in the first city;
+ * during it, where the traveller is and the arrival in the following city.
+ * `undefined` after the trip or without dates.
+ */
+export function tripMilestone(trip: Trip, today: CalendarDate): TripMilestone | undefined {
+  const phase = countdownState(trip, today).phase;
+  const dated = orderedStays(trip.stays).filter((stay) => stay.startDate);
+  if (dated.length === 0) return undefined;
+
+  if (phase === "before") return { phase, arrival: stayArrival(dated[0]) };
+  if (phase !== "during") return undefined;
+
+  const current = currentStay(trip.stays, today);
+  const todayMillis = calendarDateToUTCMillis(today);
+  const index = current ? dated.findIndex((stay) => stay.slug === current.slug) : -1;
+  const next =
+    index >= 0
+      ? dated[index + 1]
+      : dated.find((stay) => calendarDateToUTCMillis(stay.startDate!) > todayMillis);
+
+  return {
+    phase,
+    current: current ? { slug: current.slug, name: current.name } : undefined,
+    next: next ? stayArrival(next) : undefined,
+  };
+}
+
 // --- Item collection & totals --------------------------------------------
 
 export function collectItems(target: Stay): BookingItem[];
@@ -127,6 +212,11 @@ export function collectItems(target: Stay | Trip): BookingItem[] {
     }));
 
   return [...target.lodging, ...target.transfer, ...attractionItems];
+}
+
+/** Items of a stay still to be bought (status "pendente"; "gratuito" needs no purchase). */
+export function pendingItemCount(stay: Stay): number {
+  return collectItems(stay).filter((item) => item.status === "pendente").length;
 }
 
 export interface ConsolidatedTotals {

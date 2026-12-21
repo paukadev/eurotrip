@@ -43,3 +43,8 @@ export function isSameCalendarDate(a?: CalendarDate, b?: CalendarDate): boolean 
   if (!a || !b) return false;
   return a.year === b.year && a.month === b.month && a.day === b.day;
 }
+
+/** "2026-12-30" — machine-readable value for a <time dateTime>. */
+export function isoDate(date: CalendarDate): string {
+  return `${date.year}-${pad(date.month)}-${pad(date.day)}`;
+}
