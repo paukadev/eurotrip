@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { parseCalendarDate } from "../../data/calendar";
 import { formatBrl, formatShortDate, type SeriesPoint } from "../../data/exchangeStats";
 import styles from "./RateChart.module.css";
 
-const WIDTH = 320;
-const HEIGHT = 132;
+/** Largura do viewBox quando o contêiner ainda não foi medido (SSR, jsdom). */
+const FALLBACK_WIDTH = 320;
+const MIN_HEIGHT = 132;
+const MAX_HEIGHT = 180;
 /** Folga à esquerda para os valores do eixo y. */
 const PAD_LEFT = 36;
 const PAD_RIGHT = 12;
@@ -22,8 +24,44 @@ const CHAR_WIDTH = LABEL_SIZE * 0.6;
 const MONTHS_PT = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 const PLOT_LEFT = PAD_LEFT;
-const PLOT_RIGHT = WIDTH - PAD_RIGHT;
-const PLOT_BOTTOM = HEIGHT - PAD_BOTTOM;
+
+/** O viewBox acompanha a largura em px do contêiner: 1 unidade = 1 px. */
+interface Geometry {
+  width: number;
+  height: number;
+  plotRight: number;
+  plotBottom: number;
+}
+
+function geometry(width: number): Geometry {
+  const height = Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, Math.round(width * 0.23)));
+  return { width, height, plotRight: width - PAD_RIGHT, plotBottom: height - PAD_BOTTOM };
+}
+
+/** Mede a largura do elemento; `null` enquanto não medida. */
+function useWidth<T extends HTMLElement>(): [React.RefObject<T>, number | null] {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState<number | null>(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const update = (next: number) => {
+      const rounded = Math.round(next);
+      if (rounded > 0) setWidth(rounded);
+    };
+    update(node.getBoundingClientRect().width);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) update(entry.contentRect.width);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, width];
+}
 
 interface RateChartProps {
   points: SeriesPoint[];
@@ -39,19 +77,19 @@ interface Projection {
   y: (value: number) => number;
 }
 
-function projection(points: SeriesPoint[]): Projection {
+function projection(points: SeriesPoint[], geo: Geometry): Projection {
   const values = points.map((point) => point.value);
   const low = Math.min(...values);
   const high = Math.max(...values);
   const span = high - low || high || 1;
   const from = low - span * RANGE_MARGIN;
   const to = high + span * RANGE_MARGIN;
-  const usableX = PLOT_RIGHT - PLOT_LEFT;
-  const usableY = PLOT_BOTTOM - PAD_TOP;
+  const usableX = geo.plotRight - PLOT_LEFT;
+  const usableY = geo.plotBottom - PAD_TOP;
 
   return {
     x: (index) =>
-      points.length === 1 ? (PLOT_LEFT + PLOT_RIGHT) / 2 : PLOT_LEFT + (index * usableX) / (points.length - 1),
+      points.length === 1 ? (PLOT_LEFT + geo.plotRight) / 2 : PLOT_LEFT + (index * usableX) / (points.length - 1),
     y: (value) => PAD_TOP + usableY - ((value - from) / (to - from)) * usableY,
   };
 }
@@ -62,10 +100,10 @@ type Anchor = "start" | "middle" | "end";
  * Ancora um rótulo perto do x do seu marcador, grudando na borda da área do
  * gráfico quando o texto estimado passaria do viewBox.
  */
-function anchorLabel(x: number, text: string): { x: number; anchor: Anchor } {
+function anchorLabel(x: number, text: string, plotRight: number): { x: number; anchor: Anchor } {
   const half = (text.length * CHAR_WIDTH) / 2;
   if (x - half < PLOT_LEFT) return { x: PLOT_LEFT, anchor: "start" };
-  if (x + half > PLOT_RIGHT) return { x: PLOT_RIGHT, anchor: "end" };
+  if (x + half > plotRight) return { x: plotRight, anchor: "end" };
   return { x, anchor: "middle" };
 }
 
@@ -90,9 +128,12 @@ function monthTicks(points: SeriesPoint[]): Array<{ index: number; label: string
 
 export function RateChart({ points, average, min, max, decimals, ariaLabel }: RateChartProps) {
   const [hover, setHover] = useState<number | null>(null);
+  const [wrapperRef, measured] = useWidth<HTMLDivElement>();
   if (points.length === 0) return null;
 
-  const project = projection(points);
+  const geo = geometry(measured ?? FALLBACK_WIDTH);
+  const { width: WIDTH, height: HEIGHT, plotRight: PLOT_RIGHT, plotBottom: PLOT_BOTTOM } = geo;
+  const project = projection(points, geo);
   const polyline = points.map((point, index) => `${project.x(index)},${project.y(point.value)}`).join(" ");
   const current = points[points.length - 1];
   // Procura por data, não por identidade: o resumo pode ter sido calculado
@@ -103,8 +144,8 @@ export function RateChart({ points, average, min, max, decimals, ariaLabel }: Ra
 
   const minText = `${formatBrl(min.value, decimals)} · ${formatShortDate(min.date)}`;
   const maxText = `${formatBrl(max.value, decimals)} · ${formatShortDate(max.date)}`;
-  const minLabel = anchorLabel(project.x(minIndex), minText);
-  const maxLabel = anchorLabel(project.x(maxIndex), maxText);
+  const minLabel = anchorLabel(project.x(minIndex), minText, PLOT_RIGHT);
+  const maxLabel = anchorLabel(project.x(maxIndex), maxText, PLOT_RIGHT);
 
   const minY = project.y(min.value);
   const maxY = project.y(max.value);
@@ -123,7 +164,7 @@ export function RateChart({ points, average, min, max, decimals, ariaLabel }: Ra
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div ref={wrapperRef} className={styles.wrapper}>
       <svg
         className={styles.svg}
         data-testid="rate-svg"
@@ -159,7 +200,7 @@ export function RateChart({ points, average, min, max, decimals, ariaLabel }: Ra
 
         <g data-testid="rate-axis-x">
           {monthTicks(points).map((tick) => {
-            const placed = anchorLabel(project.x(tick.index), tick.label);
+            const placed = anchorLabel(project.x(tick.index), tick.label, PLOT_RIGHT);
             return (
               <text
                 key={tick.label}
