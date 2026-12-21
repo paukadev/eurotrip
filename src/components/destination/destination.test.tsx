@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { date, makeActivity, makeStay, makeTransferItem } from "../../test/fixtures";
@@ -65,6 +65,28 @@ describe("ItineraryByDay", () => {
     });
     render(<ItineraryByDay stay={freeForm} today={date("2026-12-21")} />);
     expect(screen.queryByRole("link", { name: /Criar lembrete/ })).toBeNull();
+  });
+
+  describe("on a phone", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    const useUserAgent = (ua: string) => vi.spyOn(navigator, "userAgent", "get").mockReturnValue(ua);
+
+    it("sends the Android bell to the phone's calendar app, in the same tab", () => {
+      useUserAgent("Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/131.0 Mobile Safari/537.36");
+      render(<ItineraryByDay stay={stay} today={date("2026-12-21")} />);
+      const bell = screen.getByRole("link", { name: "Criar lembrete de Castelo na agenda" });
+      expect(bell.getAttribute("href")).toMatch(/^intent:#Intent;action=android\.intent\.action\.INSERT;/);
+      expect(bell).not.toHaveAttribute("target");
+    });
+
+    it("hands the iPhone bell a calendar file for the Calendar app", () => {
+      useUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Version/18.1 Mobile/15E148 Safari/604.1");
+      render(<ItineraryByDay stay={stay} today={date("2026-12-21")} />);
+      const bell = screen.getByRole("link", { name: "Criar lembrete de Castelo na agenda" });
+      expect(bell.getAttribute("href")).toMatch(/^data:text\/calendar;/);
+      expect(bell).not.toHaveAttribute("target");
+    });
   });
 });
 
