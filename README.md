@@ -49,13 +49,13 @@ Edite `public/viagem.json` à mão. O formato é validado por
 ## Financeiro (Firebase)
 
 A seção Financeiro da home grava os gastos na coleção `financeiro` do Firestore. Sem
-configuração, a seção mostra um aviso e o resto do site funciona normalmente. O build
+configuração, a seção mostra o aviso "Financeiro não configurado" e o resto do site funciona normalmente. O build
 exige Node 24 ou superior, por causa do SDK do Firebase.
 
 1. No [Firebase Console](https://console.firebase.google.com), crie um projeto,
    adicione um app web e ative o Firestore em modo produção.
-2. Publique as regras de `firestore.rules`: cole o conteúdo em Firestore → Regras, ou
-   rode `npx firebase-tools deploy --only firestore:rules`.
+2. Publique as regras: cole o conteúdo de `firestore.rules` em Firestore → Regras e
+   clique em Publicar.
 3. Crie o `.env.local` (já ignorado pelo git) com os dados do app web:
 
    ```bash
