@@ -180,12 +180,21 @@ a:hover {
   color: var(--accent-strong);
 }
 
+/* One focus language everywhere: the amber lamp ring, keyboard only */
 a:focus-visible,
 [tabindex]:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: var(--r-1);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* --- Sections render as quiet cards inside the app main column --- */

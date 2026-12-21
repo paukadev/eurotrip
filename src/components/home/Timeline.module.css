@@ -56,6 +56,11 @@
     border-color 0.15s ease;
 }
 
+/* the list clips overflow (rail), so the focus ring sits on the card's edge */
+.item:focus-visible {
+  outline-offset: -1px;
+}
+
 /* the station node sitting on the rail */
 .item::before {
   content: "";
