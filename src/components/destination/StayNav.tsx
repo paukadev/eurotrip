@@ -8,12 +8,30 @@ export function StayNav({ info }: { info: StayHeaderInfo }) {
   return (
     <nav className={styles.nav} aria-label="Navegação entre destinos">
       {info.hasPrev ? (
-        <Link to={`/destino/${info.prevSlug}`}>← Anterior</Link>
+        <Link to={`/destino/${info.prevSlug}`}>
+          <span className={styles.arrow} aria-hidden="true">←</span>
+          <span className={styles.label}>Anterior</span>
+          {info.prevName && (
+            <>
+              {" "}<span className={styles.sep} aria-hidden="true">·</span>{" "}
+              <span className={styles.city}>{info.prevName}</span>
+            </>
+          )}
+        </Link>
       ) : (
         <span />
       )}
       {info.hasNext ? (
-        <Link to={`/destino/${info.nextSlug}`}>Próximo →</Link>
+        <Link className={styles.next} to={`/destino/${info.nextSlug}`}>
+          <span className={styles.label}>Próximo</span>
+          {info.nextName && (
+            <>
+              {" "}<span className={styles.sep} aria-hidden="true">·</span>{" "}
+              <span className={styles.city}>{info.nextName}</span>
+            </>
+          )}
+          <span className={styles.arrow} aria-hidden="true">→</span>
+        </Link>
       ) : (
         <span />
       )}

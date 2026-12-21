@@ -244,6 +244,8 @@ export interface StayHeaderInfo {
   hasNext: boolean;
   prevSlug?: string;
   nextSlug?: string;
+  prevName?: string;
+  nextName?: string;
 }
 
 export function stayHeader(stays: Stay[], slug: string): StayHeaderInfo | undefined {
@@ -274,6 +276,8 @@ export function stayHeader(stays: Stay[], slug: string): StayHeaderInfo | undefi
     hasNext: index < stays.length - 1,
     prevSlug: index > 0 ? stays[index - 1].slug : undefined,
     nextSlug: index < stays.length - 1 ? stays[index + 1].slug : undefined,
+    prevName: index > 0 ? stays[index - 1].name : undefined,
+    nextName: index < stays.length - 1 ? stays[index + 1].name : undefined,
   };
 }
 
