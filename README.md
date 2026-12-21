@@ -71,6 +71,37 @@ exige Node 24 ou superior, por causa do SDK do Firebase.
 A config do Firebase é pública por natureza. A proteção está nas regras, que validam o
 formato dos lançamentos e proíbem edição.
 
+## Viagem no Firestore
+
+Com o Firebase configurado (seção anterior), o site lê a viagem do Firestore em tempo
+real: `viagem/info` (título, origem e itens gerais) e a coleção `destinos`, com um
+documento por parada. O `public/viagem.json` vira backup e reserva. O site o usa quando
+o Firebase não está configurado, e também quando o banco falha ou está vazio; nesse caso
+aparece o aviso "Exibindo cópia local da viagem."
+
+1. Publique de novo as regras: cole o `firestore.rules` atualizado em Firestore → Regras.
+2. Gere a chave de administrador: Console → Configurações do projeto → Contas de
+   serviço → Gerar nova chave privada. Salve o arquivo na raiz do repositório como
+   `firebase-admin.local.json`, que o git ignora. Para usar outro caminho, defina
+   `FIREBASE_SERVICE_ACCOUNT`. Nunca commite esse arquivo.
+3. Faça a carga inicial, uma vez só:
+
+   ```bash
+   npm run viagem:importar
+   ```
+
+   O script recusa se o banco já tiver dados. Para sobrescrever tudo com o arquivo, use
+   `npm run viagem:importar -- --forcar`.
+4. Edite a viagem no Console, em Firestore → Dados. Cada destino tem o campo `ordem`
+   (1, 2, 3…). Ao criar uma parada nova, preencha-o; o site ordena pela data de início, e
+   `ordem` só desempata.
+5. Para atualizar o backup no repositório:
+
+   ```bash
+   npm run viagem:backup
+   git diff public/viagem.json
+   ```
+
 ## Publicando (deploy)
 
 O app é 100% estático — qualquer host de arquivos estáticos funciona. Duas

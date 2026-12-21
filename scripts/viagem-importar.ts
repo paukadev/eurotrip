@@ -1,0 +1,35 @@
+import { readFileSync } from "node:fs";
+import { separarViagem, type ViagemJson } from "../src/data/viagemDocs.ts";
+import { abrirBanco } from "./firebaseAdmin.ts";
+
+const ARQUIVO = "public/viagem.json";
+const forcar = process.argv.includes("--forcar");
+
+const json = JSON.parse(readFileSync(ARQUIVO, "utf8")) as ViagemJson;
+const { info, destinos } = separarViagem(json);
+
+const db = abrirBanco();
+const [infoAtual, existentes] = await Promise.all([
+  db.doc("viagem/info").get(),
+  db.collection("destinos").get(),
+]);
+
+if ((infoAtual.exists || !existentes.empty) && !forcar) {
+  console.error(
+    "O banco já tem dados da viagem. Para sobrescrever, rode: npm run viagem:importar -- --forcar",
+  );
+  process.exit(1);
+}
+
+const ids = new Set(destinos.map((d) => d.id));
+const lote = db.batch();
+lote.set(db.doc("viagem/info"), info);
+for (const { id, dados } of destinos) {
+  lote.set(db.collection("destinos").doc(id), dados);
+}
+for (const docAtual of existentes.docs) {
+  if (!ids.has(docAtual.id)) lote.delete(docAtual.ref);
+}
+await lote.commit();
+
+console.log(`Importado: viagem/info e ${destinos.length} destinos (${[...ids].join(", ")}).`);
