@@ -164,12 +164,10 @@ antes da importação:
 - Edição da viagem dentro do site (opção B).
 - Testes automatizados novos.
 - Mudanças no Financeiro.
+- Backup automático no deploy.
 
-## Questões em aberto
+## Questões resolvidas
 
-1. **Ordem quando você adiciona uma parada pelo Console.** É preciso preencher `ordem`
-   à mão. O site já ordena as paradas por data de início, então `ordem` só desempata.
-   Basta isso, ou vale tirar `ordem` e usar só a data?
-2. **Backup automático.** Hoje o `viagem:backup` é manual. Vale um passo no deploy que
-   gere o backup a cada publicação? Isso exigiria a chave de serviço como secret do
-   GitHub.
+1. **Ordem ao adicionar parada pelo Console:** fica o campo `ordem`, preenchido à mão. O
+   site ordena pela data de início, e `ordem` só desempata.
+2. **Backup automático no deploy:** não entra. O `viagem:backup` continua manual.
