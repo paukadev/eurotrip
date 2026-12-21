@@ -90,7 +90,7 @@
       "name": "Praga",
       "inicioData": "2027-01-02",
       "fimData": "2027-01-06",
-      "coordenadas": { "lat": 50.0647, "lon": 19.945 },
+      "coordenadas": { "lat": 50.0755, "lon": 14.4378 },
       "hospedagens": [
         {
           "nome": "Hotel Assenzio",
@@ -173,7 +173,7 @@
       "name": "Viena",
       "inicioData": "2027-01-06",
       "fimData": "2027-01-10",
-      "coordenadas": { "lat": 47.4979, "lon": 19.0402 },
+      "coordenadas": { "lat": 48.2082, "lon": 16.3738 },
       "hospedagens": [
         {
           "nome": "Hotel Motel One Vienna-Westbahnhof",
@@ -247,7 +247,7 @@
       "name": "Budapeste",
       "inicioData": "2027-01-10",
       "fimData": "2027-01-14",
-      "coordenadas": { "lat": 48.2082, "lon": 16.3738 },
+      "coordenadas": { "lat": 47.4979, "lon": 19.0402 },
       "hospedagens": [
         {
           "nome": "Hotel Bristol Budapest",
@@ -314,7 +314,7 @@
       "name": "Cracovia",
       "inicioData": "2027-01-14",
       "fimData": "2027-01-16",
-      "coordenadas": { "lat": 50.0755, "lon": 14.4378 },
+      "coordenadas": { "lat": 50.0647, "lon": 19.945 },
       "hospedagens": [
         {
           "nome": "ibis Krakow Stare Miasto",
