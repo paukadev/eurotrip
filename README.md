@@ -91,7 +91,8 @@ aparece o aviso "Exibindo cópia local da viagem."
    ```
 
    O script recusa se o banco já tiver dados. Para sobrescrever tudo com o arquivo, use
-   `npm run viagem:importar -- --forcar`.
+   `npm run viagem:importar -- --forcar`. Antes de usar `--forcar`, rode
+   `npm run viagem:backup` e commite, para não perder edições feitas no Console.
 4. Edite a viagem no Console, em Firestore → Dados. Cada destino tem o campo `ordem`
    (1, 2, 3…). Ao criar uma parada nova, preencha-o; o site ordena pela data de início, e
    `ordem` só desempata.

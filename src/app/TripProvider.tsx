@@ -7,7 +7,8 @@ import styles from "./TripProvider.module.css";
 const TripContext = createContext<LoadResult | null>(null);
 
 const AVISO_COPIA_LOCAL = "Exibindo cópia local da viagem.";
-const AVISO_DESATUALIZADO = "Sem conexão com o banco; dados podem estar desatualizados.";
+const AVISO_INVALIDO = "Dados do banco inválidos; exibindo a última versão válida.";
+const AVISO_DESATUALIZADO ="Sem conexão com o banco; dados podem estar desatualizados.";
 
 export function useTrip(): LoadResult {
   const result = useContext(TripContext);
@@ -56,8 +57,19 @@ export function TripProvider({ children }: { children: ReactNode }) {
               usarArquivo(AVISO_COPIA_LOCAL);
               return;
             }
+            const result = interpretarViagem(bruto ?? {});
+            if (!result.ok) {
+              if (!recebeuDados) {
+                usarArquivo(AVISO_COPIA_LOCAL);
+              } else {
+                setState((atual) =>
+                  atual.phase === "loaded" ? { ...atual, aviso: AVISO_INVALIDO } : atual,
+                );
+              }
+              return;
+            }
             recebeuDados = true;
-            setState({ phase: "loaded", result: interpretarViagem(bruto ?? {}) });
+            setState({ phase: "loaded", result });
           },
           () => {
             if (cancelado) return;
