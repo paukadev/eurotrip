@@ -106,7 +106,7 @@ function Formulario({ casais }: { casais: string[] }) {
     const texto = descricao.trim();
 
     if (!casal) return setErro("Informe o casal.");
-    if (valor === null) return setErro("Informe um valor maior que zero.");
+    if (valor === null) return setErro("Valor inválido. Use 1500 ou 1.500,00 (até R$ 1.000.000).");
     if (!texto) return setErro("Informe a descrição.");
 
     setErro(null);

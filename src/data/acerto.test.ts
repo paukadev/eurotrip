@@ -73,13 +73,16 @@ describe("parseValor", () => {
     ["1000", 1000],
     ["1000,5", 1000.5],
     ["1.234,56", 1234.56],
+    ["1.500", 1500],
+    ["1.234", 1234],
     ["12.50", 12.5],
+    ["1.50", 1.5],
     [" R$ 80,00 ", 80],
   ])("lê %j como %d", (texto, esperado) => {
     expect(parseValor(texto)).toBe(esperado);
   });
 
-  it.each(["", "0", "0,00", "-5", "abc", "1,234", "1.234", "1000001"])("rejeita %j", (texto) => {
+  it.each(["", "0", "0,00", "-5", "abc", "1,234", "12.345.678", "1000001"])("rejeita %j", (texto) => {
     expect(parseValor(texto)).toBeNull();
   });
 });

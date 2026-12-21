@@ -119,6 +119,16 @@ describe("FinanceSection", () => {
     );
   });
 
+  it("aceita 1.500 como milhar", async () => {
+    emitir(EXEMPLO);
+    render(<FinanceSection />);
+
+    preencher({ valor: "1.500", descricao: "Hotel" });
+    fireEvent.click(screen.getByRole("button", { name: "Incluir" }));
+
+    await waitFor(() => expect(mocked.incluirGasto).toHaveBeenCalledWith(expect.objectContaining({ valor: 1500 })));
+  });
+
   it("bloqueia valor zero", () => {
     emitir(EXEMPLO);
     render(<FinanceSection />);
@@ -126,7 +136,7 @@ describe("FinanceSection", () => {
     preencher({ valor: "0", descricao: "Jantar" });
     fireEvent.click(screen.getByRole("button", { name: "Incluir" }));
 
-    expect(screen.getByText("Informe um valor maior que zero.")).toBeInTheDocument();
+    expect(screen.getByText("Valor inválido. Use 1500 ou 1.500,00 (até R$ 1.000.000).")).toBeInTheDocument();
     expect(mocked.incluirGasto).not.toHaveBeenCalled();
   });
 

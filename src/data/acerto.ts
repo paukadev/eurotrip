@@ -62,10 +62,15 @@ export function calcularAcerto(gastos: Pick<NovoGasto, "casal" | "valor">[]): Ac
   };
 }
 
-/** Aceita "1234", "1234,56", "1.234,56" e "12.50"; devolve null se não for um valor válido. */
+/** Aceita "1234", "1234,56", "1.234,56", "1.500" (milhar) e "12.50"; devolve null se não for um valor válido. */
 export function parseValor(texto: string): number | null {
   const limpo = texto.replace(/R\$|\s/g, "");
-  const normalizado = limpo.includes(",") ? limpo.replace(/\./g, "").replace(",", ".") : limpo;
+  const soMilhar = !limpo.includes(",") && /^\d{1,3}(\.\d{3})+$/.test(limpo);
+  const normalizado = limpo.includes(",")
+    ? limpo.replace(/\./g, "").replace(",", ".")
+    : soMilhar
+      ? limpo.replace(/\./g, "")
+      : limpo;
   if (!/^\d+(\.\d{1,2})?$/.test(normalizado)) return null;
   const valor = Number(normalizado);
   return valor > 0 && valor <= VALOR_MAXIMO ? valor : null;
