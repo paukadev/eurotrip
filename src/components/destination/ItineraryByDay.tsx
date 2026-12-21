@@ -1,25 +1,53 @@
+import type { CalendarDate } from "../../data/calendar";
+import { todayCalendarDate } from "../../data/calendar";
 import { groupItineraryByDay } from "../../data/derive";
 import type { Activity, Stay } from "../../data/trip";
-import { formatDate } from "../dateFormat";
+import { formatDate, isSameCalendarDate, weekdayShort } from "../dateFormat";
 import { ItemStatusBadge } from "../ItemStatusBadge";
 import { MapLinkButton } from "../MapLinkButton";
 import { MoneyAmount } from "../MoneyAmount";
+import { CalendarReminderButton } from "./CalendarReminderButton";
+import { Glyph, activityKindGlyph } from "./glyphs";
 import styles from "./ItineraryByDay.module.css";
 
-function ActivityRow({ activity, showDate }: { activity: Activity; showDate?: boolean }) {
+/** Lit = a bought attraction; unlit = an attraction still pending; everything else neutral. */
+function glyphTone(activity: Activity): string {
+  if (activity.kind !== "atracao") return styles.glyphNeutral;
+  if (activity.status === "comprado") return styles.glyphLit;
+  if (activity.status === "pendente") return styles.glyphUnlit;
+  return styles.glyphNeutral;
+}
+
+function ActivityRow({ activity, city, showDate }: { activity: Activity; city: string; showDate?: boolean }) {
+  const { glyph, label } = activityKindGlyph(activity.kind);
+  const hasMeta = Boolean(activity.status || activity.value !== undefined || activity.mapUrl);
+
   return (
     <li className={styles.activity}>
-      {activity.time && <span className={styles.time}>{activity.time}</span>}
-      {showDate && activity.date && <span className={styles.time}>{formatDate(activity.date)}</span>}
-      <span className={styles.title}>{activity.title}</span>
-      {activity.status && <ItemStatusBadge status={activity.status} />}
-      <MoneyAmount value={activity.value} currency={activity.currency} />
-      <MapLinkButton url={activity.mapUrl} label={activity.title} />
+      <span className={styles.bell}>
+        <CalendarReminderButton activity={activity} location={city} />
+      </span>
+      <span className={styles.time}>{activity.time ?? ""}</span>
+      <span className={`${styles.glyph} ${glyphTone(activity)}`} title={label}>
+        <Glyph name={glyph} />
+        <span className="sr-only">{label}: </span>
+      </span>
+      <span className={styles.title}>
+        {showDate && activity.date && <span className={styles.date}>{formatDate(activity.date)}</span>}
+        {activity.title}
+      </span>
+      {hasMeta && (
+        <span className={styles.meta}>
+          {activity.status && <ItemStatusBadge status={activity.status} />}
+          <MoneyAmount value={activity.value} currency={activity.currency} />
+          <MapLinkButton url={activity.mapUrl} label={activity.title} />
+        </span>
+      )}
     </li>
   );
 }
 
-export function ItineraryByDay({ stay }: { stay: Stay }) {
+export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: Stay; today?: CalendarDate }) {
   const groups = groupItineraryByDay(stay);
 
   if (groups.length === 0) {
@@ -37,30 +65,44 @@ export function ItineraryByDay({ stay }: { stay: Stay }) {
       {groups.map((group) => {
         const timed = group.activities.filter((activity) => activity.time);
         const untimed = group.activities.filter((activity) => !activity.time);
+        const isToday = !group.outOfRange && isSameCalendarDate(group.date, today);
+        const classes = [styles.day, group.outOfRange && styles.outOfRange, isToday && styles.today]
+          .filter(Boolean)
+          .join(" ");
 
         return (
-          <div
-            key={group.label}
-            className={`${styles.day} ${group.outOfRange ? styles.outOfRange : ""}`}
-          >
-            <h3>{group.label}</h3>
+          <div key={group.label} className={classes} aria-current={isToday ? "date" : undefined}>
+            <h3 className={styles.dayHeader}>
+              <span className={styles.tick} aria-hidden="true" />
+              {group.date && !group.outOfRange ? (
+                <span className={styles.dayLabel}>
+                  <span className={styles.weekday}>{weekdayShort(group.date)}</span>
+                  <span aria-hidden="true"> · </span>
+                  <span className="sr-only">, </span>
+                  {group.label}
+                </span>
+              ) : (
+                <span className={styles.dayLabel}>{group.label}</span>
+              )}
+              {isToday && <span className={styles.todayLabel}>hoje</span>}
+            </h3>
             {group.activities.length === 0 ? (
-              <p>Livre.</p>
+              <p className={styles.free}>Livre.</p>
             ) : (
               <>
                 {timed.length > 0 && (
                   <ul className={styles.list}>
                     {timed.map((activity) => (
-                      <ActivityRow key={activity.id} activity={activity} showDate={group.outOfRange} />
+                      <ActivityRow key={activity.id} activity={activity} city={stay.name} showDate={group.outOfRange} />
                     ))}
                   </ul>
                 )}
                 {untimed.length > 0 && (
                   <>
-                    <p>Sem horário definido</p>
+                    <p className={styles.untimed}>Sem horário definido</p>
                     <ul className={styles.list}>
                       {untimed.map((activity) => (
-                        <ActivityRow key={activity.id} activity={activity} showDate={group.outOfRange} />
+                        <ActivityRow key={activity.id} activity={activity} city={stay.name} showDate={group.outOfRange} />
                       ))}
                     </ul>
                   </>

@@ -12,15 +12,31 @@
   border-radius: var(--r-2);
 }
 
+/* Data-source notice: sits in the page column (below the app bar, above the
+   page content), quiet and unlit — the data is shown, just not live. */
 .aviso {
-  max-width: 64rem;
-  margin: var(--sp-3) auto 0;
-  padding: var(--sp-2) var(--sp-4);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto var(--sp-5);
+  padding: var(--sp-2) var(--sp-3);
   color: var(--text-2);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  text-align: center;
-  background: var(--surface-1);
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-2);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  background: var(--surface-inset);
+  border: 1px dashed var(--border-3);
+  border-radius: var(--r-1);
+}
+
+/* an unlit lamp: the live connection is off */
+.aviso::before {
+  content: "";
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  border: 1px dashed var(--text-3);
 }

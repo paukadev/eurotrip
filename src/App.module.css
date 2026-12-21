@@ -29,6 +29,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
+  /* 44px tap target without growing the bar (keeps --bar-height true) */
+  min-height: 2.75rem;
+  margin-block: -0.375rem;
   color: var(--text-1);
   font-weight: 600;
   letter-spacing: -0.01em;

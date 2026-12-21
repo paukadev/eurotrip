@@ -1,0 +1,142 @@
+/* Shared layout for lodging and transfer entries: inset data rows. */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-1);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-inset);
+  color: var(--text-2);
+  font-size: 0.88rem;
+}
+
+.item p {
+  margin: 0;
+}
+
+/* Title on the left, status + value aligned on the right; wraps on narrow screens */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+}
+
+.name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  color: var(--text-1);
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+
+.secondary {
+  color: var(--text-3);
+  font-size: 0.82rem;
+}
+
+/* Two labelled mono cells, e.g. Check-in | Check-out */
+.cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-1);
+  background: var(--border-2);
+  overflow: hidden;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface-inset);
+}
+
+.cell dt {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.cell dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+/* --- Transfer --- */
+.mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-3);
+  color: var(--text-2);
+}
+
+.mode svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.arrow {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.when {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.details {
+  color: var(--text-2);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.modeLabel {
+  font-family: var(--font-mono);
+  color: var(--text-3);
+  font-size: 0.75rem;
+  font-weight: 500;
+}

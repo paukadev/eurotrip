@@ -8,22 +8,46 @@
 .nav a {
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
+  gap: 0.45em;
+  min-height: 44px;
+  min-width: 0;
   padding: var(--sp-2) var(--sp-3);
   border: 1px solid var(--border-1);
   border-radius: var(--r-1);
   background: var(--surface-1);
-  color: var(--text-2);
   font-size: 0.85rem;
   font-weight: 500;
   transition:
     border-color 0.15s ease,
-    background 0.15s ease,
-    color 0.15s ease;
+    background 0.15s ease;
 }
 
 .nav a:hover {
   border-color: var(--accent-border);
   background: var(--surface-2);
+}
+
+.label {
+  color: var(--text-3);
+}
+
+.sep {
+  color: var(--text-muted);
+}
+
+.city {
   color: var(--text-1);
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arrow {
+  color: var(--accent);
+}
+
+.next {
+  margin-left: auto;
 }

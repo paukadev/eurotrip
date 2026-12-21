@@ -57,6 +57,10 @@
   --font-mono:
     ui-monospace, "SF Mono", "Cascadia Code", "Segoe UI Mono", Menlo, monospace;
 
+  /* Height of the sticky app bar (App.module.css .bar: sp-3 padding x2 + 2rem mark +
+     1px border) — anything that sticks below it offsets by this. */
+  --bar-height: calc(3.5rem + 1px);
+
   --shadow-bar: 0 1px 0 var(--border-2), 0 8px 24px -16px rgba(0, 0, 0, 0.8);
   --shadow-card: 0 12px 32px -24px rgba(0, 0, 0, 0.9);
 }
@@ -176,12 +180,21 @@ a:hover {
   color: var(--accent-strong);
 }
 
+/* One focus language everywhere: the amber lamp ring, keyboard only */
 a:focus-visible,
 [tabindex]:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: var(--r-1);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* --- Sections render as quiet cards inside the app main column --- */
@@ -205,4 +218,17 @@ main section {
 time {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Text for assistive tech only (labels for decorative glyphs, arrows, etc.) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

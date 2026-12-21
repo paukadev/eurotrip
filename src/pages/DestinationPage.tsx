@@ -27,7 +27,7 @@ export function DestinationPage() {
       <StayHeader info={info} />
       <StayNav info={info} />
       <LodgingSection lodging={stay.lodging} />
-      <TransferSection transfer={stay.transfer} />
+      <TransferSection transfer={stay.transfer} from={stay.name} />
       <ItineraryByDay stay={stay} />
       <WarningNotice warnings={stay.warnings} />
     </div>

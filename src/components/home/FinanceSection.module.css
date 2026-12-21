@@ -6,7 +6,7 @@
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--sp-3);
   margin-bottom: var(--sp-3);
 }
@@ -28,7 +28,9 @@
 
 .cardValue {
   font-family: var(--font-mono);
-  font-size: 1.25rem;
+  font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.25rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--text-1);
 }
 
@@ -47,28 +49,35 @@
   border-radius: var(--r-1);
 }
 
+/* --- New entry: fields flow in one row on wide screens, stack on narrow --- */
 .form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--sp-3);
   margin-top: var(--sp-5);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border-2);
 }
 
 .campo {
+  flex: 1 1 9rem;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-2);
 }
 
 .campoLargo {
-  flex: 1 1 14rem;
+  flex: 3 1 16rem;
 }
 
 .campo input,
 .campo select {
+  width: 100%;
+  min-height: 2.75rem;
   padding: var(--sp-2) var(--sp-3);
   font: inherit;
   font-size: 0.9rem;
@@ -76,16 +85,37 @@
   background: var(--surface-inset);
   border: 1px solid var(--border-1);
   border-radius: var(--r-1);
+  transition: border-color 0.15s ease;
+}
+
+.campo input:hover,
+.campo select:hover {
+  border-color: var(--border-3);
+}
+
+.campo input:focus-visible,
+.campo select:focus-visible {
+  border-color: var(--accent-border);
 }
 
 .botao {
-  padding: var(--sp-2) var(--sp-4);
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: var(--sp-2) var(--sp-5);
+  font: inherit;
   font-weight: 600;
-  color: var(--text-1);
+  color: var(--accent-strong);
   background: var(--accent-dim);
   border: 1px solid var(--accent-border);
   border-radius: var(--r-1);
   cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.botao:hover:not(:disabled) {
+  border-color: var(--accent);
 }
 
 .botao:disabled {
@@ -93,24 +123,41 @@
   cursor: progress;
 }
 
+/* Inline error: the WarningNotice look, on its own line inside the form */
 .erro {
   flex-basis: 100%;
-  font-size: 0.85rem;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 0.8rem;
   color: var(--warn);
+  background: var(--warn-dim);
+  border: 1px solid var(--warn-border);
+  border-left-width: 3px;
+  border-radius: var(--r-1);
 }
 
+/* --- Entries: data rows (inset, border-1, r-1) --- */
 .lista {
   list-style: none;
   margin: var(--sp-5) 0 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.erro + .lista {
+  margin-top: var(--sp-2);
 }
 
 .item {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: var(--sp-2) 0;
-  border-top: 1px solid var(--border-2);
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-1);
 }
 
 .itemTexto {
@@ -118,24 +165,72 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
 }
 
 .meta {
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
   color: var(--text-3);
 }
 
 .itemValor {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--text-1);
 }
 
 .excluir {
-  padding: var(--sp-1) var(--sp-2);
+  flex: none;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--sp-3);
+  font: inherit;
   font-size: 0.75rem;
   color: var(--text-3);
   background: transparent;
-  border: 1px solid var(--border-1);
+  border: 1px solid transparent;
   border-radius: var(--r-1);
   cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.excluir:hover {
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+
+@media (max-width: 30rem) {
+  .botao {
+    flex-basis: 100%;
+  }
+
+  /* entry row: description on top, value + delete below */
+  .item {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .itemTexto {
+    flex-basis: 100%;
+    padding-top: var(--sp-2);
+  }
+
+  .excluir {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campo input,
+  .campo select,
+  .botao,
+  .excluir {
+    transition: none;
+  }
 }

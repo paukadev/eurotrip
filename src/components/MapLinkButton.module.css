@@ -1,4 +1,5 @@
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
@@ -25,4 +26,15 @@
   background: var(--accent-dim);
   border-color: var(--accent-border);
   color: var(--accent-strong);
+}
+
+/* The pill stays compact, but its hit area grows to at least 44x44px */
+.button::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }

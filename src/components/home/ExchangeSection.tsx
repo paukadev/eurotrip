@@ -45,7 +45,16 @@ export function ExchangeSection() {
       <h2>Câmbio</h2>
       {state.phase === "loading" && (
         <div className={styles.skeleton} role="status">
-          Carregando cotações…
+          {/* Mirrors the loaded layout (currency pills, headline, chart) so nothing jumps. */}
+          <div className={styles.skeletonPills} aria-hidden="true">
+            {CURRENCIES.map((currency) => (
+              <span key={currency.code} className={styles.skeletonBlock} />
+            ))}
+          </div>
+          <span className={`${styles.skeletonBlock} ${styles.skeletonHeadline}`} aria-hidden="true" />
+          <div className={styles.skeletonChart}>
+            <span>Carregando cotações…</span>
+          </div>
         </div>
       )}
       {state.phase === "failed" && <p className={styles.comparison}>Cotação indisponível no momento.</p>}

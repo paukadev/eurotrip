@@ -1,11 +1,94 @@
+/* --- Day group --- */
 .day {
-  margin-bottom: var(--sp-4);
+  --day-bleed: var(--sp-5); /* matches `main section` padding so the sticky header spans the card */
+  margin-bottom: var(--sp-5);
 }
 
 .day:last-child {
   margin-bottom: 0;
 }
 
+/* Day header: a departure-board date row that sticks under the app bar while
+   that day's list scrolls past. */
+.dayHeader {
+  position: sticky;
+  top: var(--bar-height);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 calc(-1 * var(--day-bleed)) var(--sp-1);
+  padding: var(--sp-2) var(--day-bleed);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border-1);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-1);
+}
+
+.dayLabel {
+  min-width: 0;
+}
+
+.weekday {
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+/* Unlit tick by default; today's lamp is on */
+.tick {
+  flex: none;
+  width: 0.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-3);
+}
+
+.today .tick {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.today .dayHeader {
+  color: var(--accent-strong);
+  border-bottom-color: var(--accent-border);
+}
+
+.today .weekday {
+  color: var(--accent);
+}
+
+.todayLabel {
+  margin-left: auto;
+  padding: 0.1em 0.6em;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-dim);
+  box-shadow: 0 0 14px -3px var(--accent-glow);
+  color: var(--accent-strong);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.free,
+.untimed {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-3);
+  font-size: 0.85rem;
+}
+
+.untimed {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-top: var(--sp-2);
+}
+
+/* Out-of-range group keeps its warning panel and does not stick */
 .day.outOfRange {
   background: var(--warn-dim);
   border: 1px solid var(--warn-border);
@@ -14,21 +97,34 @@
   border-radius: var(--r-1);
 }
 
+.outOfRange .dayHeader {
+  position: static;
+  margin: 0 0 var(--sp-1);
+  padding: 0 0 var(--sp-2);
+  background: none;
+  color: var(--warn);
+  border-bottom-color: var(--warn-border);
+}
+
+.outOfRange .tick {
+  background: var(--warn);
+}
+
+/* --- Activity rows: time | glyph | title | meta --- */
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
 }
 
 .activity {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-3);
-  padding: var(--sp-2) 0;
+  display: grid;
+  grid-template-columns: 1.5rem 3rem 1.5rem minmax(0, 1fr) auto;
+  grid-template-areas: "bell time glyph title meta";
+  align-items: start;
+  column-gap: var(--sp-3);
+  row-gap: var(--sp-1);
+  padding: 0.7rem 0;
   border-bottom: 1px solid var(--border-2);
 }
 
@@ -36,18 +132,99 @@
   border-bottom: none;
 }
 
+.bell {
+  grid-area: bell;
+  display: inline-flex;
+  align-items: center;
+  height: 1.5rem;
+}
+
 /* time reads like a platform departure time */
 .time {
+  grid-area: time;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--accent);
   font-size: 0.8rem;
-  min-width: 3.2rem;
+  line-height: 1.5rem;
+}
+
+.glyph {
+  grid-area: glyph;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.glyph svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.glyphNeutral {
+  color: var(--text-3);
+}
+
+/* bought attraction — the lamp is on */
+.glyphLit {
+  color: var(--accent-strong);
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  box-shadow: 0 0 12px -3px var(--accent-glow);
+}
+
+/* pending attraction — not yet lit */
+.glyphUnlit {
+  color: var(--text-3);
+  border-color: var(--border-3);
+  border-style: dashed;
 }
 
 .title {
-  flex: 1 1 auto;
+  grid-area: title;
   min-width: 0;
   color: var(--text-1);
   font-size: 0.9rem;
+  line-height: 1.5rem;
+  overflow-wrap: break-word;
+}
+
+.date {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--warn);
+  font-size: 0.75rem;
+}
+
+.meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  min-height: 1.5rem;
+}
+
+@media (max-width: 30rem) {
+  .day {
+    --day-bleed: var(--sp-4);
+  }
+
+  .activity {
+    grid-template-columns: 1.5rem 2.75rem 1.5rem minmax(0, 1fr);
+    grid-template-areas:
+      "bell time glyph title"
+      ".    .    .     meta";
+    column-gap: var(--sp-2);
+  }
+
+  .meta {
+    justify-content: flex-start;
+  }
 }

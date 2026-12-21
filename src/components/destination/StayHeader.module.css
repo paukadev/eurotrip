@@ -10,14 +10,17 @@
 
 .dates {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.85rem;
   letter-spacing: 0.03em;
   color: var(--accent);
   margin: 0 0 var(--sp-1);
 }
 
-.header p:last-of-type {
+.length {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--text-3);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   margin: 0;
 }
