@@ -331,6 +331,13 @@ export async function loadTrip(url: string = DEFAULT_TRIP_URL): Promise<LoadResu
     };
   }
 
+  return interpretarViagem(parsed);
+}
+
+/**
+ * Valida e normaliza a viagem já parseada, venha ela do `viagem.json` ou do Firestore.
+ */
+export function interpretarViagem(parsed: unknown): LoadResult {
   if (parsed === null || (Array.isArray(parsed) && parsed.length === 0)) {
     return { ok: true, trip: emptyTrip(), warnings: [] };
   }

@@ -21,6 +21,16 @@ service cloud.firestore {
         && request.resource.data.criadoEm == request.time;
     }
 
+    match /viagem/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /destinos/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
