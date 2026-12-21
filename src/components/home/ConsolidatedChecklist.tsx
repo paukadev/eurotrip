@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { collectItems, consolidatedTotals } from "../../data/derive";
 import type { BookingItem, Trip } from "../../data/trip";
-import { MoneyAmount } from "../MoneyAmount";
+import { MoneyAmount, formatAmount } from "../MoneyAmount";
 import styles from "./ConsolidatedChecklist.module.css";
 
 type Panel = "comprado" | "pendente";
@@ -50,13 +50,17 @@ export function ConsolidatedChecklist({ trip }: { trip: Trip }) {
       {open === "pendente" && <Breakdown id="checklist-pendente" tone="pending" items={pending} />}
 
       {currencies.length > 0 && (
-        <ul className={styles.currencyList}>
-          {currencies.map(([currency, amounts]) => (
-            <li key={currency}>
-              {currency}: comprado {amounts.bought.toFixed(2)} · pendente {amounts.pending.toFixed(2)}
-            </li>
-          ))}
-        </ul>
+        <div className={styles.currencies}>
+          <div className={`${styles.currencyGrid} ${styles.legend}`} aria-hidden="true">
+            <span className={styles.legendLit}>comprado</span>
+            <span className={styles.legendUnlit}>pendente</span>
+          </div>
+          <ul className={styles.currencyList}>
+            {currencies.map(([currency, amounts]) => (
+              <CurrencyRow key={currency} currency={currency} bought={amounts.bought} pending={amounts.pending} />
+            ))}
+          </ul>
+        </div>
       )}
       <p className={styles.note}>
         Total considera {totals.valuedItems} de {totals.totalItems} itens com valor informado.
@@ -95,5 +99,32 @@ function Breakdown({
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * One currency: code, a proportion bar (comprado lit amber, pendente the
+ * unlit dashed remainder) and both amounts. The visual row is decorative;
+ * assistive tech reads one sentence instead.
+ */
+function CurrencyRow({ currency, bought, pending }: { currency: string; bought: number; pending: number }) {
+  const total = bought + pending;
+  const share = total > 0 ? (bought / total) * 100 : 0;
+  return (
+    <li className={styles.currencyGrid}>
+      <span className="sr-only">{`${currency}: comprado ${formatAmount(bought)} · pendente ${formatAmount(pending)}`}</span>
+      <span className={styles.code} aria-hidden="true">
+        {currency}
+      </span>
+      <span className={styles.bar} aria-hidden="true">
+        <span className={styles.barLit} style={{ width: `${share}%` }} />
+      </span>
+      <span className={styles.amountCell} aria-hidden="true">
+        <MoneyAmount value={bought} className={bought > 0 ? styles.amountLit : styles.amountZero} />
+      </span>
+      <span className={styles.amountCell} aria-hidden="true">
+        <MoneyAmount value={pending} className={pending > 0 ? styles.amountUnlit : styles.amountZero} />
+      </span>
+    </li>
   );
 }
