@@ -10,12 +10,14 @@ service cloud.firestore {
         && request.resource.data.casal is string
         && request.resource.data.casal.size() >= 1
         && request.resource.data.casal.size() <= 40
+        && request.resource.data.casal.matches('^\\S(.*\\S)?$')
         && request.resource.data.valor is number
         && request.resource.data.valor > 0
         && request.resource.data.valor <= 1000000
         && request.resource.data.descricao is string
         && request.resource.data.descricao.size() >= 1
         && request.resource.data.descricao.size() <= 120
+        && request.resource.data.descricao.matches('^\\S(.*\\S)?$')
         && request.resource.data.criadoEm == request.time;
     }
 
