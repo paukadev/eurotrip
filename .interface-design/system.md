@@ -21,8 +21,12 @@ The load-bearing idea, reused across components:
 - **pendente** = **unlit**: dim, transparent, dashed outline. Not yet lit.
 
 Appears in: `ItemStatusBadge` (both variants), `ConsolidatedChecklist` counts (lit vs
-dim readouts), Timeline station nodes (light up on hover), CountdownBanner (a glowing
-"lamp" dot), RouteMap nodes. When you show status or emphasis, express it as light.
+dim readouts) and currency proportion bars, Timeline station nodes (light up on hover; the
+current city stays lit during the trip) and pending dots, CountdownBanner (a glowing
+"lamp" dot), itinerary kind glyphs (bought attraction lit, pending dashed), the itinerary
+day header (today lit), RouteMap nodes. Absence/offline also reads as an **unlit dashed
+station** (EmptyState, 404, data-source notice). When you show status or emphasis, express
+it as light.
 
 ## Depth Strategy
 
@@ -47,6 +51,10 @@ Always use these variables — no raw hex in components.
   warnings and out-of-range. Pendente has **no** loud color — it is the unlit state.
 - **Spacing** (base 0.25rem): `--sp-1`..`--sp-7` = .25/.5/.75/1/1.5/2/3rem.
 - **Radius:** `--r-1` .5rem (inputs/badges) · `--r-2` .875rem (cards) · `--r-3` 1.25rem.
+- **Layout:** `--bar-height` = height of the sticky app bar (`calc(3.5rem + 1px)`).
+  Anything sticky below the bar uses `top: var(--bar-height)`. If you change the bar's
+  padding or the brand mark size, update the token. (The brand link's 44px tap target uses
+  negative `margin-block` precisely so it does not grow the bar.)
 - **Type:** `--font-sans` (Inter → system) for prose; `--font-mono` (ui-monospace stack)
   with `font-variant-numeric: tabular-nums` for **all** dates, times, counts, money —
   rail-timetable feel.
@@ -58,6 +66,12 @@ Always use these variables — no raw hex in components.
   an amber tick via `::before`. All section titles use this automatically.
 - `h3`: 0.9rem, weight 600, `--text-1`.
 - Data/number-heavy text: monospace + tabular-nums (use `.tabular` or component classes).
+- Dates: helpers in `src/components/dateFormat.ts` — `formatWeekdayDayMonth` ("qua 30/12"),
+  `formatDayMonth` ("30/12", where the year is implied), `formatWeekdayDateRange`,
+  `isoDate` for `<time dateTime>`. Weekdays are pt-BR 3-letter lowercase, computed in UTC.
+  Wrap visible dates in `<time dateTime>` when the year is dropped.
+- `.sr-only` (global): visually hidden text for decorative glyphs, arrows and readouts whose
+  visual form is not readable (dots, bars). Pair every `aria-hidden` visual with it.
 
 ## Layout patterns
 
@@ -67,8 +81,12 @@ Always use these variables — no raw hex in components.
   brand a plain `<a>`, **not** a heading (avoids duplicate `h1` breaking heading queries).
 - **Home** (`HomePage.module.css`): one centered column (`max-width: 52rem`,
   `margin-inline: auto`), every section a full-width row stacked at `--sp-5`. No grid, no
-  aside. Reading order = time pressure → booking status → where → when → loose ends: hero
-  (mono eyebrow + h1 + countdown), ConsolidatedChecklist, RouteMap, Timeline, GeneralItems.
+  aside. Reading order = time pressure → where & when → money → booking status → loose ends: hero
+  (mono eyebrow + h1 + countdown), Timeline, Câmbio, Financeiro, ConsolidatedChecklist,
+  GeneralItems. (RouteMap is off the home for now; the component stays.)
+- **Data-source notice** (`TripProvider` `.aviso`): rendered inside `main`, above the page,
+  52rem wide like the home column — inset bg, dashed `--border-3`, mono 0.78rem, unlit
+  dashed dot. Quiet: the data is still shown, just not live.
 - **Detail pages** (`DestinationPage.module.css`): narrower 44rem reading column.
 - **Sections as cards**: `main section` is globally styled (surface-1, border-1, r-2,
   shadow-card). Just render `<section>` and it's a card.
@@ -86,13 +104,78 @@ Always use these variables — no raw hex in components.
   comprado, **dashed** `--border-3` for pendente. Only one panel open at a time.
 - **Rail timeline** (`Timeline.module.css`): `.list` padding-left 1.75rem, vertical rail
   via `.list::before` (amber→border gradient), station node via `.item::before` (0.7rem
-  dot) that fills amber + glows on hover. No inner scroll — the page scrolls (it's the
-  centerpiece row now).
-- **Data rows** (itinerary/lodging/transfer): `--surface-inset` bg, border-1, r-1; times
+  dot) that fills amber + glows on hover. No inner scroll — the page scrolls. Each station
+  card is a grid `[city · dates · nights] [pending dots] [chevron]`: short dates without
+  year ("30/12 – 02/01", `<time dateTime>` keeps the year); the chevron (text-3 → amber,
+  nudges 2px on hover) says the card opens the city. Under 30rem the dates/nights drop
+  below the name and the " — " separator hides. **Current city** (during the trip):
+  `.current` keeps the node lit, accent border + amber-dim wash, `aria-current="step"`,
+  and an "agora" tag. Focus ring uses `outline-offset: -1px` because the list clips overflow.
+- **Pending dots** (Timeline): one unlit lamp per item with status `pendente` in that city
+  (`pendingItemCount`; `gratuito` is not pending): 0.5rem circles, 1px **dashed**
+  `--text-3`, capped at 5 then mono "+N". Visual is `aria-hidden`; `.sr-only` reads
+  "N itens em aberto" (deliberately not the word "pendente", which tests query elsewhere).
+- **Countdown banner** (`CountdownBanner`): inline-grid — lamp dot | lead line ("Faltam 9
+  dias", glowing amber) over a quiet detail line (mono 0.8rem, `--text-2`, the time in
+  `--text-1`). Detail = next milestone from `tripMilestone()`: before the trip "chegada em
+  Berlin qua 30/12 16:50" (the "Chegada…" itinerary item of the first day, else the
+  earliest timed item, else only the date); during it "em Praga · próxima parada Viena qua
+  06/01"; after the trip no detail.
+- **Currency proportion bar** (`ConsolidatedChecklist`): one inset row per currency, grid
+  `code | bar | comprado | pendente` (under 30rem: code + amounts on line 1, bar full-width
+  on line 2). The bar's track is the **unlit** state (1px dashed `--border-3`, pill); the
+  comprado share fills it **lit** (amber + glow). Amounts pt-BR via `MoneyAmount`/`formatAmount`:
+  comprado `--accent-strong`, pendente `--text-2`, zero `--text-muted`. A legend row with lit
+  dot / dashed dot labels the columns. Visual row is `aria-hidden`; `.sr-only` keeps the
+  sentence "EUR: comprado 473,12 · pendente 72,00" (tests query "EUR: comprado").
+- **Itinerary day** (`ItineraryByDay.module.css`): **sticky day header** at
+  `top: var(--bar-height)`, bleeding to the card edges (`--day-bleed` = section padding),
+  surface-1 + border-bottom; mono "30/12" + weekday in `--text-3`, leading tick (unlit
+  `--border-3`). **Today** lights it: amber tick with glow, `--accent-strong` text,
+  `--accent-border` underline and a lit "hoje" pill. Activity rows are a grid
+  `time | glyph | title | meta` separated by `--border-2`.
+- **Kind glyphs** (`destination/glyphs.tsx`): one 16×16 line set (1.5 stroke, currentColor,
+  always `aria-hidden`): train, bus, plane, meal, walk, ticket, route, dot.
+  `activityKindGlyph(kind)` / `transferModeGlyph(mode)` map data to glyphs. Shown in a
+  1.5rem round chip: neutral `--text-3`; bought attraction lit (amber-dim fill + border +
+  glow); pending attraction unlit (dashed `--border-3`). Reuse this set before drawing a new
+  glyph.
+- **Lodging check-in/out cells** (`BookingCard.module.css` `.cells`): a `<dl>` of two equal
+  inset cells joined by 1px `--border-2` gaps; `dt` eyebrow (0.68rem uppercase `--text-3`),
+  `dd` mono "sáb 02/01" in `--text-1`.
+- **Transfer route header**: mode glyph in a 1.5rem round chip (1px solid `--border-3`) +
+  "Origem → Destino" (amber arrow, `.sr-only` "Translado de … para …") + mono mode label;
+  schedule below in mono amber `.when`.
+- **StayNav** (`StayNav.module.css`): two 44px link pills — "← Anterior · Berlin" /
+  "Próximo · Viena →"; label `--text-3`, city `--text-1` 600 with ellipsis, amber arrows,
+  hover `--accent-border`.
+- **Data rows** (itinerary/lodging/transfer/financeiro entries): `--surface-inset` bg, border-1, r-1; times
   in `.time` = mono amber; titles in `.title` = `--text-1`, `flex: 1 1 auto`.
 - **Warning** (`WarningNotice.module.css`): warn-dim bg, warn border with 3px left edge.
 - **Empty / status / 404**: centered panel, surface-1/inset, dashed or solid border-1,
-  `--text-2/3`, mono for status text.
+  `--text-2/3`, mono for status text, topped by an **unlit station** (0.9rem circle, 2px
+  dashed `--border-3`). The 404's way back is a lit pill link (amber-dim, 44px).
+- **Loading skeleton** (`ExchangeSection`): silhouette of the loaded layout — surface-2
+  blocks with border-2 that pulse (opacity, off under reduced motion) for pills/headline,
+  and an inset dashed panel with the chart's exact aspect ratio holding the mono status
+  text. Never a big empty block.
+- **Forms** (`FinanceSection`): label above field (0.78rem `--text-2`); inputs/selects
+  inset bg, border-1, r-1, **min-height 2.75rem**; hover border-3, focus amber ring +
+  accent border. Fields flow in a wrapping row, the submit is a lit pill (amber-dim +
+  accent-border), full-width under 30rem. Inline errors use the Warning look (warn-dim,
+  3px left edge) on their own line below the button, `role="alert"`.
+- **Row action** (e.g. Excluir): transparent 44×44 min target, `--text-3`; hover turns
+  `--warn` with `--warn-border` (destructive = terracotta, never a new red).
+
+## Interaction rules
+
+- **Focus**: one amber ring everywhere (`index.css`): links, buttons, `[tabindex]`, summary
+  → 2px `--accent` outline, offset 2px, r-1; inputs/selects/textareas → offset 1px. Only
+  `:focus-visible`. If a container clips overflow, move the ring inside (negative offset).
+- **Tap targets**: ≥44px (2.75rem) on mobile for every interactive element — use
+  `min-height`, or padding + negative margin when the visual must stay small.
+- Motion: only short (0.15–0.18s) color/border/transform transitions; every one is
+  disabled under `prefers-reduced-motion`.
 
 ## Responsive rules
 
@@ -102,7 +185,8 @@ Always use these variables — no raw hex in components.
 
 ## Guardrails when editing
 
-- Keep test-queried DOM stable: timeline `<Link>` text (city + dates), single `h1` per
+- Keep test-queried DOM stable: timeline `<Link>` text (city + short dates "15/12 – 17/12" +
+  nights), "EUR: comprado" sentences (sr-only), countdown lead "Faltam N dias", single `h1` per
   page, literal strings "comprado(s)"/"pendente(s)", alert messages, StayNav
   "Anterior"/"Próximo", NotFound "…home" link. Verify with `npm run test` + `npm run build`.
 - One accent only. If you reach for a second hue, reconsider — express difference with the
