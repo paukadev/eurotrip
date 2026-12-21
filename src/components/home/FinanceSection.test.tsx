@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { Gasto } from "../../data/acerto";
 import * as financeiro from "../../data/financeiro";
 import { FinanceSection } from "./FinanceSection";
@@ -187,6 +187,26 @@ describe("FinanceSection", () => {
     render(<FinanceSection />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar os gastos agora.");
+  });
+
+  it("se o casal selecionado some da lista, passa a gravar no casal visível", async () => {
+    let emitirDados: (gastos: Gasto[]) => void = () => {};
+    mocked.ouvirGastos.mockImplementation((onDados) => {
+      emitirDados = onDados;
+      onDados(EXEMPLO);
+      return () => {};
+    });
+    render(<FinanceSection />);
+
+    preencher({ casal: "Casal B" });
+    act(() => emitirDados([EXEMPLO[1]]));
+    preencher({ valor: "10", descricao: "Jantar" });
+    expect(screen.getByLabelText("Casal")).toHaveValue("Casal A");
+    fireEvent.click(screen.getByRole("button", { name: "Incluir" }));
+
+    await waitFor(() =>
+      expect(mocked.incluirGasto).toHaveBeenCalledWith({ casal: "Casal A", valor: 10, descricao: "Jantar" }),
+    );
   });
 
   it("mostra aviso e não conecta quando não está configurado", () => {

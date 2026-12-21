@@ -95,11 +95,13 @@ function Formulario({ casais }: { casais: string[] }) {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  const usandoNovo = casais.length === 0 || casalSelecionado === NOVO;
+  const selecionado =
+    casalSelecionado === NOVO || casais.includes(casalSelecionado) ? casalSelecionado : (casais[0] ?? NOVO);
+  const usandoNovo = casais.length === 0 || selecionado === NOVO;
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault();
-    const casal = (usandoNovo ? casalNovo : casalSelecionado).trim();
+    const casal = (usandoNovo ? casalNovo : selecionado).trim();
     const valor = parseValor(valorTexto);
     const texto = descricao.trim();
 
@@ -129,7 +131,7 @@ function Formulario({ casais }: { casais: string[] }) {
       {casais.length > 0 && (
         <label className={styles.campo}>
           <span>Casal</span>
-          <select value={casalSelecionado} onChange={(e) => setCasalSelecionado(e.target.value)}>
+          <select value={selecionado} onChange={(e) => setCasalSelecionado(e.target.value)}>
             {casais.map((casal) => (
               <option key={casal} value={casal}>
                 {casal}
