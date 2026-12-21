@@ -10,5 +10,12 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     exclude: ["**/node_modules/**", "e2e/**"],
+    // Os testes nunca tocam o Firestore real, mesmo com .env.local presente.
+    env: {
+      VITE_FIREBASE_API_KEY: "",
+      VITE_FIREBASE_AUTH_DOMAIN: "",
+      VITE_FIREBASE_PROJECT_ID: "",
+      VITE_FIREBASE_APP_ID: "",
+    },
   },
 });

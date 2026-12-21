@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /financeiro/{id} {
+      allow read: if true;
+      allow delete: if true;
+      allow update: if false;
+      allow create: if request.resource.data.keys().hasOnly(['casal', 'valor', 'descricao', 'criadoEm'])
+        && request.resource.data.keys().hasAll(['casal', 'valor', 'descricao', 'criadoEm'])
+        && request.resource.data.casal is string
+        && request.resource.data.casal.size() >= 1
+        && request.resource.data.casal.size() <= 40
+        && request.resource.data.valor is number
+        && request.resource.data.valor > 0
+        && request.resource.data.valor <= 1000000
+        && request.resource.data.descricao is string
+        && request.resource.data.descricao.size() >= 1
+        && request.resource.data.descricao.size() <= 120
+        && request.resource.data.criadoEm == request.time;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
