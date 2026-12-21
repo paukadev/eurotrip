@@ -4,6 +4,7 @@ import { useTrip } from "../app/TripProvider";
 import { CountdownBanner } from "../components/home/CountdownBanner";
 import { Timeline } from "../components/home/Timeline";
 import { ExchangeSection } from "../components/home/ExchangeSection";
+import { FinanceSection } from "../components/home/FinanceSection";
 import { ConsolidatedChecklist } from "../components/home/ConsolidatedChecklist";
 import { GeneralItems } from "../components/home/GeneralItems";
 import styles from "./HomePage.module.css";
@@ -27,6 +28,7 @@ export function HomePage() {
 
       <Timeline stays={ordered} totalDuration={duration} />
       <ExchangeSection />
+      <FinanceSection />
       <ConsolidatedChecklist trip={trip} />
       <GeneralItems items={trip.generalItems} />
     </div>
