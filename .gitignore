@@ -5,6 +5,7 @@ dist-ssr
 .vite
 
 .env
+firebase-admin.local.json
 test-results
 playwright-report
 

@@ -23,7 +23,10 @@
       "label": "1ª parte",
       "inicioData": "2026-12-30",
       "fimData": "2027-01-02",
-      "coordenadas": { "lat": 52.52, "lon": 13.405 },
+      "coordenadas": {
+        "lat": 52.52,
+        "lon": 13.405
+      },
       "hospedagens": [
         {
           "nome": "Leonardo Hotel Berlin",
@@ -50,6 +53,15 @@
       "roteiro": [
         {
           "data": "2026-12-30",
+          "horario": "15:00",
+          "titulo": "Check-in no hotel",
+          "tipo": "viagem",
+          "status": "Gratuito",
+          "valor": 0,
+          "moeda": "EUR"
+        },
+        {
+          "data": "2026-12-30",
           "horario": "16:50",
           "titulo": "Chegada em Berlin",
           "tipo": "viagem",
@@ -59,10 +71,91 @@
         },
         {
           "data": "2026-12-30",
+          "horario": "19:00",
+          "titulo": "Kurfürstendamm e Igreja da Memória (Kaiser Wilhelm)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2026-12-30",
+          "horario": "19:30",
+          "titulo": "Feira de Natal de Breitscheidplatz – jantar e vinho quente (aberta até 21h)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2026-12-31",
+          "horario": "10:00",
+          "titulo": "Palácio de Charlottenburg (31/12 abre 10h–14h30)",
+          "tipo": "atracao",
+          "status": "pendente"
+        },
+        {
+          "data": "2026-12-31",
+          "horario": "12:00",
+          "titulo": "Jardins do Palácio de Charlottenburg",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2026-12-31",
+          "horario": "13:30",
+          "titulo": "Bebelplatz – praça da queima de livros",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2026-12-31",
+          "horario": "14:00",
+          "titulo": "Estação Mohrenstraße",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2026-12-31",
           "horario": "15:00",
-          "titulo": "Check-in no hotel",
+          "titulo": "Região da antiga Chancelaria do Reich",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2026-12-31",
+          "horario": "18:30",
+          "titulo": "Jantar no Augustiner am Gendarmenmarkt (reservar; confirmar horário de Ano-Novo)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-01",
+          "horario": "10:30",
+          "titulo": "Berliner Dom e Ilha dos Museus",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-01",
+          "horario": "12:00",
+          "titulo": "Neues Museum (01/01 abre 12h–18h)",
+          "tipo": "atracao",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-01",
+          "horario": "15:00",
+          "titulo": "Hackescher Markt, Haus Schwarzenberg e Curry 61",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-01",
+          "horario": "16:00",
+          "titulo": "Döner no Mustafa's Gemüse Kebap",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-01",
+          "horario": "18:00",
+          "titulo": "Torre de TV de Berlim e Alexanderplatz",
+          "tipo": "atracao",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-02",
+          "horario": "06:23",
+          "titulo": "Trem RJ 251 Berlin Hbf → Praga (vagão 257, lugares 84–87)",
           "tipo": "viagem",
-          "status": "Gratuito",
+          "status": "comprado",
           "valor": 0,
           "moeda": "EUR"
         },
@@ -74,15 +167,6 @@
           "status": "Gratuito",
           "valor": 0,
           "moeda": "EUR"
-        },
-        {
-          "data": "2027-01-02",
-          "horario": "06:23",
-          "titulo": "Trem RJ 251 Berlin Hbf → Praga (vagão 257, lugares 84–87)",
-          "tipo": "viagem",
-          "status": "comprado",
-          "valor": 0,
-          "moeda": "EUR"
         }
       ]
     },
@@ -90,7 +174,10 @@
       "name": "Praga",
       "inicioData": "2027-01-02",
       "fimData": "2027-01-06",
-      "coordenadas": { "lat": 50.0647, "lon": 19.945 },
+      "coordenadas": {
+        "lat": 50.0755,
+        "lon": 14.4378
+      },
       "hospedagens": [
         {
           "nome": "Hotel Assenzio",
@@ -108,7 +195,7 @@
           "modo": "trem",
           "partida": "Praga",
           "chegada": "Pilsen",
-          "horario": "05/01 manhã — chegar antes das 11:00 (tour Pilsner Urquell) · ~1h30 de viagem",
+          "horario": "05/01 08:35 → ~09:57 (Plzeň hl.n.) · volta ~15:00, chegar a Praga até 16:00 · horários a confirmar",
           "status": "pendente"
         },
         {
@@ -132,6 +219,183 @@
           "moeda": "EUR"
         },
         {
+          "data": "2027-01-02",
+          "horario": "14:30",
+          "titulo": "Praça da Cidade Velha e Relógio Astronômico",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-02",
+          "horario": "15:00",
+          "titulo": "Check-in no hotel",
+          "tipo": "viagem",
+          "status": "Gratuito",
+          "valor": 0,
+          "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-02",
+          "horario": "15:00",
+          "titulo": "Torre de livros – Biblioteca Municipal",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-02",
+          "horario": "15:30",
+          "titulo": "Escultura de Freud pendurado (rua Husova)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-02",
+          "horario": "16:00",
+          "titulo": "Klementinum – visita guiada (~45 min)",
+          "tipo": "atracao",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-02",
+          "horario": "17:00",
+          "titulo": "Ponte Carlos e arredores (iluminada às 18h)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-02",
+          "horario": "20:00",
+          "titulo": "Taverna medieval U Pavouka – espetáculo com jantar",
+          "tipo": "atracao",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-03",
+          "horario": "07:30",
+          "titulo": "Ponte Carlos sem multidão",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-03",
+          "horario": "08:15",
+          "titulo": "Lennon Wall e rua mais estreita de Praga",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-03",
+          "horario": "09:00",
+          "titulo": "Igreja de São Nicolau (Malá Strana) – visita interna",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-03",
+          "horario": "10:00",
+          "titulo": "Loreta",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-03",
+          "horario": "11:00",
+          "titulo": "Castelo de Praga – circuito básico (450 CZK por pessoa)",
+          "tipo": "atracao",
+          "status": "pendente",
+          "valor": 1800,
+          "moeda": "CZK"
+        },
+        {
+          "data": "2027-01-03",
+          "horario": "12:00",
+          "titulo": "Catedral de São Vito (domingo: visita a partir das 12h)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-03",
+          "horario": "15:00",
+          "titulo": "Passeio por Malá Strana",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-03",
+          "horario": "16:00",
+          "titulo": "Labirinto dos Espelhos de Petřín",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-03",
+          "horario": "18:00",
+          "titulo": "Planetário de Praga (conferir sessões)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-03",
+          "horario": "19:30",
+          "titulo": "Jantar no Pork's Mostecka (reservar)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-04",
+          "horario": "07:00",
+          "titulo": "Opção 1: café da manhã no New York Café (NH Collection Carlo IV; confirmar funcionamento)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-04",
+          "horario": "07:30",
+          "titulo": "Opção 2: café da manhã na rua",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-04",
+          "horario": "08:30",
+          "titulo": "Praça Venceslau",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-04",
+          "horario": "09:00",
+          "titulo": "Cabeça giratória de Franz Kafka",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-04",
+          "horario": "10:00",
+          "titulo": "Museu Nacional – História Natural (360 CZK por pessoa)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-04",
+          "horario": "12:15",
+          "titulo": "Almoço no Havelská Koruna",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-04",
+          "horario": "13:30",
+          "titulo": "Café Louvre",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-04",
+          "horario": "14:45",
+          "titulo": "Casa Dançante",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-04",
+          "horario": "18:00",
+          "titulo": "Jantar no Výtopna Railway (reservar)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-04",
+          "horario": "20:00",
+          "titulo": "My People Bar (Michalská 970/20)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-05",
+          "horario": "08:35",
+          "titulo": "Trem Praha hl.n. → Pilsen (chegada ~09:57; confirmar horário)",
+          "tipo": "viagem",
+          "status": "pendente"
+        },
+        {
           "data": "2027-01-05",
           "horario": "11:00",
           "titulo": "Tour Experiência Pilsner Urquell (Pilsen, República Tcheca)",
@@ -141,20 +405,30 @@
           "moeda": "BRL"
         },
         {
+          "data": "2027-01-05",
+          "horario": "12:30",
+          "titulo": "Almoço no Na Spilce (complexo da cervejaria)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-05",
+          "horario": "13:30",
+          "titulo": "Praça da República e Catedral de São Bartolomeu",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-05",
+          "horario": "15:00",
+          "titulo": "Trem Pilsen → Praga (chegar até 16h; confirmar horário)",
+          "tipo": "viagem",
+          "status": "pendente"
+        },
+        {
           "data": "2027-01-06",
           "horario": "06:36",
           "titulo": "Trem RJ 53 Praha hl.n. → Viena (lugares 94–97)",
           "tipo": "viagem",
           "status": "comprado",
-          "valor": 0,
-          "moeda": "EUR"
-        },
-        {
-          "data": "2027-01-02",
-          "horario": "15:00",
-          "titulo": "Check-in no hotel",
-          "tipo": "viagem",
-          "status": "Gratuito",
           "valor": 0,
           "moeda": "EUR"
         },
@@ -173,7 +447,10 @@
       "name": "Viena",
       "inicioData": "2027-01-06",
       "fimData": "2027-01-10",
-      "coordenadas": { "lat": 47.4979, "lon": 19.0402 },
+      "coordenadas": {
+        "lat": 48.2082,
+        "lon": 16.3738
+      },
       "hospedagens": [
         {
           "nome": "Hotel Motel One Vienna-Westbahnhof",
@@ -191,7 +468,7 @@
           "modo": "trem",
           "partida": "Viena",
           "chegada": "Bratislava",
-          "horario": "2027-01-07T10:15",
+          "horario": "07/01 07:14 → ~08:10 (Bratislava hl.st.) · REX8 · volta 16:50 → ~17:46 · horários a confirmar",
           "status": "pendente"
         },
         {
@@ -215,13 +492,11 @@
           "moeda": "EUR"
         },
         {
-          "data": "2027-01-10",
-          "horario": "09:40",
-          "titulo": "Trem RJX 269 Wien Hbf → Budapeste (lugares 64–67)",
-          "tipo": "viagem",
-          "status": "comprado",
-          "valor": 0,
-          "moeda": "EUR"
+          "data": "2027-01-06",
+          "horario": "14:00",
+          "titulo": "Museu Sisi e Hofburg (ingresso com horário)",
+          "tipo": "atracao",
+          "status": "pendente"
         },
         {
           "data": "2027-01-06",
@@ -229,6 +504,176 @@
           "titulo": "Check-in no hotel",
           "tipo": "viagem",
           "status": "Gratuito",
+          "valor": 0,
+          "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-06",
+          "horario": "15:30",
+          "titulo": "Michaelerplatz",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-06",
+          "horario": "16:00",
+          "titulo": "Café Demel",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-06",
+          "horario": "16:45",
+          "titulo": "Graben e Coluna da Peste",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-06",
+          "horario": "17:15",
+          "titulo": "Catedral de Santo Estêvão (Stephansdom)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-06",
+          "horario": "18:30",
+          "titulo": "Jantar no Figlmüller Wollzeile (reservar)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-07",
+          "horario": "07:14",
+          "titulo": "Trem Wien Hbf → Bratislava hl.st. (REX8, chegada ~08:10)",
+          "tipo": "viagem",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-07",
+          "horario": "08:30",
+          "titulo": "Palácio Grassalkovich",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-07",
+          "horario": "09:00",
+          "titulo": "Praça da Liberdade",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-07",
+          "horario": "09:30",
+          "titulo": "Memorial Slavín (ir de táxi)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-07",
+          "horario": "10:30",
+          "titulo": "Castelo de Bratislava",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-07",
+          "horario": "11:30",
+          "titulo": "Catedral de São Martinho",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-07",
+          "horario": "12:00",
+          "titulo": "Centro histórico: Praça Principal, Čumil, Schöne Náci e Portão de São Miguel",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-07",
+          "horario": "13:00",
+          "titulo": "Almoço eslovaco no Meanto (Biela 4)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-07",
+          "horario": "14:30",
+          "titulo": "Ponte UFO (Most SNP)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-07",
+          "horario": "16:50",
+          "titulo": "Trem Bratislava → Wien Hbf (chegada ~17:46)",
+          "tipo": "viagem",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-08",
+          "horario": "08:30",
+          "titulo": "Palácio de Schönbrunn – visita interna",
+          "tipo": "atracao",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-08",
+          "horario": "10:00",
+          "titulo": "Jardins de Schönbrunn e Gloriette",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-08",
+          "horario": "13:30",
+          "titulo": "Almoço no Gasthaus Reinthaler (Käsespätzle)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-08",
+          "horario": "15:00",
+          "titulo": "Chocobrownie",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-09",
+          "horario": "08:15",
+          "titulo": "Jardins do Belvedere",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-09",
+          "horario": "10:45",
+          "titulo": "Votivkirche – visita interna (sábado abre às 11h)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-09",
+          "horario": "11:45",
+          "titulo": "Rathaus – Prefeitura de Viena",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-09",
+          "horario": "12:30",
+          "titulo": "Käsekrainer no Bitzinger bei der Albertina",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-09",
+          "horario": "13:30",
+          "titulo": "Albertina Museum",
+          "tipo": "atracao",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-09",
+          "horario": "15:30",
+          "titulo": "Ópera Estatal de Viena (fachada)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-09",
+          "horario": "16:00",
+          "titulo": "Donauturm e Highest Slide (ingresso online)",
+          "tipo": "atracao",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-10",
+          "horario": "09:40",
+          "titulo": "Trem RJX 269 Wien Hbf → Budapeste (lugares 64–67)",
+          "tipo": "viagem",
+          "status": "comprado",
           "valor": 0,
           "moeda": "EUR"
         },
@@ -247,7 +692,10 @@
       "name": "Budapeste",
       "inicioData": "2027-01-10",
       "fimData": "2027-01-14",
-      "coordenadas": { "lat": 48.2082, "lon": 16.3738 },
+      "coordenadas": {
+        "lat": 47.4979,
+        "lon": 19.0402
+      },
       "hospedagens": [
         {
           "nome": "Hotel Bristol Budapest",
@@ -282,15 +730,6 @@
           "moeda": "EUR"
         },
         {
-          "data": "2027-01-13",
-          "horario": "23:35",
-          "titulo": "FlixBus N911 Budapest Mexikói út → Cracóvia (lugares 10C, 10D, 11C, 11D)",
-          "tipo": "viagem",
-          "status": "comprado",
-          "valor": 0,
-          "moeda": "BRL"
-        },
-        {
           "data": "2027-01-10",
           "horario": "15:00",
           "titulo": "Check-in no hotel",
@@ -298,6 +737,173 @@
           "status": "Gratuito",
           "valor": 0,
           "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-10",
+          "horario": "16:15",
+          "titulo": "Cruzeiro pelo Danúbio – Duna Cruises, Dock 10 (saída no entardecer)",
+          "tipo": "atracao",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-10",
+          "horario": "17:30",
+          "titulo": "Caminhada pelo Danúbio iluminado",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-11",
+          "horario": "08:00",
+          "titulo": "Café da manhã no New York Café",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-11",
+          "horario": "10:00",
+          "titulo": "Praça dos Heróis",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-11",
+          "horario": "10:30",
+          "titulo": "Castelo de Vajdahunyad e Parque da Cidade",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-11",
+          "horario": "12:00",
+          "titulo": "Termas Széchenyi (levar roupa de banho, chinelo e toalha)",
+          "tipo": "atracao",
+          "status": "pendente"
+        },
+        {
+          "data": "2027-01-11",
+          "horario": "19:00",
+          "titulo": "Jantar no bairro judeu",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-11",
+          "horario": "20:00",
+          "titulo": "Szimpla Kert e Street Food Karaván",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-12",
+          "horario": "08:15",
+          "titulo": "Fisherman's Bastion",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-12",
+          "horario": "09:30",
+          "titulo": "Igreja de Matias",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-12",
+          "horario": "10:00",
+          "titulo": "Castelo de Buda e mirantes",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-12",
+          "horario": "12:00",
+          "titulo": "Chain Bridge",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-12",
+          "horario": "13:00",
+          "titulo": "Almoço no Mama Goulash (Dob utca 31)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-12",
+          "horario": "14:15",
+          "titulo": "Basílica de Santo Estêvão",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-12",
+          "horario": "15:00",
+          "titulo": "Estátua The Policeman",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-12",
+          "horario": "15:20",
+          "titulo": "Ópera Estatal e estação Opera (M1)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-12",
+          "horario": "16:00",
+          "titulo": "Memorial dos Sapatos no Danúbio",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-12",
+          "horario": "16:30",
+          "titulo": "Parlamento – vista externa",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-13",
+          "horario": "08:00",
+          "titulo": "Mercado Central",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-13",
+          "horario": "09:15",
+          "titulo": "Ponte da Liberdade",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-13",
+          "horario": "10:00",
+          "titulo": "Smashy burger (Baross utca 4)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-13",
+          "horario": "11:00",
+          "titulo": "Football Heritage (endereço a confirmar)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-13",
+          "horario": "12:00",
+          "titulo": "For Sale Pub",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-13",
+          "horario": "14:00",
+          "titulo": "Mirante de São Geraldo (Gellért Hill)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-13",
+          "horario": "15:30",
+          "titulo": "Citadella – pôr do sol (~16h15)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-13",
+          "horario": "18:00",
+          "titulo": "Retro Lángos (Bajcsy-Zsilinszky út 25)",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-13",
+          "horario": "23:35",
+          "titulo": "FlixBus N911 Budapest Mexikói út → Cracóvia (lugares 10C, 10D, 11C, 11D)",
+          "tipo": "viagem",
+          "status": "comprado",
+          "valor": 0,
+          "moeda": "BRL"
         },
         {
           "data": "2027-01-14",
@@ -308,13 +914,16 @@
           "valor": 0,
           "moeda": "EUR"
         }
-       ]
-    },  
+      ]
+    },
     {
       "name": "Cracovia",
       "inicioData": "2027-01-14",
       "fimData": "2027-01-16",
-      "coordenadas": { "lat": 50.0755, "lon": 14.4378 },
+      "coordenadas": {
+        "lat": 50.0647,
+        "lon": 19.945
+      },
       "hospedagens": [
         {
           "nome": "ibis Krakow Stare Miasto",
@@ -391,11 +1000,14 @@
       "label": "2ª parte",
       "inicioData": "2027-01-17",
       "fimData": "2027-01-19",
-      "coordenadas": { "lat": 52.52, "lon": 13.405 },
+      "coordenadas": {
+        "lat": 52.52,
+        "lon": 13.405
+      },
       "hospedagens": [
         {
-          "nome": "A definir",
-          "endereco": "A definir",
+          "nome": "ibis Berlin Mitte",
+          "endereco": "Prenzlauer Allee 4, 10405 Berlim, Alemanha",
           "checkin": "2027-01-17",
           "checkout": "2027-01-19",
           "status": "pendente",
@@ -411,6 +1023,99 @@
           "titulo": "Chegada em Berlin Hbf – trem EC 430",
           "tipo": "viagem",
           "status": "comprado",
+          "valor": 0,
+          "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-17",
+          "horario": "10:00",
+          "titulo": "Cúpula do Reichstag – horário reservado (levar documentos da reserva)",
+          "tipo": "atracao",
+          "status": "Gratuito",
+          "valor": 0,
+          "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-17",
+          "horario": "11:30",
+          "titulo": "Portão de Brandemburgo e Pariser Platz",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-17",
+          "horario": "12:00",
+          "titulo": "Memorial dos Judeus Assassinados da Europa",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-17",
+          "horario": "13:00",
+          "titulo": "Local do Führerbunker",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-17",
+          "horario": "14:00",
+          "titulo": "Almoço e Checkpoint Charlie",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-17",
+          "horario": "15:30",
+          "titulo": "Topografia do Terror",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-17",
+          "horario": "19:00",
+          "titulo": "Jantar no BRLO Brwhouse",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-18",
+          "horario": "08:30",
+          "titulo": "Túmulo de Alexander von Humboldt – Schloss Tegel, Adelheidallee 19",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-18",
+          "horario": "10:30",
+          "titulo": "Berliner Unterwelten – tour Dark Worlds (€18 por pessoa; vendas abrem 30 dias antes)",
+          "tipo": "atracao",
+          "status": "pendente",
+          "valor": 72,
+          "moeda": "EUR"
+        },
+        {
+          "data": "2027-01-18",
+          "horario": "13:00",
+          "titulo": "Memorial do Muro de Berlim – Bernauer Straße (área externa)",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-18",
+          "horario": "15:00",
+          "titulo": "East Side Gallery",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-18",
+          "horario": "16:00",
+          "titulo": "Oberbaumbrücke",
+          "tipo": "passeio"
+        },
+        {
+          "data": "2027-01-18",
+          "horario": "17:30",
+          "titulo": "Jantar no Burgermeister Schlesisches Tor",
+          "tipo": "refeicao"
+        },
+        {
+          "data": "2027-01-19",
+          "horario": "08:00",
+          "titulo": "Check-out no ibis Berlin Mitte",
+          "tipo": "viagem",
+          "status": "Gratuito",
           "valor": 0,
           "moeda": "EUR"
         }
