@@ -120,4 +120,12 @@ describe("HomePage", () => {
 
     expect(await screen.findByTestId("rate-headline")).toHaveTextContent(/por euro/);
   });
+
+  it("mostra a seção Financeiro, sem Firebase configurado nos testes", async () => {
+    stubFetch(JSON.stringify({ title: "Eurotrip", destinos: [stayFixture()] }));
+    renderApp();
+
+    expect(await screen.findByRole("heading", { name: "Financeiro" })).toBeInTheDocument();
+    expect(screen.getByText(/Financeiro não configurado/)).toBeInTheDocument();
+  });
 });

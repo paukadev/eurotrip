@@ -1,9 +1,10 @@
 # Eurotrip 2026/2027
 
-App pessoal, somente-leitura, para acompanhar o roteiro da viagem (Berlin →
+App pessoal para acompanhar o roteiro da viagem (Berlin →
 Cracóvia → Budapeste → Viena → Bratislava → Viena → Praga → Berlin). Site
 estático, sem backend: os dados vêm de um único arquivo `public/viagem.json`
-lido em tempo de execução.
+lido em tempo de execução. A exceção é a seção Financeiro, que grava os gastos
+dos casais no Firebase Firestore (ADR-007).
 
 ## Rodando localmente
 
@@ -44,6 +45,31 @@ Edite `public/viagem.json` à mão. O formato é validado por
   o conteúdo publicado é público na URL.
 - Dados malformados não derrubam o app: campos inválidos são descartados com
   avisos visíveis na interface, e o restante do roteiro continua navegável.
+
+## Financeiro (Firebase)
+
+A seção Financeiro da home grava os gastos na coleção `financeiro` do Firestore. Sem
+configuração, a seção mostra o aviso "Financeiro não configurado" e o resto do site funciona normalmente. O build
+exige Node 24 ou superior, por causa do SDK do Firebase.
+
+1. No [Firebase Console](https://console.firebase.google.com), crie um projeto,
+   adicione um app web e ative o Firestore em modo produção.
+2. Publique as regras: cole o conteúdo de `firestore.rules` em Firestore → Regras e
+   clique em Publicar.
+3. Crie o `.env.local` (já ignorado pelo git) com os dados do app web:
+
+   ```bash
+   VITE_FIREBASE_API_KEY=...
+   VITE_FIREBASE_AUTH_DOMAIN=...
+   VITE_FIREBASE_PROJECT_ID=...
+   VITE_FIREBASE_APP_ID=...
+   ```
+
+4. Para o site publicado, cadastre as mesmas quatro variáveis em Settings → Secrets and
+   variables → Actions. O workflow de deploy as repassa ao build.
+
+A config do Firebase é pública por natureza. A proteção está nas regras, que validam o
+formato dos lançamentos e proíbem edição.
 
 ## Publicando (deploy)
 

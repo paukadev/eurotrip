@@ -1,0 +1,141 @@
+.status,
+.vazio {
+  font-size: 0.85rem;
+  color: var(--text-3);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-2);
+}
+
+.cardLabel {
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+
+.cardValue {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  color: var(--text-1);
+}
+
+.total {
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.acerto {
+  margin-top: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-1);
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
+
+.campoLargo {
+  flex: 1 1 14rem;
+}
+
+.campo input,
+.campo select {
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text-1);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-1);
+}
+
+.botao {
+  padding: var(--sp-2) var(--sp-4);
+  font-weight: 600;
+  color: var(--text-1);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-1);
+  cursor: pointer;
+}
+
+.botao:disabled {
+  color: var(--text-muted);
+  cursor: progress;
+}
+
+.erro {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--warn);
+}
+
+.lista {
+  list-style: none;
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--border-2);
+}
+
+.itemTexto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.meta {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.itemValor {
+  font-family: var(--font-mono);
+  color: var(--text-1);
+}
+
+.excluir {
+  padding: var(--sp-1) var(--sp-2);
+  font-size: 0.75rem;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-1);
+  cursor: pointer;
+}
