@@ -119,8 +119,8 @@
 
 .activity {
   display: grid;
-  grid-template-columns: 3rem 1.5rem minmax(0, 1fr) auto;
-  grid-template-areas: "time glyph title meta";
+  grid-template-columns: 1.5rem 3rem 1.5rem minmax(0, 1fr) auto;
+  grid-template-areas: "bell time glyph title meta";
   align-items: start;
   column-gap: var(--sp-3);
   row-gap: var(--sp-1);
@@ -130,6 +130,13 @@
 
 .activity:last-child {
   border-bottom: none;
+}
+
+.bell {
+  grid-area: bell;
+  display: inline-flex;
+  align-items: center;
+  height: 1.5rem;
 }
 
 /* time reads like a platform departure time */
@@ -210,10 +217,10 @@
   }
 
   .activity {
-    grid-template-columns: 2.75rem 1.5rem minmax(0, 1fr);
+    grid-template-columns: 1.5rem 2.75rem 1.5rem minmax(0, 1fr);
     grid-template-areas:
-      "time glyph title"
-      ".    .     meta";
+      "bell time glyph title"
+      ".    .    .     meta";
     column-gap: var(--sp-2);
   }
 

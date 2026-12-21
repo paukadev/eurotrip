@@ -46,6 +46,26 @@ describe("ItineraryByDay", () => {
     expect(screen.getByTitle("Deslocamento")).toBeInTheDocument();
     expect(screen.getByTitle("Atração")).toBeInTheDocument();
   });
+
+  it("offers a bell that opens Google Calendar at the activity's day and time", () => {
+    render(<ItineraryByDay stay={stay} today={date("2026-12-21")} />);
+    const bell = screen.getByRole("link", { name: "Criar lembrete de Castelo no Google Agenda" });
+    expect(bell).toHaveAttribute("target", "_blank");
+    const url = new URL(bell.getAttribute("href")!);
+    expect(url.hostname).toBe("calendar.google.com");
+    expect(url.searchParams.get("dates")).toBe("20270103T100000/20270103T110000");
+    expect(url.searchParams.get("location")).toBe(stay.name);
+  });
+
+  it("shows no bell for an activity it cannot place on the calendar", () => {
+    const freeForm = makeStay({
+      startDate: date("2027-01-02"),
+      endDate: date("2027-01-02"),
+      itinerary: [makeActivity({ id: "f1", date: date("2027-01-02"), time: "06:23 → 10:21", title: "Trem" })],
+    });
+    render(<ItineraryByDay stay={freeForm} today={date("2026-12-21")} />);
+    expect(screen.queryByRole("link", { name: /Criar lembrete/ })).toBeNull();
+  });
 });
 
 describe("TransferSection", () => {

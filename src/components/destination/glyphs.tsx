@@ -6,7 +6,7 @@ import type { ReactElement } from "react";
  * visually-hidden text.
  */
 
-type GlyphName = "train" | "bus" | "plane" | "meal" | "walk" | "ticket" | "route" | "dot";
+type GlyphName = "train" | "bus" | "plane" | "meal" | "walk" | "ticket" | "route" | "dot" | "bell";
 
 const PATHS: Record<GlyphName, ReactElement> = {
   train: (
@@ -49,6 +49,13 @@ const PATHS: Record<GlyphName, ReactElement> = {
   ),
   route: <path d="M2 8h11M9.5 4.5 13 8l-3.5 3.5" />,
   dot: <circle cx="8" cy="8" r="2" fill="currentColor" stroke="none" />,
+  bell: (
+    <>
+      <path d="M8 1.75v1" />
+      <path d="M4 10.75V7.25a4 4 0 0 1 8 0v3.5l1.25 1.5H2.75z" />
+      <path d="M6.5 13.75a1.5 1.5 0 0 0 3 0" />
+    </>
+  ),
 };
 
 export function Glyph({ name, className }: { name: GlyphName; className?: string }) {

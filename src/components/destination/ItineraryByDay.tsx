@@ -6,6 +6,7 @@ import { formatDate, isSameCalendarDate, weekdayShort } from "../dateFormat";
 import { ItemStatusBadge } from "../ItemStatusBadge";
 import { MapLinkButton } from "../MapLinkButton";
 import { MoneyAmount } from "../MoneyAmount";
+import { CalendarReminderButton } from "./CalendarReminderButton";
 import { Glyph, activityKindGlyph } from "./glyphs";
 import styles from "./ItineraryByDay.module.css";
 
@@ -17,12 +18,15 @@ function glyphTone(activity: Activity): string {
   return styles.glyphNeutral;
 }
 
-function ActivityRow({ activity, showDate }: { activity: Activity; showDate?: boolean }) {
+function ActivityRow({ activity, city, showDate }: { activity: Activity; city: string; showDate?: boolean }) {
   const { glyph, label } = activityKindGlyph(activity.kind);
   const hasMeta = Boolean(activity.status || activity.value !== undefined || activity.mapUrl);
 
   return (
     <li className={styles.activity}>
+      <span className={styles.bell}>
+        <CalendarReminderButton activity={activity} location={city} />
+      </span>
       <span className={styles.time}>{activity.time ?? ""}</span>
       <span className={`${styles.glyph} ${glyphTone(activity)}`} title={label}>
         <Glyph name={glyph} />
@@ -89,7 +93,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                 {timed.length > 0 && (
                   <ul className={styles.list}>
                     {timed.map((activity) => (
-                      <ActivityRow key={activity.id} activity={activity} showDate={group.outOfRange} />
+                      <ActivityRow key={activity.id} activity={activity} city={stay.name} showDate={group.outOfRange} />
                     ))}
                   </ul>
                 )}
@@ -98,7 +102,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                     <p className={styles.untimed}>Sem horário definido</p>
                     <ul className={styles.list}>
                       {untimed.map((activity) => (
-                        <ActivityRow key={activity.id} activity={activity} showDate={group.outOfRange} />
+                        <ActivityRow key={activity.id} activity={activity} city={stay.name} showDate={group.outOfRange} />
                       ))}
                     </ul>
                   </>
