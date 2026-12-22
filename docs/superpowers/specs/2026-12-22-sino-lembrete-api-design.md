@@ -31,14 +31,23 @@ nem criar o evento sozinho, por isso o sino passa a usar a API do Google Calenda
 
 ## Fluxo de um toque
 
+O navegador libera só uma janela por toque, e uma janela aberta depois de um `await`
+é bloqueada (a mesma regra que `DocumentList` segue para o token do Drive). Por isso
+cada toque abre no máximo uma janela, e a primeira vez pode pedir até três toques:
+
 1. Firebase ou Google não configurados (`documentosConfigurado()` falso): o sino não aparece.
-2. Sem usuário logado: `entrar()` abre o popup do Google. Se a pessoa fechar o popup
-   (`auth/popup-closed-by-user`), o sino volta ao estado ocioso, sem mensagem.
-3. `lerAutorizados()` lê `config/autorizados`. Permissão negada vira o erro `sem-acesso`.
-4. `obterToken()` devolve o token com `drive` e `calendar.events`. Se a pessoa fechar a
-   janela de consentimento, o sino volta ao estado ocioso, sem mensagem.
-5. `criarLembrete(evento, convidados)` chama a API e devolve `"criado"` ou `"ja-existia"`.
-6. O sino acende (`"criado"`), ou a linha mostra "Já está na sua agenda" (`"ja-existia"`).
+2. Sem usuário logado: `entrar()` abre o popup do Google. Ao entrar, a linha mostra
+   "Pronto. Toque no sino de novo para criar o lembrete." Se a pessoa fechar o popup
+   (`auth/popup-closed-by-user`), nada aparece.
+3. Logado, sem token válido (`tokenValido()` falso): `obterToken()` abre a janela do
+   Google com `drive` e `calendar.events`. Ao liberar, a linha mostra "Agenda liberada.
+   Toque no sino de novo para criar o lembrete." Janela fechada (`popup_closed`): nada aparece.
+4. Logado e com token: `lerAutorizados()` lê `config/autorizados` (permissão negada vira
+   `sem-acesso`), e `criarLembrete(evento, convidados, emailProprio)` chama a API e
+   devolve `"criado"` ou `"ja-existia"`.
+5. O sino acende. Com `"ja-existia"`, a linha também mostra "Já está na sua agenda."
+
+Depois da primeira vez, enquanto o token vale (cerca de 1h), um toque basta.
 
 ## Id do evento
 
@@ -83,6 +92,8 @@ cálculo no app. Sem convidados (lista só com quem tocou), `attendees` é omiti
 ### `src/data/calendarReminder.ts` (existe)
 
 - Remove `googleCalendarUrl` e os testes dela: o sino era o único uso.
+- Ganha `podeAgendar(input: ReminderInput): boolean`, síncrona, para o botão decidir se
+  aparece (com data, e sem hora ou com hora `HH:MM` válida).
 - Ganha `eventoDoCalendario(input: ReminderInput & { slug: string }): Promise<EventoCalendario | undefined>`.
   Ela reaproveita a mesma leitura de data e hora (`parseTime`, regra de "não posicionável")
   e devolve o corpo acima sem `attendees`, que são adicionados por `criarLembrete`. É
@@ -115,25 +126,28 @@ No mesmo estilo de `drive.ts`, com `fetch` e `obterToken` injetáveis para teste
 ### `src/components/destination/CalendarReminderButton.tsx` (existe)
 
 - Deixa de ser um `<a>` e vira um `<button type="button">`.
-- Recebe `activity`, `slug` e `location` (o nome do destino).
-- Estados: `ocioso → trabalhando → aceso`, ou `→ mensagem`.
+- Recebe `activity`, `slug`, `location` (o nome do destino) e `onAviso(aviso | null)`.
+  O aviso (`{ texto, tom: "info" | "warn" }`) é desenhado pela linha do item, que é dona
+  do grid (ver `ItineraryByDay`).
+- Estados do botão: `ocioso → trabalhando → aceso`.
   - `trabalhando`: `aria-busy="true"`, `disabled` e um pulso suave no sino (respeitando
     `prefers-reduced-motion`).
   - `aceso`: lit do design system (`--accent-strong`, `--accent-dim`, `--accent-border`,
-    glow), com o rótulo "Lembrete criado para X". Continua clicável, mas outro toque só
-    confirma "Já está na sua agenda".
-  - `mensagem`: texto curto num `role="status"` na linha do item, abaixo do título, em
-    `--text-3`, ou `--warn` para "Sua conta não tem acesso".
+    glow), com o rótulo "Lembrete de X criado na agenda". Continua clicável, e outro toque
+    só confirma "Já está na sua agenda."
 - `aria-label` no estado ocioso: "Criar lembrete de X na agenda".
-- Usa `entrar` e `ouvirUsuario` de `auth.ts`. Para saber se há usuário no momento do
-  toque, usa `getAuth(app).currentUser` por uma função pequena em `auth.ts`
-  (`usuarioAtual()`), para não abrir um listener por linha.
-- Chama `prepararToken()` no `pointerenter`/`focus` do botão, para a janela do token abrir
-  dentro do gesto do usuário (o mesmo cuidado de Documentos).
+- Usa `entrar` e uma função nova `usuarioAtual()` de `auth.ts`
+  (`getAuth(app).currentUser`), para não abrir um listener por linha.
+- Chama `prepararToken()` ao montar (idempotente), para o script do Google já estar
+  carregado quando a janela do token precisar abrir dentro do toque.
+- Aparece só quando `documentosConfigurado()` é verdadeiro e o item é posicionável
+  (`podeAgendar(input)`, síncrona, em `calendarReminder.ts`).
 
 ### `src/components/destination/ItineraryByDay.tsx` (existe)
 
-- Passa `slug={stay.slug}` ao botão. O layout da coluna `bell` não muda.
+- Passa `slug={stay.slug}` e `onAviso` ao botão. O layout da coluna `bell` não muda.
+- A linha guarda o aviso e o desenha num `<span role="status">` em `grid-column: 4 / -1`
+  (abaixo do título), em `--text-3`, ou `--warn` para "Sua conta não tem acesso."
 
 ### `firestore.rules` (existe)
 
