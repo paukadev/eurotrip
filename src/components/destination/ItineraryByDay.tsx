@@ -1,3 +1,4 @@
+import { useCallback, useRef, useState } from "react";
 import type { CalendarDate } from "../../data/calendar";
 import { todayCalendarDate } from "../../data/calendar";
 import { groupItineraryByDay } from "../../data/derive";
@@ -6,7 +7,8 @@ import { formatDate, isSameCalendarDate, weekdayShort } from "../dateFormat";
 import { ItemStatusBadge } from "../ItemStatusBadge";
 import { MapLinkButton } from "../MapLinkButton";
 import { MoneyAmount } from "../MoneyAmount";
-import { CalendarReminderButton } from "./CalendarReminderButton";
+import { Toast, type MensagemToast } from "../Toast";
+import { CalendarReminderButton, type Aviso } from "./CalendarReminderButton";
 import { Glyph, activityKindGlyph } from "./glyphs";
 import styles from "./ItineraryByDay.module.css";
 
@@ -18,14 +20,27 @@ function glyphTone(activity: Activity): string {
   return styles.glyphNeutral;
 }
 
-function ActivityRow({ activity, city, showDate }: { activity: Activity; city: string; showDate?: boolean }) {
+function ActivityRow({
+  activity,
+  city,
+  slug,
+  showDate,
+  onCriado,
+}: {
+  activity: Activity;
+  city: string;
+  slug: string;
+  showDate?: boolean;
+  onCriado: (texto: string) => void;
+}) {
+  const [aviso, setAviso] = useState<Aviso | null>(null);
   const { glyph, label } = activityKindGlyph(activity.kind);
   const hasMeta = Boolean(activity.status || activity.value !== undefined || activity.mapUrl);
 
   return (
     <li className={styles.activity}>
       <span className={styles.bell}>
-        <CalendarReminderButton activity={activity} location={city} />
+        <CalendarReminderButton activity={activity} slug={slug} location={city} onAviso={setAviso} onCriado={onCriado} />
       </span>
       <span className={styles.time}>{activity.time ?? ""}</span>
       <span className={`${styles.glyph} ${glyphTone(activity)}`} title={label}>
@@ -43,12 +58,20 @@ function ActivityRow({ activity, city, showDate }: { activity: Activity; city: s
           <MapLinkButton url={activity.mapUrl} label={activity.title} />
         </span>
       )}
+      {/* Região viva sempre montada: o leitor de tela só anuncia texto inserido numa região que já existia. */}
+      <span role="status" className={`${styles.aviso} ${aviso?.tom === "warn" ? styles.avisoWarn : ""}`}>
+        {aviso?.texto ?? ""}
+      </span>
     </li>
   );
 }
 
 export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: Stay; today?: CalendarDate }) {
   const groups = groupItineraryByDay(stay);
+  const [mensagem, setMensagem] = useState<MensagemToast | null>(null);
+  const proximoId = useRef(0);
+  const mostrar = useCallback((texto: string) => setMensagem({ id: ++proximoId.current, texto }), []);
+  const fechar = useCallback(() => setMensagem(null), []);
 
   if (groups.length === 0) {
     return (
@@ -93,7 +116,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                 {timed.length > 0 && (
                   <ul className={styles.list}>
                     {timed.map((activity) => (
-                      <ActivityRow key={activity.id} activity={activity} city={stay.name} showDate={group.outOfRange} />
+                      <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} />
                     ))}
                   </ul>
                 )}
@@ -102,7 +125,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                     <p className={styles.untimed}>Sem horário definido</p>
                     <ul className={styles.list}>
                       {untimed.map((activity) => (
-                        <ActivityRow key={activity.id} activity={activity} city={stay.name} showDate={group.outOfRange} />
+                        <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} />
                       ))}
                     </ul>
                   </>
@@ -112,6 +135,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
           </div>
         );
       })}
+      <Toast mensagem={mensagem} onFechar={fechar} />
     </section>
   );
 }

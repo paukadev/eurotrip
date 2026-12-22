@@ -1,50 +1,92 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { parseCalendarDate } from "./calendar";
-import { googleCalendarUrl } from "./calendarReminder";
+import { eventoDoCalendario, podeAgendar } from "./calendarReminder";
 
 const d = (iso: string) => parseCalendarDate(iso)!;
-const params = (url: string) => new URL(url).searchParams;
 
-describe("googleCalendarUrl", () => {
-  it("opens a one-hour event at the itinerary time in Central European time", () => {
-    const url = googleCalendarUrl({ title: "Castelo", date: d("2027-01-03"), time: "10:00" })!;
-    expect(url.startsWith("https://calendar.google.com/calendar/render?")).toBe(true);
-    const p = params(url);
-    expect(p.get("action")).toBe("TEMPLATE");
-    expect(p.get("text")).toBe("Castelo");
-    expect(p.get("dates")).toBe("20270103T100000/20270103T110000");
-    expect(p.get("ctz")).toBe("Europe/Berlin");
+describe("podeAgendar", () => {
+  it("aceita item com data, com ou sem hora HH:MM", () => {
+    expect(podeAgendar({ title: "Castelo", date: d("2027-01-03"), time: "10:00" })).toBe(true);
+    expect(podeAgendar({ title: "Café", date: d("2027-01-02"), time: "9:05" })).toBe(true);
+    expect(podeAgendar({ title: "Museu", date: d("2027-01-31") })).toBe(true);
   });
 
-  it("rolls the end over midnight into the next month/year", () => {
-    const p = params(googleCalendarUrl({ title: "Réveillon", date: d("2026-12-31"), time: "23:30" })!);
-    expect(p.get("dates")).toBe("20261231T233000/20270101T003000");
+  it("recusa item sem data ou com hora em texto livre", () => {
+    expect(podeAgendar({ title: "Algo", time: "10:00" })).toBe(false);
+    expect(podeAgendar({ title: "Trem", date: d("2027-01-02"), time: "06:23 → 10:21" })).toBe(false);
+    expect(podeAgendar({ title: "Trem", date: d("2027-01-02"), time: "25:00" })).toBe(false);
+  });
+});
+
+describe("eventoDoCalendario", () => {
+  it("monta um evento de 1h na hora do roteiro, sem converter, com aviso 40 min antes", async () => {
+    const evento = await eventoDoCalendario(
+      { slug: "praga", title: "Castelo", date: d("2027-01-03"), time: "10:00", location: "Praga" },
+      "America/Sao_Paulo",
+    );
+    expect(evento).toMatchObject({
+      summary: "Castelo",
+      location: "Praga",
+      start: { dateTime: "2027-01-03T10:00:00", timeZone: "America/Sao_Paulo" },
+      end: { dateTime: "2027-01-03T11:00:00", timeZone: "America/Sao_Paulo" },
+      reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 40 }] },
+    });
   });
 
-  it("accepts a single-digit hour", () => {
-    const p = params(googleCalendarUrl({ title: "Café", date: d("2027-01-02"), time: "9:05" })!);
-    expect(p.get("dates")).toBe("20270102T090500/20270102T100500");
+  it("usa o fuso do aparelho quando nenhum é informado", async () => {
+    const evento = await eventoDoCalendario({ slug: "praga", title: "Castelo", date: d("2027-01-03"), time: "10:00" });
+    expect(evento?.start).toEqual({
+      dateTime: "2027-01-03T10:00:00",
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
   });
 
-  it("creates an all-day event when there is no time", () => {
-    const p = params(googleCalendarUrl({ title: "Museu", date: d("2027-01-31") })!);
-    expect(p.get("dates")).toBe("20270131/20270201");
+  it("vira o dia e o ano quando o evento passa da meia-noite", async () => {
+    const evento = await eventoDoCalendario(
+      { slug: "berlin", title: "Réveillon", date: d("2026-12-31"), time: "23:30" },
+      "Europe/Berlin",
+    );
+    expect(evento?.end).toEqual({ dateTime: "2027-01-01T00:30:00", timeZone: "Europe/Berlin" });
   });
 
-  it("returns undefined without a date", () => {
-    expect(googleCalendarUrl({ title: "Algo", time: "10:00" })).toBeUndefined();
+  it("monta um evento de dia inteiro com o aviso padrão quando não há hora", async () => {
+    const evento = await eventoDoCalendario({ slug: "viena", title: "Museu", date: d("2027-01-31") });
+    expect(evento).toMatchObject({
+      start: { date: "2027-01-31" },
+      end: { date: "2027-02-01" },
+      reminders: { useDefault: true },
+    });
+    expect(evento).not.toHaveProperty("location");
   });
 
-  it("returns undefined for a free-form time it cannot place", () => {
-    expect(
-      googleCalendarUrl({ title: "Trem", date: d("2027-01-02"), time: "02/01 06:23 → 10:21 · RJ 251" }),
-    ).toBeUndefined();
-    expect(googleCalendarUrl({ title: "Trem", date: d("2027-01-02"), time: "25:00" })).toBeUndefined();
+  it("devolve undefined para item que não dá para posicionar", async () => {
+    await expect(eventoDoCalendario({ slug: "x", title: "Algo" })).resolves.toBeUndefined();
+    await expect(
+      eventoDoCalendario({ slug: "x", title: "Trem", date: d("2027-01-02"), time: "06:23 → 10:21" }),
+    ).resolves.toBeUndefined();
   });
 
-  it("encodes the title and carries the city as location", () => {
-    const p = params(googleCalendarUrl({ title: "Ópera & jantar", date: d("2027-01-02"), time: "19:30", location: "Viena" })!);
-    expect(p.get("text")).toBe("Ópera & jantar");
-    expect(p.get("location")).toBe("Viena");
+  it("usa um id hex de 64 caracteres, estável para o mesmo item", async () => {
+    const base = { slug: "praga", title: "Castelo", date: d("2027-01-03"), time: "10:00" };
+    const a = await eventoDoCalendario(base);
+    const b = await eventoDoCalendario({ ...base, time: "10:00", location: "Outra" });
+    expect(a?.id).toMatch(/^[0-9a-f]{64}$/);
+    expect(b?.id).toBe(a?.id);
+  });
+
+  it("trata 9:05 e 09:05 como o mesmo horário", async () => {
+    const a = await eventoDoCalendario({ slug: "praga", title: "Café", date: d("2027-01-02"), time: "9:05" });
+    const b = await eventoDoCalendario({ slug: "praga", title: "Café", date: d("2027-01-02"), time: "09:05" });
+    expect(a?.id).toBe(b?.id);
+  });
+
+  it("muda o id quando muda o destino, a data, a hora ou o título", async () => {
+    const base = { slug: "praga", title: "Castelo", date: d("2027-01-03"), time: "10:00" };
+    const id = (await eventoDoCalendario(base))?.id;
+    expect((await eventoDoCalendario({ ...base, slug: "viena" }))?.id).not.toBe(id);
+    expect((await eventoDoCalendario({ ...base, date: d("2027-01-04") }))?.id).not.toBe(id);
+    expect((await eventoDoCalendario({ ...base, time: "11:00" }))?.id).not.toBe(id);
+    expect((await eventoDoCalendario({ ...base, title: "Ponte" }))?.id).not.toBe(id);
   });
 });

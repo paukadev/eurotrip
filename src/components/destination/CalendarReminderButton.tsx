@@ -1,22 +1,126 @@
-import { googleCalendarUrl } from "../../data/calendarReminder";
+import { useEffect, useState } from "react";
+import { entrar, usuarioAtual } from "../../data/auth";
+import { lerAutorizados } from "../../data/autorizados";
+import { eventoDoCalendario, podeAgendar } from "../../data/calendarReminder";
+import { documentosConfigurado } from "../../data/driveConfig";
+import { ErroLembrete, criarLembrete } from "../../data/googleCalendarApi";
+import { obterToken, prepararToken, tokenValido } from "../../data/googleToken";
 import type { Activity } from "../../data/trip";
+import { formatWeekdayDayMonth } from "../dateFormat";
 import { Glyph } from "./glyphs";
 import styles from "./CalendarReminderButton.module.css";
 
-/**
- * Bell that opens Google Calendar's "new event" form at the activity's day and
- * time so the traveller can set a reminder (the Google Calendar app on Android,
- * the web form elsewhere). Renders nothing when the activity cannot be placed
- * on the calendar.
- */
-export function CalendarReminderButton({ activity, location }: { activity: Activity; location?: string }) {
-  const url = googleCalendarUrl({ title: activity.title, date: activity.date, time: activity.time, location });
-  if (!url) return null;
+export interface Aviso {
+  texto: string;
+  tom: "info" | "warn";
+}
 
-  const label = `Criar lembrete de ${activity.title} no Google Agenda`;
+type Estado = "ocioso" | "trabalhando" | "aceso";
+
+const LIBERAR: Aviso = { texto: "Libere o acesso à agenda: toque no sino de novo.", tom: "info" };
+const FALHOU: Aviso = { texto: "Não foi possível criar o lembrete. Tente de novo.", tom: "info" };
+
+/**
+ * Sino que cria o lembrete do item na agenda de quem toca, convidando os outros
+ * autorizados, com aviso 40 min antes. O navegador libera uma janela por toque:
+ * sem login, o toque só faz login; sem token, só libera a agenda; o toque seguinte cria.
+ */
+export function CalendarReminderButton({
+  activity,
+  slug,
+  location,
+  onAviso,
+  onCriado,
+}: {
+  activity: Activity;
+  slug: string;
+  location?: string;
+  onAviso: (aviso: Aviso | null) => void;
+  /** Recebe a confirmação para o toast, só quando o evento é novo. */
+  onCriado?: (texto: string) => void;
+}) {
+  const [estado, setEstado] = useState<Estado>("ocioso");
+  const visivel = documentosConfigurado() && podeAgendar({ title: activity.title, date: activity.date, time: activity.time });
+
+  useEffect(() => {
+    if (visivel) prepararToken();
+  }, [visivel]);
+
+  if (!visivel) return null;
+
+  async function tocar() {
+    onAviso(null);
+    const usuario = usuarioAtual();
+    if (!usuario) {
+      try {
+        await entrar();
+        onAviso({ texto: "Pronto. Toque no sino de novo para criar o lembrete.", tom: "info" });
+      } catch (erro) {
+        const codigo = (erro as { code?: string }).code;
+        if (codigo !== "auth/popup-closed-by-user" && codigo !== "auth/cancelled-popup-request") onAviso(FALHOU);
+      }
+      return;
+    }
+
+    if (!tokenValido()) {
+      try {
+        await obterToken();
+        onAviso({ texto: "Agenda liberada. Toque no sino de novo para criar o lembrete.", tom: "info" });
+      } catch (erro) {
+        const mensagem = (erro as Error).message;
+        if (mensagem === "escopo_negado") onAviso(LIBERAR);
+        else if (mensagem !== "popup_closed") onAviso(FALHOU);
+      }
+      return;
+    }
+
+    // Um segundo toque num sino aceso que falhe deve deixá-lo aceso.
+    const voltar: Estado = estado === "aceso" ? "aceso" : "ocioso";
+    setEstado("trabalhando");
+    try {
+      const evento = await eventoDoCalendario({
+        slug,
+        title: activity.title,
+        date: activity.date,
+        time: activity.time,
+        location,
+      });
+      if (!evento) {
+        setEstado(voltar);
+        return;
+      }
+      const convidados = await lerAutorizados();
+      const resultado = await criarLembrete(evento, convidados, usuario.email);
+      setEstado("aceso");
+      if (resultado === "ja-existia") onAviso({ texto: "Já está na sua agenda.", tom: "info" });
+      else onCriado?.(textoCriado(activity));
+    } catch (erro) {
+      setEstado(voltar);
+      const semAcesso = erro instanceof ErroLembrete && erro.motivo === "sem-acesso";
+      const semEscopo = erro instanceof ErroLembrete && erro.motivo === "sem-escopo";
+      onAviso(semAcesso ? { texto: "Sua conta não tem acesso.", tom: "warn" } : semEscopo ? LIBERAR : FALHOU);
+    }
+  }
+
+  const aceso = estado === "aceso";
+  const label = aceso ? `Lembrete de ${activity.title} criado na agenda` : `Criar lembrete de ${activity.title} na agenda`;
   return (
-    <a className={styles.bell} href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+    <button
+      type="button"
+      className={`${styles.bell} ${aceso ? styles.aceso : ""} ${estado === "trabalhando" ? styles.trabalhando : ""}`}
+      aria-label={label}
+      title={label}
+      aria-busy={estado === "trabalhando" ? true : undefined}
+      disabled={estado === "trabalhando"}
+      onClick={() => void tocar()}
+    >
       <Glyph name="bell" />
-    </a>
+    </button>
   );
+}
+
+/** "Lembrete criado · Castelo, dom 03/01 10:00" — sem a hora quando o item não tem horário. */
+function textoCriado(activity: Activity): string {
+  const quando = [formatWeekdayDayMonth(activity.date), activity.time].filter(Boolean).join(" ");
+  return `Lembrete criado · ${activity.title}, ${quando}`;
 }

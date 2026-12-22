@@ -1,7 +1,9 @@
 import { driveConfig } from "./driveConfig";
 
-// Escopo amplo: drive.file não enxerga a pasta compartilhada (criada fora do app) e o upload volta 404.
-export const ESCOPOS_DRIVE = "https://www.googleapis.com/auth/drive";
+// Escopo amplo do Drive: drive.file não enxerga a pasta compartilhada (criada fora do app) e o upload volta 404.
+// calendar.events: o sino do roteiro cria o lembrete na agenda de quem tocou.
+export const ESCOPOS_GOOGLE =
+  "https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar.events";
 
 const SCRIPT_GIS = "https://accounts.google.com/gsi/client";
 const MARGEM_MS = 60_000;
@@ -10,6 +12,7 @@ interface RespostaToken {
   access_token?: string;
   expires_in?: number | string;
   error?: string;
+  scope?: string;
 }
 
 interface ClienteToken {
@@ -99,11 +102,19 @@ async function pedirToken(): Promise<string> {
   return new Promise<string>((resolve, reject) => {
     const cliente = gis.accounts.oauth2.initTokenClient({
       client_id: clientId,
-      scope: ESCOPOS_DRIVE,
+      scope: ESCOPOS_GOOGLE,
       callback: (resposta) => {
         if (!resposta.access_token) {
           reject(new Error(resposta.error ?? "Token do Drive não recebido."));
           return;
+        }
+        // O consentimento do GIS deixa desmarcar escopos: token parcial não vai para o cache.
+        if (resposta.scope !== undefined) {
+          const concedidos = resposta.scope.split(" ");
+          if (ESCOPOS_GOOGLE.split(" ").some((escopo) => !concedidos.includes(escopo))) {
+            reject(new Error("escopo_negado"));
+            return;
+          }
         }
         const segundos = Number(resposta.expires_in ?? 3600);
         cache = { token: resposta.access_token, expiraEm: Date.now() + segundos * 1000 };

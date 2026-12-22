@@ -2,11 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Callback = (user: { email: string | null } | null) => void;
 
-const estado = vi.hoisted(() => ({ callback: null as null | ((user: { email: string | null } | null) => void) }));
+const estado = vi.hoisted(() => ({
+  callback: null as null | ((user: { email: string | null } | null) => void),
+  auth: {} as { currentUser?: { email: string | null } | null },
+}));
 
 vi.mock("firebase/auth", () => ({
   GoogleAuthProvider: vi.fn(),
-  getAuth: vi.fn(() => ({})),
+  getAuth: vi.fn(() => estado.auth),
   signInWithPopup: vi.fn(),
   signOut: vi.fn(),
   onAuthStateChanged: vi.fn((_auth: unknown, cb: Callback) => {
@@ -17,7 +20,7 @@ vi.mock("firebase/auth", () => ({
 vi.mock("./firebase", () => ({ app: {} }));
 vi.mock("./googleToken", () => ({ esquecerToken: vi.fn(), definirDicaDeLogin: vi.fn() }));
 
-import { ouvirUsuario } from "./auth";
+import { ouvirUsuario, usuarioAtual } from "./auth";
 import * as token from "./googleToken";
 
 const mToken = vi.mocked(token);
@@ -47,5 +50,14 @@ describe("ouvirUsuario", () => {
     emitir(null);
     expect(mToken.esquecerToken).toHaveBeenCalledTimes(2);
     expect(cb).toHaveBeenLastCalledWith(null);
+  });
+});
+
+describe("usuarioAtual", () => {
+  it("lê o usuário logado agora, sem abrir listener", () => {
+    estado.auth = { currentUser: { email: "ana@example.com" } };
+    expect(usuarioAtual()).toEqual({ email: "ana@example.com" });
+    estado.auth = { currentUser: null };
+    expect(usuarioAtual()).toBeNull();
   });
 });

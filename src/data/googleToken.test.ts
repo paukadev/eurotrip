@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("./driveConfig", () => ({ driveConfig: { clientId: "cid", pastaId: "pasta" } }));
 
 import {
-  ESCOPOS_DRIVE,
+  ESCOPOS_GOOGLE,
   definirDicaDeLogin,
   descartarToken,
   esquecerToken,
@@ -11,7 +11,7 @@ import {
   tokenValido,
 } from "./googleToken";
 
-type Resposta = { access_token?: string; expires_in?: number; error?: string };
+type Resposta = { access_token?: string; expires_in?: number; error?: string; scope?: string };
 let respostas: Resposta[];
 const pedidos: { prompt?: string; login_hint?: string }[] = [];
 const initTokenClient = vi.fn();
@@ -36,12 +36,14 @@ afterEach(() => {
 });
 
 describe("obterToken", () => {
-  it("pede o escopo drive sem forçar a tela de consentimento", async () => {
+  it("pede os escopos do Drive e da agenda sem forçar a tela de consentimento", async () => {
     definirDicaDeLogin("ana@example.com");
     respostas.push({ access_token: "t1", expires_in: 3600 });
     await expect(obterToken()).resolves.toBe("t1");
-    expect(initTokenClient).toHaveBeenCalledWith(expect.objectContaining({ client_id: "cid", scope: ESCOPOS_DRIVE }));
-    expect(ESCOPOS_DRIVE).toBe("https://www.googleapis.com/auth/drive");
+    expect(initTokenClient).toHaveBeenCalledWith(expect.objectContaining({ client_id: "cid", scope: ESCOPOS_GOOGLE }));
+    expect(ESCOPOS_GOOGLE).toBe(
+      "https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar.events",
+    );
     // O Google só mostra o consentimento (e o aviso de app não verificado) quando ainda falta concedê-lo.
     expect(pedidos[0]).toEqual({ prompt: "", login_hint: "ana@example.com" });
   });
@@ -85,5 +87,17 @@ describe("obterToken", () => {
     respostas.push({ error: "access_denied" });
     await expect(obterToken()).rejects.toThrow("access_denied");
     expect(tokenValido()).toBe(false);
+  });
+
+  it("rejeita sem guardar o token quando o consentimento veio parcial", async () => {
+    respostas.push({ access_token: "t1", expires_in: 3600, scope: "https://www.googleapis.com/auth/drive" });
+    await expect(obterToken()).rejects.toThrow("escopo_negado");
+    expect(tokenValido()).toBe(false);
+  });
+
+  it("aceita quando o Google confirma os dois escopos", async () => {
+    respostas.push({ access_token: "t1", expires_in: 3600, scope: ESCOPOS_GOOGLE });
+    await expect(obterToken()).resolves.toBe("t1");
+    expect(tokenValido()).toBe(true);
   });
 });

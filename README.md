@@ -114,8 +114,8 @@ Configuração (uma vez):
 1. Firebase Console → Authentication: ative o provedor **Google** e inclua
    `paukadev.github.io` em "Domínios autorizados" (o site publicado). No Firebase
    Hosting, `eurotrip-fb364.web.app` já vem autorizado.
-2. Google Cloud Console (mesmo projeto): ative a **Google Drive API**.
-3. Tela de consentimento OAuth em modo **Teste**, com o escopo `https://www.googleapis.com/auth/drive`
+2. Google Cloud Console (mesmo projeto): ative a **Google Drive API** e a **Google Calendar API**.
+3. Tela de consentimento OAuth em modo **Teste**, com os escopos `https://www.googleapis.com/auth/drive` e `https://www.googleapis.com/auth/calendar.events`
    (o `drive.file` não enxerga a pasta compartilhada), e cada e-mail autorizado como
    usuário de teste. O aviso "app não verificado" aparece só no primeiro consentimento.
 4. Credenciais → OAuth Client ID "Aplicativo da Web", com origens
@@ -130,6 +130,12 @@ Configuração (uma vez):
 7. Publique de novo as regras: `firebase deploy --only firestore:rules`, ou cole o
    `firestore.rules` atualizado em Firestore → Regras.
 8. Dê permissão de **edição** na pasta do Drive a cada e-mail autorizado.
+
+O sino de cada item do roteiro usa a mesma configuração: um toque cria o evento na agenda
+de quem tocou, convida os outros e-mails de `config/autorizados` e põe um aviso 40 min
+antes. Na primeira vez, o toque pede o login e depois a liberação da agenda (uma janela
+por toque); as regras do Firestore liberam a leitura de `config/autorizados` só para
+quem está na lista.
 
 Para tirar um anexo, apague o documento em `destinos/{slug}/anexos` e o arquivo no Drive.
 

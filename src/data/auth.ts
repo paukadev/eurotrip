@@ -21,6 +21,13 @@ export function ouvirUsuario(cb: (usuario: Usuario | null) => void): () => void 
   });
 }
 
+/** Quem está logado neste instante, sem abrir listener (o sino do roteiro lê no toque). */
+export function usuarioAtual(): Usuario | null {
+  if (!app) return null;
+  const email = getAuth(app).currentUser?.email;
+  return email ? { email } : null;
+}
+
 export async function entrar(): Promise<void> {
   if (!app) throw new Error("Firebase não configurado.");
   await signInWithPopup(getAuth(app), new GoogleAuthProvider());
