@@ -111,27 +111,46 @@ listados em `config/autorizados` veem e anexam.
 
 Configuração (uma vez):
 
-1. Firebase Console → Authentication: ative o provedor **Google** e inclua o domínio do
-   Netlify em "Domínios autorizados".
+1. Firebase Console → Authentication: ative o provedor **Google**. Publicando no
+   Firebase Hosting (ver "Publicando"), `eurotrip-fb364.web.app` e
+   `eurotrip-fb364.firebaseapp.com` já vêm em "Domínios autorizados"; em outro host,
+   inclua o domínio dele lá.
 2. Google Cloud Console (mesmo projeto): ative a **Google Drive API**.
 3. Tela de consentimento OAuth em modo **Teste**, com os escopos `drive.file` e
    `drive.readonly`, e cada e-mail autorizado como usuário de teste.
 4. Credenciais → OAuth Client ID "Aplicativo da Web", com origens
-   `http://localhost:5173` e a URL do Netlify.
-5. Defina no `.env.local` e no Netlify:
+   `http://localhost:5173`, `https://eurotrip-fb364.web.app` e
+   `https://eurotrip-fb364.firebaseapp.com` (ou a URL do host que você usar).
+5. Defina no `.env.local` (e nas variáveis do host, se ele fizer o build):
    `VITE_GOOGLE_CLIENT_ID=<client id>` e
    `VITE_DRIVE_PASTA_ID=1GvbsLXebT1FMxHNgb1GuRTwllSEMttmT`.
 6. Firestore: crie `config/autorizados` com o campo `emails` (array de strings em
    minúsculas).
-7. Publique de novo as regras: cole o `firestore.rules` atualizado em Firestore → Regras.
+7. Publique de novo as regras: `firebase deploy --only firestore:rules`, ou cole o
+   `firestore.rules` atualizado em Firestore → Regras.
 8. Dê permissão de **edição** na pasta do Drive a cada e-mail autorizado.
 
 Para tirar um anexo, apague o documento em `destinos/{slug}/anexos` e o arquivo no Drive.
 
 ## Publicando (deploy)
 
-O app é 100% estático — qualquer host de arquivos estáticos funciona. Duas
+O app é 100% estático — qualquer host de arquivos estáticos funciona. Três
 opções já configuradas neste repositório:
+
+### Firebase Hosting (recomendado)
+
+`firebase.json` publica `dist/` e as regras do Firestore no projeto `eurotrip-fb364`
+(`.firebaserc`). O build roda na sua máquina e lê o `.env.local`, então as variáveis
+`VITE_*` precisam estar lá.
+
+```bash
+npm i -g firebase-tools   # uma vez
+firebase login            # uma vez
+npm run build && firebase deploy --only hosting
+```
+
+O site fica em `https://eurotrip-fb364.web.app`. Esse domínio já é autorizado no
+Firebase Auth; só precisa estar nas origens do OAuth Client (passo 4 de "Documentos").
 
 ### GitHub Pages
 
