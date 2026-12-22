@@ -66,7 +66,7 @@ describe("CalendarReminderButton", () => {
       expect.objectContaining({ slug: "praga", title: "Castelo", time: "10:00", location: stay.name }),
     );
     expect(mApi.criarLembrete).toHaveBeenCalledWith(EVENTO, ["ana@example.com", "bia@example.com"], "ana@example.com");
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("anônimo: o toque só faz login e pede outro toque", async () => {
@@ -88,8 +88,35 @@ describe("CalendarReminderButton", () => {
     fireEvent.click(sino());
 
     await waitFor(() => expect(mAuth.entrar).toHaveBeenCalled());
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(sino()).not.toBeDisabled();
+  });
+
+  it("login com toque duplo: ignora o popup cancelado por outro pedido", async () => {
+    mAuth.usuarioAtual.mockReturnValue(null);
+    mAuth.entrar.mockRejectedValue(Object.assign(new Error("x"), { code: "auth/cancelled-popup-request" }));
+    renderizar();
+    fireEvent.click(sino());
+
+    await waitFor(() => expect(mAuth.entrar).toHaveBeenCalled());
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("consentimento parcial na janela do token: pede para liberar de novo", async () => {
+    mToken.tokenValido.mockReturnValue(false);
+    mToken.obterToken.mockRejectedValue(new Error("escopo_negado"));
+    renderizar();
+    fireEvent.click(sino());
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Libere o acesso à agenda: toque no sino de novo.");
+  });
+
+  it("API sem escopo da agenda: pede para liberar de novo", async () => {
+    mApi.criarLembrete.mockRejectedValue(new api.ErroLembrete("sem-escopo", 403));
+    renderizar();
+    fireEvent.click(sino());
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Libere o acesso à agenda: toque no sino de novo.");
   });
 
   it("sem token: o toque só libera a agenda e pede outro toque", async () => {
@@ -111,7 +138,7 @@ describe("CalendarReminderButton", () => {
     fireEvent.click(sino());
 
     await waitFor(() => expect(mToken.obterToken).toHaveBeenCalled());
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("evento que já existia: acende e avisa", async () => {

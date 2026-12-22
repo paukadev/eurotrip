@@ -11,7 +11,7 @@ import {
   tokenValido,
 } from "./googleToken";
 
-type Resposta = { access_token?: string; expires_in?: number; error?: string };
+type Resposta = { access_token?: string; expires_in?: number; error?: string; scope?: string };
 let respostas: Resposta[];
 const pedidos: { prompt?: string; login_hint?: string }[] = [];
 const initTokenClient = vi.fn();
@@ -87,5 +87,17 @@ describe("obterToken", () => {
     respostas.push({ error: "access_denied" });
     await expect(obterToken()).rejects.toThrow("access_denied");
     expect(tokenValido()).toBe(false);
+  });
+
+  it("rejeita sem guardar o token quando o consentimento veio parcial", async () => {
+    respostas.push({ access_token: "t1", expires_in: 3600, scope: "https://www.googleapis.com/auth/drive" });
+    await expect(obterToken()).rejects.toThrow("escopo_negado");
+    expect(tokenValido()).toBe(false);
+  });
+
+  it("aceita quando o Google confirma os dois escopos", async () => {
+    respostas.push({ access_token: "t1", expires_in: 3600, scope: ESCOPOS_GOOGLE });
+    await expect(obterToken()).resolves.toBe("t1");
+    expect(tokenValido()).toBe(true);
   });
 });

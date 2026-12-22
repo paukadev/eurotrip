@@ -124,6 +124,7 @@
   align-items: start;
   column-gap: var(--sp-3);
   row-gap: var(--sp-1);
+  position: relative;
   padding: 0.7rem 0;
   border-bottom: 1px solid var(--border-2);
 }
@@ -217,6 +218,15 @@
   color: var(--text-3);
   font-size: 0.75rem;
   line-height: 1.4;
+}
+
+/* vazio: some da tela mas continua na árvore de acessibilidade, sem abrir linha na grade */
+.aviso:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 
 .avisoWarn {

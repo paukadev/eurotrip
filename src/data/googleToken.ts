@@ -12,6 +12,7 @@ interface RespostaToken {
   access_token?: string;
   expires_in?: number | string;
   error?: string;
+  scope?: string;
 }
 
 interface ClienteToken {
@@ -106,6 +107,14 @@ async function pedirToken(): Promise<string> {
         if (!resposta.access_token) {
           reject(new Error(resposta.error ?? "Token do Drive não recebido."));
           return;
+        }
+        // O consentimento do GIS deixa desmarcar escopos: token parcial não vai para o cache.
+        if (resposta.scope !== undefined) {
+          const concedidos = resposta.scope.split(" ");
+          if (ESCOPOS_GOOGLE.split(" ").some((escopo) => !concedidos.includes(escopo))) {
+            reject(new Error("escopo_negado"));
+            return;
+          }
         }
         const segundos = Number(resposta.expires_in ?? 3600);
         cache = { token: resposta.access_token, expiraEm: Date.now() + segundos * 1000 };

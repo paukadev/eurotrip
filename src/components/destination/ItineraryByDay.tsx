@@ -55,11 +55,10 @@ function ActivityRow({
           <MapLinkButton url={activity.mapUrl} label={activity.title} />
         </span>
       )}
-      {aviso && (
-        <span role="status" className={`${styles.aviso} ${aviso.tom === "warn" ? styles.avisoWarn : ""}`}>
-          {aviso.texto}
-        </span>
-      )}
+      {/* Região viva sempre montada: o leitor de tela só anuncia texto inserido numa região que já existia. */}
+      <span role="status" className={`${styles.aviso} ${aviso?.tom === "warn" ? styles.avisoWarn : ""}`}>
+        {aviso?.texto ?? ""}
+      </span>
     </li>
   );
 }

@@ -66,7 +66,7 @@ describe("criarLembrete", () => {
   });
 
   it("responde ja-existia quando o evento já está ativo na agenda", async () => {
-    const d = deps([json({}, 409), json({ id: EVENTO.id, status: "confirmed" })]);
+    const d = deps([json({}, 409), json({ id: EVENTO.id, status: "confirmed", reminders: EVENTO.reminders })]);
     await expect(criarLembrete(EVENTO, [], "ana@example.com", d)).resolves.toBe("ja-existia");
     expect(chamada(d, 1)).toMatchObject({ url: `${API}/${EVENTO.id}`, metodo: "GET" });
   });
@@ -97,5 +97,51 @@ describe("criarLembrete", () => {
   it("falha quando o GET depois do 409 não dá certo", async () => {
     const d = deps([json({}, 409), new Response(null, { status: 404 })]);
     await expect(criarLembrete(EVENTO, [], "ana@example.com", d)).rejects.toMatchObject({ motivo: "falhou", status: 404 });
+  });
+
+  it("falha com falhou/401 se o 401 se repete depois da renovação", async () => {
+    const d = deps([new Response(null, { status: 401 }), new Response(null, { status: 401 })]);
+    await expect(criarLembrete(EVENTO, [], "ana@example.com", d)).rejects.toMatchObject({ motivo: "falhou", status: 401 });
+    expect(d.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("descarta o token e avisa sem-escopo num 403 insufficientPermissions", async () => {
+    const corpo = { error: { code: 403, status: "PERMISSION_DENIED", errors: [{ reason: "insufficientPermissions" }] } };
+    const d = deps([json(corpo, 403)]);
+    await expect(criarLembrete(EVENTO, [], "ana@example.com", d)).rejects.toMatchObject({ motivo: "sem-escopo", status: 403 });
+    expect(d.descartarToken).toHaveBeenCalledTimes(1);
+  });
+
+  it("mantém falhou em outros 403", async () => {
+    const d = deps([json({ error: { errors: [{ reason: "forbidden" }] } }, 403)]);
+    await expect(criarLembrete(EVENTO, [], "ana@example.com", d)).rejects.toMatchObject({ motivo: "falhou", status: 403 });
+    expect(d.descartarToken).not.toHaveBeenCalled();
+  });
+
+  it("ajusta o lembrete de quem entrou por convite quando difere do esperado", async () => {
+    const d = deps([
+      json({}, 409),
+      json({ id: EVENTO.id, status: "confirmed", reminders: { useDefault: true } }),
+      json({ id: EVENTO.id }),
+    ]);
+    await expect(criarLembrete(EVENTO, [], "ana@example.com", d)).resolves.toBe("ja-existia");
+    const patch = chamada(d, 2);
+    expect(patch.url).toBe(`${API}/${EVENTO.id}?sendUpdates=none`);
+    expect(patch.metodo).toBe("PATCH");
+    expect(patch.corpo).toEqual({ reminders: EVENTO.reminders });
+  });
+
+  it("falha se o PATCH do lembrete não der certo", async () => {
+    const d = deps([json({}, 409), json({ status: "confirmed" }), new Response(null, { status: 500 })]);
+    await expect(criarLembrete(EVENTO, [], "ana@example.com", d)).rejects.toMatchObject({ motivo: "falhou", status: 500 });
+  });
+
+  it("não faz PATCH quando o lembrete já é o esperado, em qualquer ordem de chaves", async () => {
+    const d = deps([
+      json({}, 409),
+      json({ status: "confirmed", reminders: { overrides: [{ minutes: 40, method: "popup" }], useDefault: false } }),
+    ]);
+    await expect(criarLembrete(EVENTO, [], "ana@example.com", d)).resolves.toBe("ja-existia");
+    expect(d.fetch).toHaveBeenCalledTimes(2);
   });
 });

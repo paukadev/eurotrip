@@ -3,7 +3,7 @@ import { descartarToken, obterToken } from "./googleToken";
 
 const API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 
-export type MotivoLembrete = "sem-acesso" | "falhou";
+export type MotivoLembrete = "sem-acesso" | "sem-escopo" | "falhou";
 export type ResultadoLembrete = "criado" | "ja-existia";
 
 export class ErroLembrete extends Error {
@@ -42,7 +42,33 @@ async function chamar(deps: CalendarDeps, url: string, metodo: string, corpo?: u
     deps.descartarToken();
     resposta = await tentar();
   }
+  if (resposta.status === 403 && (await semEscopo(resposta))) {
+    deps.descartarToken();
+    throw new ErroLembrete("sem-escopo", 403);
+  }
   return resposta;
+}
+
+/** O consentimento parcial deixa o token sem o escopo da agenda: o Google responde 403 insufficientPermissions. */
+async function semEscopo(resposta: Response): Promise<boolean> {
+  try {
+    const corpo = (await resposta.clone().json()) as { error?: { errors?: { reason?: string }[] } };
+    return corpo.error?.errors?.[0]?.reason === "insufficientPermissions";
+  } catch {
+    return false;
+  }
+}
+
+function iguais(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const ca = Object.keys(a);
+  const cb = Object.keys(b);
+  return (
+    ca.length === cb.length &&
+    ca.every((chave) => chave in b && iguais((a as Record<string, unknown>)[chave], (b as Record<string, unknown>)[chave]))
+  );
 }
 
 /**
@@ -67,8 +93,15 @@ export async function criarLembrete(
   const url = `${API}/${encodeURIComponent(evento.id)}`;
   const atual = await chamar(deps, url, "GET");
   if (!atual.ok) throw new ErroLembrete("falhou", atual.status);
-  const { status } = (await atual.json()) as { status?: unknown };
-  if (status !== "cancelled") return "ja-existia";
+  const { status, reminders } = (await atual.json()) as { status?: unknown; reminders?: unknown };
+  if (status !== "cancelled") {
+    // O lembrete é por pessoa: quem entrou por convite recebe a cópia com o aviso padrão.
+    if (!iguais(reminders, evento.reminders)) {
+      const ajuste = await chamar(deps, `${url}?sendUpdates=none`, "PATCH", { reminders: evento.reminders });
+      if (!ajuste.ok) throw new ErroLembrete("falhou", ajuste.status);
+    }
+    return "ja-existia";
+  }
 
   const patch = await chamar(deps, `${url}?sendUpdates=all`, "PATCH", { ...corpo, status: "confirmed" });
   if (!patch.ok) throw new ErroLembrete("falhou", patch.status);

@@ -16,6 +16,7 @@ export interface Aviso {
 
 type Estado = "ocioso" | "trabalhando" | "aceso";
 
+const LIBERAR: Aviso = { texto: "Libere o acesso à agenda: toque no sino de novo.", tom: "info" };
 const FALHOU: Aviso = { texto: "Não foi possível criar o lembrete. Tente de novo.", tom: "info" };
 
 /**
@@ -51,7 +52,8 @@ export function CalendarReminderButton({
         await entrar();
         onAviso({ texto: "Pronto. Toque no sino de novo para criar o lembrete.", tom: "info" });
       } catch (erro) {
-        if ((erro as { code?: string }).code !== "auth/popup-closed-by-user") onAviso(FALHOU);
+        const codigo = (erro as { code?: string }).code;
+        if (codigo !== "auth/popup-closed-by-user" && codigo !== "auth/cancelled-popup-request") onAviso(FALHOU);
       }
       return;
     }
@@ -61,7 +63,9 @@ export function CalendarReminderButton({
         await obterToken();
         onAviso({ texto: "Agenda liberada. Toque no sino de novo para criar o lembrete.", tom: "info" });
       } catch (erro) {
-        if ((erro as Error).message !== "popup_closed") onAviso(FALHOU);
+        const mensagem = (erro as Error).message;
+        if (mensagem === "escopo_negado") onAviso(LIBERAR);
+        else if (mensagem !== "popup_closed") onAviso(FALHOU);
       }
       return;
     }
@@ -88,7 +92,8 @@ export function CalendarReminderButton({
     } catch (erro) {
       setEstado(voltar);
       const semAcesso = erro instanceof ErroLembrete && erro.motivo === "sem-acesso";
-      onAviso(semAcesso ? { texto: "Sua conta não tem acesso.", tom: "warn" } : FALHOU);
+      const semEscopo = erro instanceof ErroLembrete && erro.motivo === "sem-escopo";
+      onAviso(semAcesso ? { texto: "Sua conta não tem acesso.", tom: "warn" } : semEscopo ? LIBERAR : FALHOU);
     }
   }
 
