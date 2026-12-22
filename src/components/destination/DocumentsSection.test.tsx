@@ -135,6 +135,21 @@ describe("DocumentsSection — lista", () => {
     expect(screen.getByText("ana@example.com")).toBeInTheDocument();
   });
 
+  it("ao trocar de destino recomeça a lista", () => {
+    logado();
+    mAnexos.ouvirAnexos.mockImplementation((slug, onDados) => {
+      if (slug === "praga") onDados(LISTA);
+      return () => {};
+    });
+    const { rerender } = render(<DocumentsSection slug="praga" />);
+    expect(screen.getByText("[Hotel]Praga.pdf")).toBeInTheDocument();
+    rerender(<DocumentsSection slug="viena" />);
+    expect(mAnexos.ouvirAnexos).toHaveBeenCalledWith("viena", expect.any(Function), expect.any(Function));
+    expect(screen.queryByText("[Hotel]Praga.pdf")).not.toBeInTheDocument();
+    expect(screen.queryByText("[Trem]Berlim-Praga.pdf")).not.toBeInTheDocument();
+    expect(screen.getByText("Carregando documentos…")).toBeInTheDocument();
+  });
+
   it("lista vazia mostra a mensagem", () => {
     logado();
     anexosEmitem([]);

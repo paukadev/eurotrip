@@ -37,7 +37,7 @@ function Conteudo({ slug }: { slug: string }) {
 
   if (sessao.fase === "carregando") return null;
   if (sessao.fase === "anonimo") return <Bloqueado />;
-  return <Logado key={sessao.usuario.email} slug={slug} usuario={sessao.usuario} />;
+  return <Logado key={`${sessao.usuario.email}:${slug}`} slug={slug} usuario={sessao.usuario} />;
 }
 
 function Bloqueado() {
