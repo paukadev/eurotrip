@@ -72,16 +72,21 @@ describe("ItineraryByDay", () => {
 
     const useUserAgent = (ua: string) => vi.spyOn(navigator, "userAgent", "get").mockReturnValue(ua);
 
-    it.each([
-      ["Android", "Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/131.0 Mobile Safari/537.36"],
-      ["iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Version/18.1 Mobile/15E148 Safari/604.1"],
-    ])("sends the %s bell to Google Calendar, which the Google Calendar app picks up", (_, ua) => {
-      useUserAgent(ua);
+    it("sends the Android bell to Google Calendar, which the Google Calendar app picks up", () => {
+      useUserAgent("Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/131.0 Mobile Safari/537.36");
       render(<ItineraryByDay stay={stay} today={date("2026-12-21")} />);
       const bell = screen.getByRole("link", { name: "Criar lembrete de Castelo no Google Agenda" });
       const url = new URL(bell.getAttribute("href")!);
       expect(url.hostname).toBe("calendar.google.com");
       expect(url.searchParams.get("dates")).toBe("20270103T100000/20270103T110000");
+    });
+
+    it("hands the iPhone bell a calendar file for the Calendar app, in the same tab", () => {
+      useUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Version/18.1 Mobile/15E148 Safari/604.1");
+      render(<ItineraryByDay stay={stay} today={date("2026-12-21")} />);
+      const bell = screen.getByRole("link", { name: "Criar lembrete de Castelo na agenda" });
+      expect(bell.getAttribute("href")).toMatch(/^data:text\/calendar;/);
+      expect(bell).not.toHaveAttribute("target");
     });
   });
 });
