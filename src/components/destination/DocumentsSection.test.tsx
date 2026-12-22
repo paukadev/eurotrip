@@ -4,6 +4,7 @@ import * as auth from "../../data/auth";
 import * as anexos from "../../data/anexos";
 import * as drive from "../../data/drive";
 import * as config from "../../data/driveConfig";
+import * as token from "../../data/googleToken";
 import type { Anexo, ErroAnexos } from "../../data/anexos";
 import { DocumentsSection } from "./DocumentsSection";
 
@@ -29,6 +30,7 @@ const mAuth = vi.mocked(auth);
 const mAnexos = vi.mocked(anexos);
 const mConfig = vi.mocked(config);
 const mDrive = vi.mocked(drive);
+const mToken = vi.mocked(token);
 
 const LISTA: Anexo[] = [
   { id: "a1", nome: "[Trem]Berlim-Praga.pdf", tipo: "Passagem", driveId: "d1" },
@@ -245,5 +247,81 @@ describe("DocumentsSection — envio", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "O arquivo foi para o Drive, mas não foi registrado. Avise quem cuida do banco.",
     );
+  });
+});
+
+describe("DocumentsSection — visualizar e baixar", () => {
+  const blob = new Blob(["%PDF"], { type: "application/pdf" });
+  let criarUrl: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    logado();
+    anexosEmitem(LISTA);
+    mToken.tokenValido.mockReturnValue(true);
+    mDrive.baixarArquivo.mockResolvedValue(blob);
+    criarUrl = vi.fn(() => "blob:local/1");
+    Object.assign(URL, { createObjectURL: criarUrl, revokeObjectURL: vi.fn() });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("visualizar abre a aba antes de buscar e depois aponta para o blob", async () => {
+    const aba = { location: { href: "" }, close: vi.fn() };
+    const abrir = vi.spyOn(window, "open").mockReturnValue(aba as unknown as Window);
+    render(<DocumentsSection slug="praga" />);
+    fireEvent.click(screen.getByRole("button", { name: "Visualizar [Hotel]Praga.pdf" }));
+
+    expect(abrir).toHaveBeenCalledWith("", "_blank");
+    expect(abrir.mock.invocationCallOrder[0]).toBeLessThan(mDrive.baixarArquivo.mock.invocationCallOrder[0]);
+    expect(mDrive.baixarArquivo).toHaveBeenCalledWith("d2");
+    await waitFor(() => expect(aba.location.href).toBe("blob:local/1"));
+    expect(criarUrl).toHaveBeenCalledWith(blob);
+  });
+
+  it("visualizar com token vencido só renova o acesso e pede novo toque", async () => {
+    mToken.tokenValido.mockReturnValue(false);
+    mToken.obterToken.mockResolvedValue("t");
+    const abrir = vi.spyOn(window, "open");
+    render(<DocumentsSection slug="praga" />);
+    fireEvent.click(screen.getByRole("button", { name: "Visualizar [Hotel]Praga.pdf" }));
+
+    expect(await screen.findByText("Acesso ao Drive liberado. Toque em Visualizar de novo.")).toBeInTheDocument();
+    expect(abrir).not.toHaveBeenCalled();
+    expect(mDrive.baixarArquivo).not.toHaveBeenCalled();
+  });
+
+  it("falha ao visualizar fecha a aba e mostra alerta", async () => {
+    const aba = { location: { href: "" }, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(aba as unknown as Window);
+    mDrive.baixarArquivo.mockRejectedValue(new Error("404"));
+    render(<DocumentsSection slug="praga" />);
+    fireEvent.click(screen.getByRole("button", { name: "Visualizar [Hotel]Praga.pdf" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível abrir o documento.");
+    expect(aba.close).toHaveBeenCalled();
+  });
+
+  it("baixar cria um link com o nome do arquivo e clica nele", async () => {
+    const cliques: HTMLAnchorElement[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      cliques.push(this);
+    });
+    render(<DocumentsSection slug="praga" />);
+    fireEvent.click(screen.getByRole("button", { name: "Baixar [Trem]Berlim-Praga.pdf" }));
+
+    await waitFor(() => expect(cliques).toHaveLength(1));
+    expect(mDrive.baixarArquivo).toHaveBeenCalledWith("d1");
+    expect(cliques[0].download).toBe("[Trem]Berlim-Praga.pdf");
+    expect(cliques[0].href).toBe("blob:local/1");
+    expect(cliques[0].isConnected).toBe(false);
+  });
+
+  it("falha ao baixar mostra alerta", async () => {
+    mDrive.baixarArquivo.mockRejectedValue(new Error("500"));
+    render(<DocumentsSection slug="praga" />);
+    fireEvent.click(screen.getByRole("button", { name: "Baixar [Trem]Berlim-Praga.pdf" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível baixar o documento.");
   });
 });
