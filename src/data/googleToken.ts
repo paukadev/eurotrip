@@ -37,6 +37,7 @@ let cache: { token: string; expiraEm: number } | null = null;
 let consentido = false;
 let dica: string | undefined;
 let carregando: Promise<void> | null = null;
+let pedindo: Promise<string> | null = null;
 
 function carregarScript(): Promise<void> {
   if (google()?.accounts?.oauth2) return Promise.resolve();
@@ -77,10 +78,20 @@ export function esquecerToken(): void {
   cache = null;
   consentido = false;
   dica = undefined;
+  pedindo = null;
 }
 
 export async function obterToken(): Promise<string> {
   if (cache && tokenValido()) return cache.token;
+  if (pedindo) return pedindo;
+  const pedido: Promise<string> = pedirToken().finally(() => {
+    if (pedindo === pedido) pedindo = null;
+  });
+  pedindo = pedido;
+  return pedido;
+}
+
+async function pedirToken(): Promise<string> {
   if (!driveConfig) throw new Error("Drive não configurado.");
   const { clientId } = driveConfig;
   await carregarScript();

@@ -19,6 +19,7 @@ const initTokenClient = vi.fn();
 beforeEach(() => {
   respostas = [];
   pedidos.length = 0;
+  initTokenClient.mockClear();
   initTokenClient.mockImplementation((config: { callback: (r: Resposta) => void }) => ({
     requestAccessToken: (opcoes: { prompt?: string; login_hint?: string }) => {
       pedidos.push(opcoes);
@@ -61,6 +62,15 @@ describe("obterToken", () => {
     expect(tokenValido()).toBe(false);
     await expect(obterToken()).resolves.toBe("t2");
     expect(pedidos[1]).toEqual({ prompt: "", login_hint: "ana@example.com" });
+  });
+
+  it("reaproveita o pedido em andamento para chamadas simultâneas", async () => {
+    respostas.push({ access_token: "t1", expires_in: 3600 });
+    const [a, b] = await Promise.all([obterToken(), obterToken()]);
+    expect(a).toBe("t1");
+    expect(b).toBe("t1");
+    expect(initTokenClient).toHaveBeenCalledTimes(1);
+    expect(pedidos).toHaveLength(1);
   });
 
   it("considera vencido a menos de 60 s do fim", async () => {
