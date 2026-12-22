@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import type { TipoAnexo } from "../../data/anexos";
 
 /**
  * One small line-glyph set for the destination page (16x16, 1.5 stroke,
@@ -6,7 +7,9 @@ import type { ReactElement } from "react";
  * visually-hidden text.
  */
 
-type GlyphName = "train" | "bus" | "plane" | "meal" | "walk" | "ticket" | "route" | "dot" | "bell";
+export type GlyphName =
+  | "train" | "bus" | "plane" | "meal" | "walk" | "ticket" | "route" | "dot" | "bell"
+  | "bed" | "doc" | "eye" | "download";
 
 const PATHS: Record<GlyphName, ReactElement> = {
   train: (
@@ -54,6 +57,34 @@ const PATHS: Record<GlyphName, ReactElement> = {
       <path d="M8 1.75v1" />
       <path d="M4 10.75V7.25a4 4 0 0 1 8 0v3.5l1.25 1.5H2.75z" />
       <path d="M6.5 13.75a1.5 1.5 0 0 0 3 0" />
+    </>
+  ),
+  bed: (
+    <>
+      <path d="M1.75 3.25v9.5" />
+      <path d="M1.75 9.25h12.5v3.5" />
+      <path d="M7.25 9.25V5.5h5a2 2 0 0 1 2 2v1.75" />
+      <circle cx="4.5" cy="7" r="1.25" />
+    </>
+  ),
+  doc: (
+    <>
+      <path d="M3.75 1.75h5.5l3 3v9.5h-8.5z" />
+      <path d="M9.25 1.75v3h3" />
+      <path d="M6 8.25h4M6 10.75h4" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" />
+      <circle cx="8" cy="8" r="2" />
+    </>
+  ),
+  download: (
+    <>
+      <path d="M8 2v8.5" />
+      <path d="M4.75 7.5 8 10.75l3.25-3.25" />
+      <path d="M2.75 13.75h10.5" />
     </>
   ),
 };
@@ -104,4 +135,18 @@ export function transferModeGlyph(mode?: string): GlyphName {
   if (/onibus|bus/.test(normalized)) return "bus";
   if (/voo|aviao|flight/.test(normalized)) return "plane";
   return "route";
+}
+
+/** Tipo do anexo → glifo do chip na lista de documentos. */
+export function anexoGlyph(tipo: TipoAnexo): GlyphName {
+  switch (tipo) {
+    case "Passagem":
+      return "route";
+    case "Hospedagem":
+      return "bed";
+    case "Ingressos":
+      return "ticket";
+    default:
+      return "doc";
+  }
 }
