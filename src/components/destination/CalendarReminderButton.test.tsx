@@ -1,0 +1,176 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import * as auth from "../../data/auth";
+import * as autorizados from "../../data/autorizados";
+import * as reminder from "../../data/calendarReminder";
+import * as api from "../../data/googleCalendarApi";
+import * as config from "../../data/driveConfig";
+import * as token from "../../data/googleToken";
+import type { EventoCalendario } from "../../data/calendarReminder";
+import { date, makeActivity, makeStay } from "../../test/fixtures";
+import { ItineraryByDay } from "./ItineraryByDay";
+
+vi.mock("../../data/driveConfig", () => ({ documentosConfigurado: vi.fn(() => true) }));
+vi.mock("../../data/auth", () => ({ usuarioAtual: vi.fn(), entrar: vi.fn() }));
+vi.mock("../../data/googleToken", () => ({
+  prepararToken: vi.fn(),
+  tokenValido: vi.fn(() => true),
+  obterToken: vi.fn(),
+}));
+vi.mock("../../data/autorizados", () => ({ lerAutorizados: vi.fn() }));
+vi.mock("../../data/calendarReminder", async (original) => ({
+  ...(await original<typeof import("../../data/calendarReminder")>()),
+  eventoDoCalendario: vi.fn(),
+}));
+vi.mock("../../data/googleCalendarApi", async (original) => ({
+  ...(await original<typeof import("../../data/googleCalendarApi")>()),
+  criarLembrete: vi.fn(),
+}));
+
+const mAuth = vi.mocked(auth);
+const mAutorizados = vi.mocked(autorizados);
+const mReminder = vi.mocked(reminder);
+const mApi = vi.mocked(api);
+const mConfig = vi.mocked(config);
+const mToken = vi.mocked(token);
+
+const EVENTO = { id: "e1" } as EventoCalendario;
+const stay = makeStay({
+  slug: "praga",
+  startDate: date("2027-01-03"),
+  endDate: date("2027-01-03"),
+  itinerary: [makeActivity({ id: "a1", date: date("2027-01-03"), time: "10:00", title: "Castelo" })],
+});
+
+const sino = () => screen.getByRole("button", { name: /lembrete de Castelo/i });
+const renderizar = () => render(<ItineraryByDay stay={stay} today={date("2026-12-21")} />);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mConfig.documentosConfigurado.mockReturnValue(true);
+  mAuth.usuarioAtual.mockReturnValue({ email: "ana@example.com" });
+  mToken.tokenValido.mockReturnValue(true);
+  mReminder.eventoDoCalendario.mockResolvedValue(EVENTO);
+  mAutorizados.lerAutorizados.mockResolvedValue(["ana@example.com", "bia@example.com"]);
+  mApi.criarLembrete.mockResolvedValue("criado");
+});
+
+describe("CalendarReminderButton", () => {
+  it("logado e com token: cria o lembrete e acende o sino", async () => {
+    renderizar();
+    expect(sino()).toHaveAccessibleName("Criar lembrete de Castelo na agenda");
+    fireEvent.click(sino());
+
+    await waitFor(() => expect(sino()).toHaveAccessibleName("Lembrete de Castelo criado na agenda"));
+    expect(mReminder.eventoDoCalendario).toHaveBeenCalledWith(
+      expect.objectContaining({ slug: "praga", title: "Castelo", time: "10:00", location: stay.name }),
+    );
+    expect(mApi.criarLembrete).toHaveBeenCalledWith(EVENTO, ["ana@example.com", "bia@example.com"], "ana@example.com");
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("anônimo: o toque só faz login e pede outro toque", async () => {
+    mAuth.usuarioAtual.mockReturnValue(null);
+    mAuth.entrar.mockResolvedValue(undefined);
+    renderizar();
+    fireEvent.click(sino());
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Pronto. Toque no sino de novo para criar o lembrete.");
+    expect(mAuth.entrar).toHaveBeenCalledTimes(1);
+    expect(mToken.obterToken).not.toHaveBeenCalled();
+    expect(mApi.criarLembrete).not.toHaveBeenCalled();
+  });
+
+  it("login cancelado: volta ao normal sem mensagem", async () => {
+    mAuth.usuarioAtual.mockReturnValue(null);
+    mAuth.entrar.mockRejectedValue(Object.assign(new Error("x"), { code: "auth/popup-closed-by-user" }));
+    renderizar();
+    fireEvent.click(sino());
+
+    await waitFor(() => expect(mAuth.entrar).toHaveBeenCalled());
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(sino()).not.toBeDisabled();
+  });
+
+  it("sem token: o toque só libera a agenda e pede outro toque", async () => {
+    mToken.tokenValido.mockReturnValue(false);
+    mToken.obterToken.mockResolvedValue("t1");
+    renderizar();
+    fireEvent.click(sino());
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Agenda liberada. Toque no sino de novo para criar o lembrete.",
+    );
+    expect(mApi.criarLembrete).not.toHaveBeenCalled();
+  });
+
+  it("janela do token fechada: volta ao normal sem mensagem", async () => {
+    mToken.tokenValido.mockReturnValue(false);
+    mToken.obterToken.mockRejectedValue(new Error("popup_closed"));
+    renderizar();
+    fireEvent.click(sino());
+
+    await waitFor(() => expect(mToken.obterToken).toHaveBeenCalled());
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("evento que já existia: acende e avisa", async () => {
+    mApi.criarLembrete.mockResolvedValue("ja-existia");
+    renderizar();
+    fireEvent.click(sino());
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Já está na sua agenda.");
+    expect(sino()).toHaveAccessibleName("Lembrete de Castelo criado na agenda");
+  });
+
+  it("conta fora da lista: avisa que não tem acesso", async () => {
+    mAutorizados.lerAutorizados.mockRejectedValue(new api.ErroLembrete("sem-acesso"));
+    renderizar();
+    fireEvent.click(sino());
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Sua conta não tem acesso.");
+    expect(mApi.criarLembrete).not.toHaveBeenCalled();
+    expect(sino()).toHaveAccessibleName("Criar lembrete de Castelo na agenda");
+  });
+
+  it("erro da API: mensagem genérica", async () => {
+    mApi.criarLembrete.mockRejectedValue(new api.ErroLembrete("falhou", 500));
+    renderizar();
+    fireEvent.click(sino());
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Não foi possível criar o lembrete. Tente de novo.");
+  });
+
+  it("fica ocupado enquanto cria", async () => {
+    let concluir: (r: "criado") => void = () => {};
+    mApi.criarLembrete.mockReturnValue(new Promise<"criado">((resolve) => (concluir = resolve)));
+    renderizar();
+    fireEvent.click(sino());
+
+    await waitFor(() => expect(sino()).toHaveAttribute("aria-busy", "true"));
+    expect(sino()).toBeDisabled();
+    concluir("criado");
+    await waitFor(() => expect(sino()).not.toBeDisabled());
+  });
+
+  it("não aparece sem configuração nem para item sem data ou com hora em texto livre", () => {
+    mConfig.documentosConfigurado.mockReturnValue(false);
+    const { unmount } = renderizar();
+    expect(screen.queryByRole("button", { name: /lembrete/ })).toBeNull();
+    unmount();
+
+    mConfig.documentosConfigurado.mockReturnValue(true);
+    const livre = makeStay({
+      startDate: date("2027-01-02"),
+      endDate: date("2027-01-02"),
+      itinerary: [makeActivity({ id: "f1", date: date("2027-01-02"), time: "06:23 → 10:21", title: "Trem" })],
+    });
+    render(<ItineraryByDay stay={livre} today={date("2026-12-21")} />);
+    expect(screen.queryByRole("button", { name: /lembrete/ })).toBeNull();
+  });
+
+  it("carrega o script do Google ao montar", () => {
+    renderizar();
+    expect(mToken.prepararToken).toHaveBeenCalled();
+  });
+});

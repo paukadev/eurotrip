@@ -211,6 +211,18 @@
   min-height: 1.5rem;
 }
 
+/* Aviso do sino: abaixo do título, na largura do título + meta */
+.aviso {
+  grid-column: 4 / -1;
+  color: var(--text-3);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.avisoWarn {
+  color: var(--warn);
+}
+
 @media (max-width: 30rem) {
   .day {
     --day-bleed: var(--sp-4);

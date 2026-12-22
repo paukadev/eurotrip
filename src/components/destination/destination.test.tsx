@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { date, makeActivity, makeStay, makeTransferItem } from "../../test/fixtures";
@@ -45,44 +45,6 @@ describe("ItineraryByDay", () => {
     render(<ItineraryByDay stay={stay} today={date("2026-12-21")} />);
     expect(screen.getByTitle("Deslocamento")).toBeInTheDocument();
     expect(screen.getByTitle("Atração")).toBeInTheDocument();
-  });
-
-  it("offers a bell that opens Google Calendar at the activity's day and time", () => {
-    render(<ItineraryByDay stay={stay} today={date("2026-12-21")} />);
-    const bell = screen.getByRole("link", { name: "Criar lembrete de Castelo no Google Agenda" });
-    expect(bell).toHaveAttribute("target", "_blank");
-    const url = new URL(bell.getAttribute("href")!);
-    expect(url.hostname).toBe("calendar.google.com");
-    expect(url.searchParams.get("dates")).toBe("20270103T100000/20270103T110000");
-    expect(url.searchParams.get("location")).toBe(stay.name);
-  });
-
-  it("shows no bell for an activity it cannot place on the calendar", () => {
-    const freeForm = makeStay({
-      startDate: date("2027-01-02"),
-      endDate: date("2027-01-02"),
-      itinerary: [makeActivity({ id: "f1", date: date("2027-01-02"), time: "06:23 → 10:21", title: "Trem" })],
-    });
-    render(<ItineraryByDay stay={freeForm} today={date("2026-12-21")} />);
-    expect(screen.queryByRole("link", { name: /Criar lembrete/ })).toBeNull();
-  });
-
-  describe("on a phone", () => {
-    afterEach(() => vi.restoreAllMocks());
-
-    const useUserAgent = (ua: string) => vi.spyOn(navigator, "userAgent", "get").mockReturnValue(ua);
-
-    it.each([
-      ["Android", "Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/131.0 Mobile Safari/537.36"],
-      ["iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Version/18.1 Mobile/15E148 Safari/604.1"],
-    ])("sends the %s bell to Google Calendar, which the Google Calendar app picks up", (_, ua) => {
-      useUserAgent(ua);
-      render(<ItineraryByDay stay={stay} today={date("2026-12-21")} />);
-      const bell = screen.getByRole("link", { name: "Criar lembrete de Castelo no Google Agenda" });
-      const url = new URL(bell.getAttribute("href")!);
-      expect(url.hostname).toBe("calendar.google.com");
-      expect(url.searchParams.get("dates")).toBe("20270103T100000/20270103T110000");
-    });
   });
 });
 
