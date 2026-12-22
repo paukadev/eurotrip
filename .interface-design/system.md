@@ -151,14 +151,15 @@ Always use these variables — no raw hex in components.
   hover `--accent-border`.
 - **Data rows** (itinerary/lodging/transfer/financeiro entries): `--surface-inset` bg, border-1, r-1; times
   in `.time` = mono amber; titles in `.title` = `--text-1`, `flex: 1 1 auto`.
-- **Calendar reminder bell** (`CalendarReminderButton`): icon-only 1.5rem round link in
-  the itinerary row's first grid column (`bell time glyph title meta`), before the time.
-  Unlit by default (`--text-3`, solid `--border-1`); lights on hover/focus (accent-dim
-  fill, accent-border, glow). 44px hit area via `::after`. Uses the `bell` line glyph from
-  `glyphs.tsx`; opens `googleCalendarUrl` (`data/calendarReminder.ts`) in a new tab on
-  every platform — Android hands it to the Google Calendar app, iOS/desktop use the web
-  form (the iOS app takes no pre-filled events). 1h event, all-day without time,
-  `ctz=Europe/Berlin`; renders nothing when the activity has no date or a free-form time.
+- **Calendar reminder bell** (`CalendarReminderButton`): icon-only 1.5rem round
+  `<button>` in the itinerary row's first grid column (`bell time glyph title meta`),
+  before the time. Unlit by default (`--text-3`, solid `--border-1`); lights on
+  hover/focus; `.aceso` (lit: accent-dim fill, accent-border, glow) after the reminder is
+  created; `.trabalhando` pulses the glyph (static under reduced motion). 44px hit area
+  via `::after`. One popup per tap: login, then Google token, then the next tap creates
+  the event via the Calendar API (`googleCalendarApi.ts`). Its message renders in the row
+  as `.aviso` (`grid-column: 4 / -1`, `--text-3`; `.avisoWarn` uses `--warn`). Hidden
+  when Documentos isn't configured or the activity has no date / a free-form time.
 - **Documents section** (`DocumentsSection.module.css`): the destination page's documents
   card, after the itinerary. Locked / no-access state = centered inset panel with dashed border-1, an **unlit
   station** (0.9rem, 2px dashed `--border-3`), quiet text and the lit "Entrar com Google"
