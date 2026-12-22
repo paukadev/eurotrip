@@ -11,6 +11,27 @@ function liberarDepois(url: string) {
   setTimeout(() => URL.revokeObjectURL(url), VIDA_URL_MS);
 }
 
+const TIPOS_SEGUROS = new Set([
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+  "image/heic",
+  "image/avif",
+]);
+
+function baixarBlob(blob: Blob, nome: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = nome;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  liberarDepois(url);
+}
+
 export function DocumentList({ anexos }: { anexos: Anexo[] }) {
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -35,7 +56,14 @@ export function DocumentList({ anexos }: { anexos: Anexo[] }) {
     const aba = window.open("", "_blank");
     setOcupado(`${anexo.id}:ver`);
     try {
-      const url = URL.createObjectURL(await baixarArquivo(anexo.driveId));
+      const blob = await baixarArquivo(anexo.driveId);
+      if (!TIPOS_SEGUROS.has(blob.type)) {
+        // SVG/HTML abertos na origem do app executariam script: só baixa.
+        aba?.close();
+        baixarBlob(blob, anexo.nome);
+        return;
+      }
+      const url = URL.createObjectURL(blob);
       if (aba) aba.location.href = url;
       else window.open(url, "_blank");
       liberarDepois(url);
@@ -52,14 +80,7 @@ export function DocumentList({ anexos }: { anexos: Anexo[] }) {
     setAviso(null);
     setOcupado(`${anexo.id}:baixar`);
     try {
-      const url = URL.createObjectURL(await baixarArquivo(anexo.driveId));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = anexo.nome;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      liberarDepois(url);
+      baixarBlob(await baixarArquivo(anexo.driveId), anexo.nome);
     } catch {
       setErro("Não foi possível baixar o documento.");
     } finally {

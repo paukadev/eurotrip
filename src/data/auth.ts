@@ -11,8 +11,11 @@ export function ouvirUsuario(cb: (usuario: Usuario | null) => void): () => void 
     cb(null);
     return () => {};
   }
+  let anterior: string | null = null;
   return onAuthStateChanged(getAuth(app), (user) => {
     const email = user?.email ?? null;
+    if (email !== anterior) esquecerToken();
+    anterior = email;
     definirDicaDeLogin(email ?? undefined);
     cb(email ? { email } : null);
   });

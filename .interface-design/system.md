@@ -159,8 +159,8 @@ Always use these variables — no raw hex in components.
   every platform — Android hands it to the Google Calendar app, iOS/desktop use the web
   form (the iOS app takes no pre-filled events). 1h event, all-day without time,
   `ctz=Europe/Berlin`; renders nothing when the activity has no date or a free-form time.
-- **Documents section** (`DocumentsSection.module.css`): last card of the destination
-  page. Locked / no-access state = centered inset panel with dashed border-1, an **unlit
+- **Documents section** (`DocumentsSection.module.css`): the destination page's documents
+  card, after the itinerary. Locked / no-access state = centered inset panel with dashed border-1, an **unlit
   station** (0.9rem, 2px dashed `--border-3`), quiet text and the lit "Entrar com Google"
   pill. Signed in: data rows in a grid `glyph | name | type | actions` (under 30rem the
   name moves to its own line). Type glyph in a neutral 1.5rem round chip

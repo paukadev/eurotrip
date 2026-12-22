@@ -113,12 +113,30 @@ function Logado({ slug, usuario }: { slug: string; usuario: Usuario }) {
 }
 
 function Rodape({ email }: { email: string }) {
+  const [erro, setErro] = useState(false);
+
+  async function clicar() {
+    setErro(false);
+    try {
+      await sair();
+    } catch {
+      setErro(true);
+    }
+  }
+
   return (
-    <p className={styles.rodape}>
-      <span className={styles.email}>{email}</span>
-      <button type="button" className={styles.acaoTexto} onClick={() => void sair()}>
-        Sair
-      </button>
-    </p>
+    <>
+      <p className={styles.rodape}>
+        <span className={styles.email}>{email}</span>
+        <button type="button" className={styles.acaoTexto} onClick={() => void clicar()}>
+          Sair
+        </button>
+      </p>
+      {erro && (
+        <p className={styles.erro} role="alert">
+          Não foi possível sair. Tente de novo.
+        </p>
+      )}
+    </>
   );
 }

@@ -116,6 +116,15 @@ describe("DocumentsSection — acesso", () => {
     expect(mAuth.sair).toHaveBeenCalled();
   });
 
+  it("falha ao sair mostra alerta", async () => {
+    logado();
+    anexosFalham("permission-denied");
+    mAuth.sair.mockRejectedValueOnce(new Error("x"));
+    render(<DocumentsSection slug="praga" />);
+    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível sair. Tente de novo.");
+  });
+
   it("outro erro de leitura mostra aviso de falha", () => {
     logado();
     anexosFalham("unavailable");
@@ -316,6 +325,23 @@ describe("DocumentsSection — visualizar e baixar", () => {
     expect(cliques[0].download).toBe("[Trem]Berlim-Praga.pdf");
     expect(cliques[0].href).toBe("blob:local/1");
     expect(cliques[0].isConnected).toBe(false);
+  });
+
+  it("visualizar um tipo não seguro (SVG) fecha a aba e baixa o arquivo", async () => {
+    mDrive.baixarArquivo.mockResolvedValue(new Blob(["<svg/>"], { type: "image/svg+xml" }));
+    const aba = { location: { href: "" }, close: vi.fn() };
+    vi.spyOn(window, "open").mockReturnValue(aba as unknown as Window);
+    const cliques: HTMLAnchorElement[] = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      cliques.push(this);
+    });
+    render(<DocumentsSection slug="praga" />);
+    fireEvent.click(screen.getByRole("button", { name: "Visualizar [Hotel]Praga.pdf" }));
+
+    await waitFor(() => expect(cliques).toHaveLength(1));
+    expect(cliques[0].download).toBe("[Hotel]Praga.pdf");
+    expect(aba.close).toHaveBeenCalled();
+    expect(aba.location.href).toBe("");
   });
 
   it("falha ao baixar mostra alerta", async () => {
