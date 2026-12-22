@@ -5,6 +5,9 @@ import { driveConfig } from "./driveConfig";
 export const ESCOPOS_GOOGLE =
   "https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar.events";
 
+/** O script do login do Google não carregou: quase sempre falta de internet. */
+export const ERRO_SCRIPT_GIS = "Não foi possível carregar o login do Google.";
+
 const SCRIPT_GIS = "https://accounts.google.com/gsi/client";
 const MARGEM_MS = 60_000;
 
@@ -87,7 +90,7 @@ function carregarScript(): Promise<void> {
       script.onload = () => resolve();
       script.onerror = () => {
         carregando = null;
-        reject(new Error("Não foi possível carregar o login do Google."));
+        reject(new Error(ERRO_SCRIPT_GIS));
       };
       document.head.appendChild(script);
     });

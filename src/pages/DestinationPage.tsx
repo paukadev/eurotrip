@@ -8,6 +8,7 @@ import { LodgingSection } from "../components/destination/LodgingSection";
 import { TransferSection } from "../components/destination/TransferSection";
 import { ItineraryByDay } from "../components/destination/ItineraryByDay";
 import { DocumentsSection } from "../components/destination/DocumentsSection";
+import { AgendaBar } from "../components/destination/AgendaBar";
 import { NotFoundPage } from "./NotFoundPage";
 import styles from "./DestinationPage.module.css";
 
@@ -26,6 +27,7 @@ export function DestinationPage() {
   return (
     <div className={styles.page}>
       <StayHeader info={info} />
+      <AgendaBar />
       <StayNav info={info} />
       <LodgingSection lodging={stay.lodging} />
       <TransferSection transfer={stay.transfer} from={stay.name} />

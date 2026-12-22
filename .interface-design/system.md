@@ -170,6 +170,13 @@ Always use these variables — no raw hex in components.
   under reduced motion); closes after 4 s or on tap (it is a `<button>`). The
   `role="status"` region (`aria-label="Notificações"`) is always mounted; a new `id`
   restarts the timer. Success only — errors stay inline in the row (`.aviso`).
+- **Agenda bar** (`AgendaBar`, right below `StayHeader` on the destination page): asks for
+  the calendar session, since browsers only open the Google window inside a tap. Slim inset
+  strip with dashed border-1 and the **unlit station** (0.9rem dashed `--border-3`); text
+  "Agenda desconectada" (`--text-1` 600) over a `--text-3` line; quiet "Agora não" text
+  button + lit "Conectar agenda" pill (accent-dim fill, accent-border), both 44px tall.
+  Hidden when the token is valid, offline, after a network failure on connect, or after
+  "Agora não" (until the tab closes). Reappears when the 1 h token expires.
 - **Documents section** (`DocumentsSection.module.css`): the destination page's documents
   card, after the itinerary. Locked / no-access state = centered inset panel with dashed border-1, an **unlit
   station** (0.9rem, 2px dashed `--border-3`), quiet text and the lit "Entrar com Google"
