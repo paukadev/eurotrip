@@ -22,7 +22,7 @@ botões **Visualizar** e **Baixar**.
 | Onde ficam os registros | Subcoleção `destinos/{slug}/anexos`, não um campo do documento do destino (ver "Modelo") |
 | Identificação do arquivo | O ID do Drive. O nome é usado como nome do arquivo baixado |
 | Token do Drive | Google Identity Services (token client), separado do login do Firebase |
-| Escopos do Drive | `drive.file` (enviar) + `drive.readonly` (ler arquivos enviados por outro autorizado) |
+| Escopos do Drive | `drive` (revisado em 2026-12-22: `drive.file` não enxerga a pasta compartilhada criada fora do app; o upload voltava 404) |
 | Pasta | Todos os arquivos ficam direto na pasta compartilhada, sem subpastas |
 | Seção para visitantes | Sempre visível, em estado bloqueado, com o botão "Entrar com Google" |
 
@@ -106,8 +106,8 @@ Sem essas duas variáveis, ou sem o Firebase configurado, a seção mostra um Wa
 1. Firebase Console → Authentication: ativar o provedor **Google** e incluir o domínio do
    Netlify em "Domínios autorizados".
 2. Google Cloud Console, no mesmo projeto: ativar a **Google Drive API**.
-3. Tela de consentimento OAuth: modo **Teste**, com os escopos `drive.file` e
-   `drive.readonly`, e cada e-mail autorizado cadastrado como usuário de teste. O Google
+3. Tela de consentimento OAuth: modo **Teste**, com o escopo `drive`,
+   e cada e-mail autorizado cadastrado como usuário de teste. O Google
    mostra o aviso "app não verificado" uma vez por pessoa.
 4. Credenciais → OAuth Client ID "Aplicativo da Web": origens JavaScript
    `http://localhost:5173` e a URL do Netlify. Copiar o ID para `VITE_GOOGLE_CLIENT_ID`.
@@ -152,10 +152,10 @@ export function enviarArquivo(arquivo: File, deps?: DriveDeps): Promise<{ driveI
 export function baixarArquivo(driveId: string, deps?: DriveDeps): Promise<Blob>
 ```
 - `obterToken` (em `googleToken.ts`) carrega o script `https://accounts.google.com/gsi/client` uma vez, cria o
-  token client com `VITE_GOOGLE_CLIENT_ID` e os dois escopos, e guarda o token em memória
-  até 60 s antes de expirar. Na primeira vez usa `prompt: "consent"`; depois usa
-  `prompt: ""` e `login_hint` com o e-mail do Firebase, o que normalmente não abre
-  janela.
+  token client com `VITE_GOOGLE_CLIENT_ID` e o escopo `drive`, e guarda o token em memória
+  até 60 s antes de expirar. Sempre usa `prompt: ""` e `login_hint` com o e-mail do
+  Firebase: o Google só mostra o consentimento (e o aviso de app não verificado) quando
+  ainda falta concedê-lo. Forçar `prompt: "consent"` mostrava o aviso a cada recarga.
 - `enviarArquivo` recusa arquivos acima do `LIMITE_BYTES` sem chamar a rede. O *upload
   resumable* é feito em duas requisições:
   1. `POST https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id`

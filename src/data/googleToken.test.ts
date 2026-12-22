@@ -36,14 +36,14 @@ afterEach(() => {
 });
 
 describe("obterToken", () => {
-  it("pede consentimento na primeira vez, com client id e os dois escopos", async () => {
+  it("pede o escopo drive sem forçar a tela de consentimento", async () => {
+    definirDicaDeLogin("ana@example.com");
     respostas.push({ access_token: "t1", expires_in: 3600 });
     await expect(obterToken()).resolves.toBe("t1");
     expect(initTokenClient).toHaveBeenCalledWith(expect.objectContaining({ client_id: "cid", scope: ESCOPOS_DRIVE }));
-    expect(ESCOPOS_DRIVE).toBe(
-      "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly",
-    );
-    expect(pedidos[0].prompt).toBe("consent");
+    expect(ESCOPOS_DRIVE).toBe("https://www.googleapis.com/auth/drive");
+    // O Google só mostra o consentimento (e o aviso de app não verificado) quando ainda falta concedê-lo.
+    expect(pedidos[0]).toEqual({ prompt: "", login_hint: "ana@example.com" });
   });
 
   it("usa o cache enquanto o token vale", async () => {
