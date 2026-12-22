@@ -99,4 +99,13 @@ describe("DestinationPage", () => {
     expect(heading).toHaveTextContent("Viena");
     expect(screen.getByRole("link", { name: /anterior/i })).toBeInTheDocument();
   });
+
+  it("termina com a seção Documentos (sem configuração nos testes)", async () => {
+    stubFetch(twoStayTrip);
+    window.location.hash = "#/destino/viena-1";
+    renderApp();
+
+    const titulo = await screen.findByRole("heading", { name: "Documentos" });
+    expect(titulo.closest("section")).toHaveTextContent("Documentos não configurados");
+  });
 });

@@ -7,6 +7,7 @@ import { StayNav } from "../components/destination/StayNav";
 import { LodgingSection } from "../components/destination/LodgingSection";
 import { TransferSection } from "../components/destination/TransferSection";
 import { ItineraryByDay } from "../components/destination/ItineraryByDay";
+import { DocumentsSection } from "../components/destination/DocumentsSection";
 import { NotFoundPage } from "./NotFoundPage";
 import styles from "./DestinationPage.module.css";
 
@@ -29,6 +30,7 @@ export function DestinationPage() {
       <LodgingSection lodging={stay.lodging} />
       <TransferSection transfer={stay.transfer} from={stay.name} />
       <ItineraryByDay stay={stay} />
+      <DocumentsSection slug={stay.slug} />
       <WarningNotice warnings={stay.warnings} />
     </div>
   );

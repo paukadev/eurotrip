@@ -1,0 +1,119 @@
+import { driveConfig } from "./driveConfig";
+
+export const ESCOPOS_DRIVE =
+  "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly";
+
+const SCRIPT_GIS = "https://accounts.google.com/gsi/client";
+const MARGEM_MS = 60_000;
+
+interface RespostaToken {
+  access_token?: string;
+  expires_in?: number | string;
+  error?: string;
+}
+
+interface ClienteToken {
+  requestAccessToken(opcoes?: { prompt?: string; login_hint?: string }): void;
+}
+
+interface GoogleOAuth {
+  accounts: {
+    oauth2: {
+      initTokenClient(config: {
+        client_id: string;
+        scope: string;
+        callback: (resposta: RespostaToken) => void;
+        error_callback?: (erro: { type?: string }) => void;
+      }): ClienteToken;
+    };
+  };
+}
+
+function google(): GoogleOAuth | undefined {
+  return (window as unknown as { google?: GoogleOAuth }).google;
+}
+
+let cache: { token: string; expiraEm: number } | null = null;
+let consentido = false;
+let dica: string | undefined;
+let carregando: Promise<void> | null = null;
+let pedindo: Promise<string> | null = null;
+
+function carregarScript(): Promise<void> {
+  if (google()?.accounts?.oauth2) return Promise.resolve();
+  if (!carregando) {
+    carregando = new Promise<void>((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = SCRIPT_GIS;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        carregando = null;
+        reject(new Error("Não foi possível carregar o login do Google."));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return carregando;
+}
+
+/** Baixa o script do GIS antes do primeiro toque, para a janela do token abrir dentro do gesto. */
+export function prepararToken(): void {
+  void carregarScript().catch(() => {});
+}
+
+export function tokenValido(): boolean {
+  return cache !== null && Date.now() < cache.expiraEm - MARGEM_MS;
+}
+
+export function descartarToken(): void {
+  cache = null;
+}
+
+export function definirDicaDeLogin(email?: string): void {
+  dica = email;
+}
+
+export function esquecerToken(): void {
+  cache = null;
+  consentido = false;
+  dica = undefined;
+  pedindo = null;
+}
+
+export async function obterToken(): Promise<string> {
+  if (cache && tokenValido()) return cache.token;
+  if (pedindo) return pedindo;
+  const pedido: Promise<string> = pedirToken().finally(() => {
+    if (pedindo === pedido) pedindo = null;
+  });
+  pedindo = pedido;
+  return pedido;
+}
+
+async function pedirToken(): Promise<string> {
+  if (!driveConfig) throw new Error("Drive não configurado.");
+  const { clientId } = driveConfig;
+  await carregarScript();
+  const gis = google();
+  if (!gis) throw new Error("Login do Google indisponível.");
+
+  return new Promise<string>((resolve, reject) => {
+    const cliente = gis.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: ESCOPOS_DRIVE,
+      callback: (resposta) => {
+        if (!resposta.access_token) {
+          reject(new Error(resposta.error ?? "Token do Drive não recebido."));
+          return;
+        }
+        const segundos = Number(resposta.expires_in ?? 3600);
+        cache = { token: resposta.access_token, expiraEm: Date.now() + segundos * 1000 };
+        consentido = true;
+        resolve(resposta.access_token);
+      },
+      error_callback: (erro) => reject(new Error(erro.type ?? "Janela do Google fechada.")),
+    });
+    cliente.requestAccessToken(consentido ? { prompt: "", login_hint: dica } : { prompt: "consent", login_hint: dica });
+  });
+}

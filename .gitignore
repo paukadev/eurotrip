@@ -14,3 +14,6 @@ docs/*.pdf
 docs/*.jpeg
 docs/*.jpg
 docs/*.png
+
+# Cache do Firebase CLI
+.firebase

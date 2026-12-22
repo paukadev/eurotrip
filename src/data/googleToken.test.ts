@@ -1,0 +1,89 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("./driveConfig", () => ({ driveConfig: { clientId: "cid", pastaId: "pasta" } }));
+
+import {
+  ESCOPOS_DRIVE,
+  definirDicaDeLogin,
+  descartarToken,
+  esquecerToken,
+  obterToken,
+  tokenValido,
+} from "./googleToken";
+
+type Resposta = { access_token?: string; expires_in?: number; error?: string };
+let respostas: Resposta[];
+const pedidos: { prompt?: string; login_hint?: string }[] = [];
+const initTokenClient = vi.fn();
+
+beforeEach(() => {
+  respostas = [];
+  pedidos.length = 0;
+  initTokenClient.mockClear();
+  initTokenClient.mockImplementation((config: { callback: (r: Resposta) => void }) => ({
+    requestAccessToken: (opcoes: { prompt?: string; login_hint?: string }) => {
+      pedidos.push(opcoes);
+      config.callback(respostas.shift() ?? { error: "sem resposta" });
+    },
+  }));
+  (window as unknown as { google: unknown }).google = { accounts: { oauth2: { initTokenClient } } };
+});
+
+afterEach(() => {
+  esquecerToken();
+  vi.useRealTimers();
+  delete (window as unknown as { google?: unknown }).google;
+});
+
+describe("obterToken", () => {
+  it("pede consentimento na primeira vez, com client id e os dois escopos", async () => {
+    respostas.push({ access_token: "t1", expires_in: 3600 });
+    await expect(obterToken()).resolves.toBe("t1");
+    expect(initTokenClient).toHaveBeenCalledWith(expect.objectContaining({ client_id: "cid", scope: ESCOPOS_DRIVE }));
+    expect(ESCOPOS_DRIVE).toBe(
+      "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly",
+    );
+    expect(pedidos[0].prompt).toBe("consent");
+  });
+
+  it("usa o cache enquanto o token vale", async () => {
+    respostas.push({ access_token: "t1", expires_in: 3600 });
+    await obterToken();
+    await expect(obterToken()).resolves.toBe("t1");
+    expect(pedidos).toHaveLength(1);
+    expect(tokenValido()).toBe(true);
+  });
+
+  it("renova sem janela de consentimento depois de descartar, com a dica de login", async () => {
+    definirDicaDeLogin("ana@example.com");
+    respostas.push({ access_token: "t1", expires_in: 3600 }, { access_token: "t2", expires_in: 3600 });
+    await obterToken();
+    descartarToken();
+    expect(tokenValido()).toBe(false);
+    await expect(obterToken()).resolves.toBe("t2");
+    expect(pedidos[1]).toEqual({ prompt: "", login_hint: "ana@example.com" });
+  });
+
+  it("reaproveita o pedido em andamento para chamadas simultâneas", async () => {
+    respostas.push({ access_token: "t1", expires_in: 3600 });
+    const [a, b] = await Promise.all([obterToken(), obterToken()]);
+    expect(a).toBe("t1");
+    expect(b).toBe("t1");
+    expect(initTokenClient).toHaveBeenCalledTimes(1);
+    expect(pedidos).toHaveLength(1);
+  });
+
+  it("considera vencido a menos de 60 s do fim", async () => {
+    vi.useFakeTimers();
+    respostas.push({ access_token: "t1", expires_in: 100 });
+    await obterToken();
+    vi.advanceTimersByTime(41_000);
+    expect(tokenValido()).toBe(false);
+  });
+
+  it("rejeita quando o Google devolve erro", async () => {
+    respostas.push({ error: "access_denied" });
+    await expect(obterToken()).rejects.toThrow("access_denied");
+    expect(tokenValido()).toBe(false);
+  });
+});

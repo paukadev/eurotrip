@@ -31,6 +31,29 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    function autorizado() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in
+           get(/databases/$(database)/documents/config/autorizados).data.emails;
+    }
+
+    match /destinos/{destino}/anexos/{anexo} {
+      allow read: if autorizado();
+      allow create: if autorizado()
+        && request.resource.data.keys().hasOnly(['nome', 'tipo', 'driveId', 'enviadoEm'])
+        && request.resource.data.keys().hasAll(['nome', 'tipo', 'driveId', 'enviadoEm'])
+        && request.resource.data.tipo in ['Passagem', 'Hospedagem', 'Ingressos', 'Outros']
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 1
+        && request.resource.data.nome.size() <= 200
+        && request.resource.data.driveId is string
+        && request.resource.data.driveId.size() >= 1
+        && request.resource.data.driveId.size() <= 200
+        && request.resource.data.enviadoEm == request.time;
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
