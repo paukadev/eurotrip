@@ -6,6 +6,7 @@ import { documentosConfigurado } from "../../data/driveConfig";
 import { ErroLembrete, criarLembrete } from "../../data/googleCalendarApi";
 import { obterToken, prepararToken, tokenValido } from "../../data/googleToken";
 import type { Activity } from "../../data/trip";
+import { formatWeekdayDayMonth } from "../dateFormat";
 import { Glyph } from "./glyphs";
 import styles from "./CalendarReminderButton.module.css";
 
@@ -29,11 +30,14 @@ export function CalendarReminderButton({
   slug,
   location,
   onAviso,
+  onCriado,
 }: {
   activity: Activity;
   slug: string;
   location?: string;
   onAviso: (aviso: Aviso | null) => void;
+  /** Recebe a confirmação para o toast, só quando o evento é novo. */
+  onCriado?: (texto: string) => void;
 }) {
   const [estado, setEstado] = useState<Estado>("ocioso");
   const visivel = documentosConfigurado() && podeAgendar({ title: activity.title, date: activity.date, time: activity.time });
@@ -89,6 +93,7 @@ export function CalendarReminderButton({
       const resultado = await criarLembrete(evento, convidados, usuario.email);
       setEstado("aceso");
       if (resultado === "ja-existia") onAviso({ texto: "Já está na sua agenda.", tom: "info" });
+      else onCriado?.(textoCriado(activity));
     } catch (erro) {
       setEstado(voltar);
       const semAcesso = erro instanceof ErroLembrete && erro.motivo === "sem-acesso";
@@ -112,4 +117,10 @@ export function CalendarReminderButton({
       <Glyph name="bell" />
     </button>
   );
+}
+
+/** "Lembrete criado · Castelo, dom 03/01 10:00" — sem a hora quando o item não tem horário. */
+function textoCriado(activity: Activity): string {
+  const quando = [formatWeekdayDayMonth(activity.date), activity.time].filter(Boolean).join(" ");
+  return `Lembrete criado · ${activity.title}, ${quando}`;
 }

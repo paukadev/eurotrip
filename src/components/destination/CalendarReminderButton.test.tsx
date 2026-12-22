@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import * as auth from "../../data/auth";
 import * as autorizados from "../../data/autorizados";
 import * as reminder from "../../data/calendarReminder";
@@ -44,6 +44,9 @@ const stay = makeStay({
 
 const sino = () => screen.getByRole("button", { name: /lembrete de Castelo/i });
 const renderizar = () => render(<ItineraryByDay stay={stay} today={date("2026-12-21")} />);
+// O aviso da linha fica dentro da lista; o toast, fora dela.
+const linha = () => within(screen.getAllByRole("list")[0]);
+const toast = () => screen.getByRole("status", { name: "Notificações" });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -66,7 +69,24 @@ describe("CalendarReminderButton", () => {
       expect.objectContaining({ slug: "praga", title: "Castelo", time: "10:00", location: stay.name }),
     );
     expect(mApi.criarLembrete).toHaveBeenCalledWith(EVENTO, ["ana@example.com", "bia@example.com"], "ana@example.com");
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(linha().getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("lembrete criado: mostra o toast de sucesso com o item, o dia e a hora", async () => {
+    renderizar();
+    expect(toast()).toBeEmptyDOMElement();
+    fireEvent.click(sino());
+
+    await waitFor(() => expect(toast()).toHaveTextContent("Lembrete criado · Castelo, dom 03/01 10:00"));
+  });
+
+  it("evento que já existia: não mostra o toast", async () => {
+    mApi.criarLembrete.mockResolvedValue("ja-existia");
+    renderizar();
+    fireEvent.click(sino());
+
+    expect(await linha().findByText("Já está na sua agenda.")).toBeInTheDocument();
+    expect(toast()).toBeEmptyDOMElement();
   });
 
   it("anônimo: o toque só faz login e pede outro toque", async () => {
@@ -75,7 +95,7 @@ describe("CalendarReminderButton", () => {
     renderizar();
     fireEvent.click(sino());
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Pronto. Toque no sino de novo para criar o lembrete.");
+    expect(await linha().findByRole("status")).toHaveTextContent("Pronto. Toque no sino de novo para criar o lembrete.");
     expect(mAuth.entrar).toHaveBeenCalledTimes(1);
     expect(mToken.obterToken).not.toHaveBeenCalled();
     expect(mApi.criarLembrete).not.toHaveBeenCalled();
@@ -88,7 +108,7 @@ describe("CalendarReminderButton", () => {
     fireEvent.click(sino());
 
     await waitFor(() => expect(mAuth.entrar).toHaveBeenCalled());
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(linha().getByRole("status")).toBeEmptyDOMElement();
     expect(sino()).not.toBeDisabled();
   });
 
@@ -99,7 +119,7 @@ describe("CalendarReminderButton", () => {
     fireEvent.click(sino());
 
     await waitFor(() => expect(mAuth.entrar).toHaveBeenCalled());
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(linha().getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("consentimento parcial na janela do token: pede para liberar de novo", async () => {
@@ -108,7 +128,7 @@ describe("CalendarReminderButton", () => {
     renderizar();
     fireEvent.click(sino());
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Libere o acesso à agenda: toque no sino de novo.");
+    expect(await linha().findByRole("status")).toHaveTextContent("Libere o acesso à agenda: toque no sino de novo.");
   });
 
   it("API sem escopo da agenda: pede para liberar de novo", async () => {
@@ -116,7 +136,7 @@ describe("CalendarReminderButton", () => {
     renderizar();
     fireEvent.click(sino());
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Libere o acesso à agenda: toque no sino de novo.");
+    expect(await linha().findByRole("status")).toHaveTextContent("Libere o acesso à agenda: toque no sino de novo.");
   });
 
   it("sem token: o toque só libera a agenda e pede outro toque", async () => {
@@ -125,7 +145,7 @@ describe("CalendarReminderButton", () => {
     renderizar();
     fireEvent.click(sino());
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
+    expect(await linha().findByRole("status")).toHaveTextContent(
       "Agenda liberada. Toque no sino de novo para criar o lembrete.",
     );
     expect(mApi.criarLembrete).not.toHaveBeenCalled();
@@ -138,7 +158,7 @@ describe("CalendarReminderButton", () => {
     fireEvent.click(sino());
 
     await waitFor(() => expect(mToken.obterToken).toHaveBeenCalled());
-    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(linha().getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("evento que já existia: acende e avisa", async () => {
@@ -146,7 +166,7 @@ describe("CalendarReminderButton", () => {
     renderizar();
     fireEvent.click(sino());
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Já está na sua agenda.");
+    expect(await linha().findByRole("status")).toHaveTextContent("Já está na sua agenda.");
     expect(sino()).toHaveAccessibleName("Lembrete de Castelo criado na agenda");
   });
 
@@ -155,7 +175,7 @@ describe("CalendarReminderButton", () => {
     renderizar();
     fireEvent.click(sino());
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Sua conta não tem acesso.");
+    expect(await linha().findByRole("status")).toHaveTextContent("Sua conta não tem acesso.");
     expect(mApi.criarLembrete).not.toHaveBeenCalled();
     expect(sino()).toHaveAccessibleName("Criar lembrete de Castelo na agenda");
   });
@@ -165,7 +185,7 @@ describe("CalendarReminderButton", () => {
     renderizar();
     fireEvent.click(sino());
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Não foi possível criar o lembrete. Tente de novo.");
+    expect(await linha().findByRole("status")).toHaveTextContent("Não foi possível criar o lembrete. Tente de novo.");
   });
 
   it("fica ocupado enquanto cria", async () => {

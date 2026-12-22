@@ -137,7 +137,7 @@ Always use these variables — no raw hex in components.
 - **Kind glyphs** (`destination/glyphs.tsx`): one 16×16 line set (1.5 stroke, currentColor,
   always `aria-hidden`): train, bus, plane, meal, walk, ticket, route, dot, bed, doc, eye, download.
   `activityKindGlyph(kind)` / `transferModeGlyph(mode)` map data to glyphs. Shown in a
-  1.5rem round chip: neutral `--text-3`; bought attraction lit (amber-dim fill + border +
+  round chip (1.75rem, 1rem glyph, in itinerary rows; 1.5rem elsewhere): neutral `--text-3`; bought attraction lit (amber-dim fill + border +
   glow); pending attraction unlit (dashed `--border-3`). Reuse this set before drawing a new
   glyph.
 - **Lodging check-in/out cells** (`BookingCard.module.css` `.cells`): a `<dl>` of two equal
@@ -151,7 +151,7 @@ Always use these variables — no raw hex in components.
   hover `--accent-border`.
 - **Data rows** (itinerary/lodging/transfer/financeiro entries): `--surface-inset` bg, border-1, r-1; times
   in `.time` = mono amber; titles in `.title` = `--text-1`, `flex: 1 1 auto`.
-- **Calendar reminder bell** (`CalendarReminderButton`): icon-only 1.5rem round
+- **Calendar reminder bell** (`CalendarReminderButton`): icon-only 1.75rem round (1rem glyph)
   `<button>` in the itinerary row's first grid column (`bell time glyph title meta`),
   before the time. Unlit by default (`--text-3`, solid `--border-1`); lights on
   hover/focus; `.aceso` (lit: accent-dim fill, accent-border, glow) after the reminder is
@@ -160,6 +160,15 @@ Always use these variables — no raw hex in components.
   the event via the Calendar API (`googleCalendarApi.ts`). Its message renders in the row
   as `.aviso` (`grid-column: 4 / -1`, `--text-3`; `.avisoWarn` uses `--warn`). Hidden
   when Documentos isn't configured or the activity has no date / a free-form time.
+  A newly created event (not "ja-existia") also raises the toast:
+  "Lembrete criado · Castelo, dom 03/01 10:00" (no time for untimed items).
+- **Toast** (`Toast.tsx`, one per `ItineraryByDay`): brief success confirmation, a lamp
+  switching on. Fixed bottom-center (safe-area aware), pill `--surface-2` + `--accent-border`
+  + `--shadow-card` and a soft `--accent-glow`; 0.55rem amber lamp dot (same glow as the
+  countdown lamp) + mono tabular text in `--text-1`. Rises 0.5rem and fades in (fade only
+  under reduced motion); closes after 4 s or on tap (it is a `<button>`). The
+  `role="status"` region (`aria-label="Notificações"`) is always mounted; a new `id`
+  restarts the timer. Success only — errors stay inline in the row (`.aviso`).
 - **Documents section** (`DocumentsSection.module.css`): the destination page's documents
   card, after the itinerary. Locked / no-access state = centered inset panel with dashed border-1, an **unlit
   station** (0.9rem, 2px dashed `--border-3`), quiet text and the lit "Entrar com Google"
