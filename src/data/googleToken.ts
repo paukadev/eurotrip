@@ -1,7 +1,7 @@
 import { driveConfig } from "./driveConfig";
 
-export const ESCOPOS_DRIVE =
-  "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly";
+// Escopo amplo: drive.file não enxerga a pasta compartilhada (criada fora do app) e o upload volta 404.
+export const ESCOPOS_DRIVE = "https://www.googleapis.com/auth/drive";
 
 const SCRIPT_GIS = "https://accounts.google.com/gsi/client";
 const MARGEM_MS = 60_000;
@@ -34,7 +34,6 @@ function google(): GoogleOAuth | undefined {
 }
 
 let cache: { token: string; expiraEm: number } | null = null;
-let consentido = false;
 let dica: string | undefined;
 let carregando: Promise<void> | null = null;
 let pedindo: Promise<string> | null = null;
@@ -76,7 +75,6 @@ export function definirDicaDeLogin(email?: string): void {
 
 export function esquecerToken(): void {
   cache = null;
-  consentido = false;
   dica = undefined;
   pedindo = null;
 }
@@ -109,11 +107,11 @@ async function pedirToken(): Promise<string> {
         }
         const segundos = Number(resposta.expires_in ?? 3600);
         cache = { token: resposta.access_token, expiraEm: Date.now() + segundos * 1000 };
-        consentido = true;
         resolve(resposta.access_token);
       },
       error_callback: (erro) => reject(new Error(erro.type ?? "Janela do Google fechada.")),
     });
-    cliente.requestAccessToken(consentido ? { prompt: "", login_hint: dica } : { prompt: "consent", login_hint: dica });
+    // prompt "": o Google só mostra o consentimento quando ainda falta concedê-lo.
+    cliente.requestAccessToken({ prompt: "", login_hint: dica });
   });
 }

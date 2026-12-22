@@ -115,8 +115,9 @@ Configuração (uma vez):
    `paukadev.github.io` em "Domínios autorizados" (o site publicado). No Firebase
    Hosting, `eurotrip-fb364.web.app` já vem autorizado.
 2. Google Cloud Console (mesmo projeto): ative a **Google Drive API**.
-3. Tela de consentimento OAuth em modo **Teste**, com os escopos `drive.file` e
-   `drive.readonly`, e cada e-mail autorizado como usuário de teste.
+3. Tela de consentimento OAuth em modo **Teste**, com o escopo `https://www.googleapis.com/auth/drive`
+   (o `drive.file` não enxerga a pasta compartilhada), e cada e-mail autorizado como
+   usuário de teste. O aviso "app não verificado" aparece só no primeiro consentimento.
 4. Credenciais → OAuth Client ID "Aplicativo da Web", com origens
    `http://localhost:5173` e `https://paukadev.github.io` (origem é só esquema +
    domínio, sem `/eurotrip/`). No Firebase Hosting, use `https://eurotrip-fb364.web.app`.
