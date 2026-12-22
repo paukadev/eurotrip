@@ -24,11 +24,12 @@ describe("wallClockToUtc", () => {
 });
 
 describe("icsDataUrl", () => {
-  const ics = (url: string) => decodeURIComponent(url.slice(url.indexOf(",") + 1));
+  const ics = (url: string) =>
+    new TextDecoder().decode(Uint8Array.from(atob(url.slice(url.indexOf(",") + 1)), (c) => c.charCodeAt(0)));
 
-  it("builds a calendar file with the event in UTC", () => {
+  it("builds a base64 calendar file with the event in UTC (iOS Safari ignores the percent-encoded form)", () => {
     const url = icsDataUrl({ title: "Castelo", date: d("2027-01-03"), time: "10:00", location: "Praga" }, NOW)!;
-    expect(url.startsWith("data:text/calendar;charset=utf-8,")).toBe(true);
+    expect(url).toMatch(/^data:text\/calendar;charset=utf-8;base64,[A-Za-z0-9+/]+=*$/);
     const text = ics(url);
     expect(text).toContain("BEGIN:VCALENDAR\r\n");
     expect(text).toContain("BEGIN:VEVENT\r\n");
