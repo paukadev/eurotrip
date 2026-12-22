@@ -36,7 +36,43 @@ function google(): GoogleOAuth | undefined {
   return (window as unknown as { google?: GoogleOAuth }).google;
 }
 
-let cache: { token: string; expiraEm: number } | null = null;
+type Guardado = { token: string; expiraEm: number };
+
+// Na aba (sessionStorage): o token sobrevive ao recarregar, para o sino conferir a agenda
+// sem toque; some ao fechar a aba ou ao sair. Vale no máximo 1 h, como o próprio token.
+const CHAVE = "eurotrip.tokenGoogle";
+const ouvintes = new Set<() => void>();
+
+function lerDaAba(): Guardado | null {
+  try {
+    const salvo = JSON.parse(sessionStorage.getItem(CHAVE) ?? "null") as Partial<Guardado> | null;
+    if (salvo && typeof salvo.token === "string" && typeof salvo.expiraEm === "number" && Date.now() < salvo.expiraEm - MARGEM_MS) {
+      return { token: salvo.token, expiraEm: salvo.expiraEm };
+    }
+  } catch {
+    // aba sem sessionStorage ou valor estragado: começa sem token
+  }
+  return null;
+}
+
+let cache: Guardado | null = lerDaAba();
+
+function guardar(novo: Guardado | null): void {
+  cache = novo;
+  try {
+    if (novo) sessionStorage.setItem(CHAVE, JSON.stringify(novo));
+    else sessionStorage.removeItem(CHAVE);
+  } catch {
+    // sem sessionStorage: fica só na memória
+  }
+  if (novo) ouvintes.forEach((ouvinte) => ouvinte());
+}
+
+/** Avisa quando um token novo entra no cache (login, janela do Google ou token do login). */
+export function ouvirToken(ouvinte: () => void): () => void {
+  ouvintes.add(ouvinte);
+  return () => ouvintes.delete(ouvinte);
+}
 let dica: string | undefined;
 let carregando: Promise<void> | null = null;
 let pedindo: Promise<string> | null = null;
@@ -69,7 +105,7 @@ export function tokenValido(): boolean {
 }
 
 export function descartarToken(): void {
-  cache = null;
+  guardar(null);
 }
 
 export function definirDicaDeLogin(email?: string): void {
@@ -77,7 +113,7 @@ export function definirDicaDeLogin(email?: string): void {
 }
 
 export function esquecerToken(): void {
-  cache = null;
+  guardar(null);
   dica = undefined;
   pedindo = null;
 }
@@ -117,7 +153,7 @@ async function pedirToken(): Promise<string> {
           }
         }
         const segundos = Number(resposta.expires_in ?? 3600);
-        cache = { token: resposta.access_token, expiraEm: Date.now() + segundos * 1000 };
+        guardar({ token: resposta.access_token, expiraEm: Date.now() + segundos * 1000 });
         resolve(resposta.access_token);
       },
       error_callback: (erro) => reject(new Error(erro.type ?? "Janela do Google fechada.")),
@@ -143,7 +179,7 @@ export async function aceitarTokenDoLogin(token: string, fetcher: typeof fetch =
     if (ESCOPOS_GOOGLE.split(" ").some((escopo) => !concedidos.includes(escopo))) return false;
     const segundos = Number(info.expires_in ?? 0);
     if (!(segundos > 0)) return false;
-    cache = { token, expiraEm: Date.now() + segundos * 1000 };
+    guardar({ token, expiraEm: Date.now() + segundos * 1000 });
     return true;
   } catch {
     return false;

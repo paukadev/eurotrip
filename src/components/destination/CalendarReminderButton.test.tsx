@@ -16,6 +16,7 @@ vi.mock("../../data/googleToken", () => ({
   prepararToken: vi.fn(),
   tokenValido: vi.fn(() => true),
   obterToken: vi.fn(),
+  ouvirToken: vi.fn(() => () => {}),
 }));
 vi.mock("../../data/autorizados", () => ({ lerAutorizados: vi.fn() }));
 vi.mock("../../data/calendarReminder", async (original) => ({
@@ -25,6 +26,7 @@ vi.mock("../../data/calendarReminder", async (original) => ({
 vi.mock("../../data/googleCalendarApi", async (original) => ({
   ...(await original<typeof import("../../data/googleCalendarApi")>()),
   criarLembrete: vi.fn(),
+  idsNaAgenda: vi.fn(),
 }));
 
 const mAuth = vi.mocked(auth);
@@ -34,7 +36,7 @@ const mApi = vi.mocked(api);
 const mConfig = vi.mocked(config);
 const mToken = vi.mocked(token);
 
-const EVENTO = { id: "e1" } as EventoCalendario;
+const EVENTO = { id: "e1", start: { dateTime: "2027-01-03T10:00:00", timeZone: "America/Sao_Paulo" } } as EventoCalendario;
 const stay = makeStay({
   slug: "praga",
   startDate: date("2027-01-03"),
@@ -56,6 +58,54 @@ beforeEach(() => {
   mReminder.eventoDoCalendario.mockResolvedValue(EVENTO);
   mAutorizados.lerAutorizados.mockResolvedValue(["ana@example.com", "bia@example.com"]);
   mApi.criarLembrete.mockResolvedValue("criado");
+  mApi.idsNaAgenda.mockResolvedValue(new Set());
+});
+
+describe("sino já na agenda", () => {
+  const ACESO = { name: "Lembrete de Castelo criado na agenda" };
+
+  it("com token: confere a agenda ao abrir e acende o sino do evento que já está lá", async () => {
+    mApi.idsNaAgenda.mockResolvedValue(new Set([EVENTO.id]));
+    renderizar();
+
+    expect(await screen.findByRole("button", ACESO)).toBeInTheDocument();
+    expect(mApi.idsNaAgenda).toHaveBeenCalledWith("2027-01-03", "2027-01-03");
+    expect(mApi.criarLembrete).not.toHaveBeenCalled();
+  });
+
+  it("evento fora da agenda: o sino fica apagado", async () => {
+    renderizar();
+    await waitFor(() => expect(mApi.idsNaAgenda).toHaveBeenCalled());
+    expect(sino()).toHaveAccessibleName("Criar lembrete de Castelo na agenda");
+  });
+
+  it("sem token: não confere, para não abrir janela sem toque", async () => {
+    mToken.tokenValido.mockReturnValue(false);
+    renderizar();
+    await waitFor(() => expect(mToken.ouvirToken).toHaveBeenCalled());
+    expect(mApi.idsNaAgenda).not.toHaveBeenCalled();
+    expect(mToken.obterToken).not.toHaveBeenCalled();
+  });
+
+  it("token novo depois de abrir: confere e acende", async () => {
+    mToken.tokenValido.mockReturnValue(false);
+    mApi.idsNaAgenda.mockResolvedValue(new Set([EVENTO.id]));
+    renderizar();
+    await waitFor(() => expect(mToken.ouvirToken).toHaveBeenCalled());
+
+    mToken.tokenValido.mockReturnValue(true);
+    const avisar = mToken.ouvirToken.mock.calls[0][0] as () => void;
+    avisar();
+    expect(await screen.findByRole("button", ACESO)).toBeInTheDocument();
+  });
+
+  it("erro ao conferir: o sino fica apagado e sem aviso", async () => {
+    mApi.idsNaAgenda.mockRejectedValue(new api.ErroLembrete("falhou", 500));
+    renderizar();
+    await waitFor(() => expect(mApi.idsNaAgenda).toHaveBeenCalled());
+    expect(sino()).toHaveAccessibleName("Criar lembrete de Castelo na agenda");
+    expect(linha().getByRole("status")).toBeEmptyDOMElement();
+  });
 });
 
 describe("CalendarReminderButton", () => {

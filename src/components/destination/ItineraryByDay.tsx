@@ -10,6 +10,7 @@ import { MoneyAmount } from "../MoneyAmount";
 import { Toast, type MensagemToast } from "../Toast";
 import { CalendarReminderButton, type Aviso } from "./CalendarReminderButton";
 import { Glyph, activityKindGlyph } from "./glyphs";
+import { useNaAgenda } from "./useNaAgenda";
 import styles from "./ItineraryByDay.module.css";
 
 /** Lit = a bought attraction; unlit = an attraction still pending; everything else neutral. */
@@ -26,12 +27,14 @@ function ActivityRow({
   slug,
   showDate,
   onCriado,
+  naAgenda,
 }: {
   activity: Activity;
   city: string;
   slug: string;
   showDate?: boolean;
   onCriado: (texto: string) => void;
+  naAgenda: boolean;
 }) {
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const { glyph, label } = activityKindGlyph(activity.kind);
@@ -40,7 +43,14 @@ function ActivityRow({
   return (
     <li className={styles.activity}>
       <span className={styles.bell}>
-        <CalendarReminderButton activity={activity} slug={slug} location={city} onAviso={setAviso} onCriado={onCriado} />
+        <CalendarReminderButton
+          activity={activity}
+          slug={slug}
+          location={city}
+          onAviso={setAviso}
+          onCriado={onCriado}
+          naAgenda={naAgenda}
+        />
       </span>
       <span className={styles.time}>{activity.time ?? ""}</span>
       <span className={`${styles.glyph} ${glyphTone(activity)}`} title={label}>
@@ -72,6 +82,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
   const proximoId = useRef(0);
   const mostrar = useCallback((texto: string) => setMensagem({ id: ++proximoId.current, texto }), []);
   const fechar = useCallback(() => setMensagem(null), []);
+  const naAgenda = useNaAgenda(stay.itinerary, stay.slug);
 
   if (groups.length === 0) {
     return (
@@ -116,7 +127,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                 {timed.length > 0 && (
                   <ul className={styles.list}>
                     {timed.map((activity) => (
-                      <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} />
+                      <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} naAgenda={naAgenda.has(activity.id)} />
                     ))}
                   </ul>
                 )}
@@ -125,7 +136,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                     <p className={styles.untimed}>Sem horário definido</p>
                     <ul className={styles.list}>
                       {untimed.map((activity) => (
-                        <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} />
+                        <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} naAgenda={naAgenda.has(activity.id)} />
                       ))}
                     </ul>
                   </>

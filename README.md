@@ -134,7 +134,9 @@ Configuração (uma vez):
 O sino de cada item do roteiro usa a mesma configuração: um toque cria o evento na agenda
 de quem tocou, convida os outros e-mails de `config/autorizados` e põe um aviso 40 min
 antes. Na primeira vez, o mesmo toque faz o login, que já pede o Drive e a agenda, e cria
-o evento; as regras do Firestore liberam a leitura de `config/autorizados` só para
+o evento. Ao abrir o roteiro, o app confere na agenda quais itens já estão lá e acende o
+sino deles; para isso o token do Google fica guardado na aba (sessionStorage) por até 1 h e
+some ao fechar a aba ou sair. As regras do Firestore liberam a leitura de `config/autorizados` só para
 quem está na lista.
 
 Para tirar um anexo, apague o documento em `destinos/{slug}/anexos` e o arquivo no Drive.

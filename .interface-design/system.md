@@ -155,7 +155,8 @@ Always use these variables — no raw hex in components.
   `<button>` in the itinerary row's first grid column (`bell time glyph title meta`),
   before the time. Unlit by default (`--text-3`, solid `--border-1`); lights on
   hover/focus; `.aceso` (lit: accent-dim fill, accent-border, glow) after the reminder is
-  created; `.trabalhando` pulses the glyph (static under reduced motion). 44px hit area
+  created, or from the start when the event is already in the calendar (`useNaAgenda`: one
+  events.list over the itinerary dates on open and on each new token; silent on failure); `.trabalhando` pulses the glyph (static under reduced motion). 44px hit area
   via `::after`. One tap does it all: login (which already grants Drive + Calendar), the
   Google token window only if still missing, then creates the event via the Calendar API (`googleCalendarApi.ts`). Its message renders in the row
   as `.aviso` (`grid-column: 4 / -1`, `--text-3`; `.avisoWarn` uses `--warn`). Hidden

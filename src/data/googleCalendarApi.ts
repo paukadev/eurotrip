@@ -107,3 +107,37 @@ export async function criarLembrete(
   if (!patch.ok) throw new ErroLembrete("falhou", patch.status);
   return "criado";
 }
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+/** "AAAA-MM-DD" deslocado `dias` dias, como início do dia em UTC (RFC 3339). */
+function limite(dataIso: string, dias: number): string {
+  return new Date(Date.parse(`${dataIso}T00:00:00Z`) + dias * DIA_MS).toISOString();
+}
+
+/**
+ * Ids dos eventos que já estão na agenda principal entre duas datas ("AAAA-MM-DD"), com
+ * um dia de folga de cada lado para cobrir o fuso. Eventos apagados não vêm. Só chame com
+ * token válido: sem ele, `obterToken` abriria a janela do Google fora de um toque.
+ */
+export async function idsNaAgenda(inicio: string, fim: string, deps: CalendarDeps = depsPadrao()): Promise<Set<string>> {
+  const ids = new Set<string>();
+  let pagina: string | undefined;
+  do {
+    const busca = new URLSearchParams({
+      timeMin: limite(inicio, -1),
+      timeMax: limite(fim, 2),
+      maxResults: "2500",
+      fields: "items(id,status),nextPageToken",
+    });
+    if (pagina) busca.set("pageToken", pagina);
+    const resposta = await chamar(deps, `${API}?${busca}`, "GET");
+    if (!resposta.ok) throw new ErroLembrete("falhou", resposta.status);
+    const corpo = (await resposta.json()) as { items?: { id?: string; status?: string }[]; nextPageToken?: string };
+    for (const item of corpo.items ?? []) {
+      if (item.id && item.status !== "cancelled") ids.add(item.id);
+    }
+    pagina = corpo.nextPageToken;
+  } while (pagina);
+  return ids;
+}
