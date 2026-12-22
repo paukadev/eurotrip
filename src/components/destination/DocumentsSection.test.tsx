@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import * as auth from "../../data/auth";
 import * as anexos from "../../data/anexos";
+import * as drive from "../../data/drive";
 import * as config from "../../data/driveConfig";
 import type { Anexo, ErroAnexos } from "../../data/anexos";
 import { DocumentsSection } from "./DocumentsSection";
@@ -27,6 +28,7 @@ vi.mock("../../data/drive", async (original) => ({
 const mAuth = vi.mocked(auth);
 const mAnexos = vi.mocked(anexos);
 const mConfig = vi.mocked(config);
+const mDrive = vi.mocked(drive);
 
 const LISTA: Anexo[] = [
   { id: "a1", nome: "[Trem]Berlim-Praga.pdf", tipo: "Passagem", driveId: "d1" },
@@ -155,5 +157,93 @@ describe("DocumentsSection — lista", () => {
     anexosEmitem([]);
     render(<DocumentsSection slug="praga" />);
     expect(screen.getByText("Nenhum documento anexado.")).toBeInTheDocument();
+  });
+});
+
+describe("DocumentsSection — envio", () => {
+  function arquivo(nome = "[Hotel]Praga.pdf") {
+    return new File(["%PDF"], nome, { type: "application/pdf" });
+  }
+
+  function preencher(tipo: string | null, file: File | null) {
+    if (tipo !== null) fireEvent.change(screen.getByLabelText("Tipo"), { target: { value: tipo } });
+    if (file !== null) fireEvent.change(screen.getByLabelText("Arquivo"), { target: { files: [file] } });
+  }
+
+  beforeEach(() => {
+    logado();
+    anexosEmitem(LISTA);
+    mDrive.enviarArquivo.mockResolvedValue({ driveId: "novo-id" });
+    mAnexos.registrarAnexo.mockResolvedValue(undefined);
+  });
+
+  it("oferece os quatro tipos e aceita PDF e imagens", () => {
+    render(<DocumentsSection slug="praga" />);
+    const opcoes = Array.from((screen.getByLabelText("Tipo") as HTMLSelectElement).options).map((o) => o.text);
+    expect(opcoes).toEqual(["Escolha…", "Passagem", "Hospedagem", "Ingressos", "Outros"]);
+    expect(screen.getByLabelText("Arquivo")).toHaveAttribute("accept", ".pdf,image/*");
+  });
+
+  it("sem tipo ou sem arquivo não envia", () => {
+    render(<DocumentsSection slug="praga" />);
+    preencher(null, arquivo());
+    fireEvent.click(screen.getByRole("button", { name: "Anexar" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Escolha o tipo do documento.");
+
+    preencher("Hospedagem", null);
+    fireEvent.change(screen.getByLabelText("Arquivo"), { target: { files: [] } });
+    fireEvent.click(screen.getByRole("button", { name: "Anexar" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Escolha um arquivo.");
+    expect(mDrive.enviarArquivo).not.toHaveBeenCalled();
+  });
+
+  it("arquivo acima de 25 MB não é enviado", () => {
+    render(<DocumentsSection slug="praga" />);
+    const grande = arquivo();
+    Object.defineProperty(grande, "size", { value: drive.LIMITE_BYTES + 1 });
+    preencher("Hospedagem", grande);
+    fireEvent.click(screen.getByRole("button", { name: "Anexar" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("O arquivo passa de 25 MB.");
+    expect(mDrive.enviarArquivo).not.toHaveBeenCalled();
+  });
+
+  it("envia ao Drive, registra nome, tipo e driveId e limpa o formulário", async () => {
+    render(<DocumentsSection slug="praga" />);
+    const file = arquivo();
+    preencher("Hospedagem", file);
+    fireEvent.click(screen.getByRole("button", { name: "Anexar" }));
+    expect(screen.getByRole("button", { name: "Enviando…" })).toBeDisabled();
+
+    await waitFor(() =>
+      expect(mAnexos.registrarAnexo).toHaveBeenCalledWith("praga", {
+        nome: "[Hotel]Praga.pdf",
+        tipo: "Hospedagem",
+        driveId: "novo-id",
+      }),
+    );
+    expect(mDrive.enviarArquivo).toHaveBeenCalledWith(file);
+    await waitFor(() => expect(screen.getByLabelText("Tipo")).toHaveValue(""));
+    expect((screen.getByLabelText("Arquivo") as HTMLInputElement).files?.length ?? 0).toBe(0);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("falha no Drive mostra alerta e não registra", async () => {
+    mDrive.enviarArquivo.mockRejectedValue(new Error("403"));
+    render(<DocumentsSection slug="praga" />);
+    preencher("Passagem", arquivo());
+    fireEvent.click(screen.getByRole("button", { name: "Anexar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível enviar o arquivo ao Drive.");
+    expect(mAnexos.registrarAnexo).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Anexar" })).toBeEnabled();
+  });
+
+  it("falha no registro avisa do arquivo órfão", async () => {
+    mAnexos.registrarAnexo.mockRejectedValue(new Error("permission-denied"));
+    render(<DocumentsSection slug="praga" />);
+    preencher("Passagem", arquivo());
+    fireEvent.click(screen.getByRole("button", { name: "Anexar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "O arquivo foi para o Drive, mas não foi registrado. Avise quem cuida do banco.",
+    );
   });
 });

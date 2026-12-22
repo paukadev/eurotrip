@@ -4,6 +4,7 @@ import { ouvirAnexos, type Anexo } from "../../data/anexos";
 import { documentosConfigurado } from "../../data/driveConfig";
 import { prepararToken } from "../../data/googleToken";
 import { WarningNotice } from "../WarningNotice";
+import { DocumentForm } from "./DocumentForm";
 import { DocumentList } from "./DocumentList";
 import styles from "./DocumentsSection.module.css";
 
@@ -105,7 +106,7 @@ function Logado({ slug, usuario }: { slug: string; usuario: Usuario }) {
       )}
       {lista.fase === "falhou" && <WarningNotice warnings={["Não foi possível carregar os documentos agora."]} />}
       {lista.fase === "pronta" && <DocumentList anexos={lista.anexos} />}
-      {/* Task 7: <DocumentForm slug={slug} /> entra aqui, só quando lista.fase === "pronta". */}
+      {lista.fase === "pronta" && <DocumentForm slug={slug} />}
       <Rodape email={usuario.email} />
     </>
   );
