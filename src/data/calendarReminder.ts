@@ -125,14 +125,7 @@ export function icsDataUrl(input: ReminderInput, now: Date = new Date()): string
     "END:VEVENT",
     "END:VCALENDAR",
   ];
-  return `data:text/calendar;charset=utf-8;base64,${utf8ToBase64(`${lines.join("\r\n")}\r\n`)}`;
-}
-
-/** iOS Safari silently ignores a percent-encoded `data:text/calendar` link; the base64 form opens Calendar. */
-function utf8ToBase64(text: string): string {
-  let binary = "";
-  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
-  return btoa(binary);
+  return `data:text/calendar;charset=utf-8,${encodeURIComponent(`${lines.join("\r\n")}\r\n`)}`;
 }
 
 /** iPadOS reports a Mac user agent; touch support gives it away. */
