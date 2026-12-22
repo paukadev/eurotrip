@@ -111,17 +111,17 @@ listados em `config/autorizados` veem e anexam.
 
 Configuração (uma vez):
 
-1. Firebase Console → Authentication: ative o provedor **Google**. Publicando no
-   Firebase Hosting (ver "Publicando"), `eurotrip-fb364.web.app` e
-   `eurotrip-fb364.firebaseapp.com` já vêm em "Domínios autorizados"; em outro host,
-   inclua o domínio dele lá.
+1. Firebase Console → Authentication: ative o provedor **Google** e inclua
+   `paukadev.github.io` em "Domínios autorizados" (o site publicado). No Firebase
+   Hosting, `eurotrip-fb364.web.app` já vem autorizado.
 2. Google Cloud Console (mesmo projeto): ative a **Google Drive API**.
 3. Tela de consentimento OAuth em modo **Teste**, com os escopos `drive.file` e
    `drive.readonly`, e cada e-mail autorizado como usuário de teste.
 4. Credenciais → OAuth Client ID "Aplicativo da Web", com origens
-   `http://localhost:5173`, `https://eurotrip-fb364.web.app` e
-   `https://eurotrip-fb364.firebaseapp.com` (ou a URL do host que você usar).
-5. Defina no `.env.local` (e nas variáveis do host, se ele fizer o build):
+   `http://localhost:5173` e `https://paukadev.github.io` (origem é só esquema +
+   domínio, sem `/eurotrip/`). No Firebase Hosting, use `https://eurotrip-fb364.web.app`.
+5. Defina no `.env.local` e nos secrets do GitHub (Settings → Secrets and variables →
+   Actions, usados pelo `deploy.yml`):
    `VITE_GOOGLE_CLIENT_ID=<client id>` e
    `VITE_DRIVE_PASTA_ID=1GvbsLXebT1FMxHNgb1GuRTwllSEMttmT`.
 6. Firestore: crie `config/autorizados` com o campo `emails` (array de strings em
