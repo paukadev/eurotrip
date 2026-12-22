@@ -137,7 +137,7 @@ Always use these variables — no raw hex in components.
 - **Kind glyphs** (`destination/glyphs.tsx`): one 16×16 line set (1.5 stroke, currentColor,
   always `aria-hidden`): train, bus, plane, meal, walk, ticket, route, dot, bed, doc, eye, download.
   `activityKindGlyph(kind)` / `transferModeGlyph(mode)` map data to glyphs. Shown in a
-  round chip (1.75rem, 1rem glyph, in itinerary rows; 1.5rem elsewhere): neutral `--text-3`; bought attraction lit (amber-dim fill + border +
+  round chip (2.5rem, 1.25rem glyph, in itinerary rows; 1.5rem elsewhere): neutral `--text-3`; bought attraction lit (amber-dim fill + border +
   glow); pending attraction unlit (dashed `--border-3`). Reuse this set before drawing a new
   glyph.
 - **Lodging check-in/out cells** (`BookingCard.module.css` `.cells`): a `<dl>` of two equal
@@ -151,7 +151,7 @@ Always use these variables — no raw hex in components.
   hover `--accent-border`.
 - **Data rows** (itinerary/lodging/transfer/financeiro entries): `--surface-inset` bg, border-1, r-1; times
   in `.time` = mono amber; titles in `.title` = `--text-1`, `flex: 1 1 auto`.
-- **Calendar reminder bell** (`CalendarReminderButton`): icon-only 1.75rem round (1rem glyph)
+- **Calendar reminder bell** (`CalendarReminderButton`): icon-only 2.5rem round (1.25rem glyph)
   `<button>` in the itinerary row's first grid column (`bell time glyph title meta`),
   before the time. Unlit by default (`--text-3`, solid `--border-1`); lights on
   hover/focus; `.aceso` (lit: accent-dim fill, accent-border, glow) after the reminder is
