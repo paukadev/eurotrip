@@ -130,14 +130,28 @@ export function entrar(): Promise<void>   // signInWithPopup(GoogleAuthProvider)
 export function sair(): Promise<void>     // signOut + descarta o token do Drive
 ```
 
+### `driveConfig.ts` (novo)
+Lê `VITE_GOOGLE_CLIENT_ID` e `VITE_DRIVE_PASTA_ID` (`lerDriveConfig(env)`, no mesmo
+padrão do `lerConfig` do Firebase) e exporta `documentosConfigurado()`, que é verdadeiro
+quando o Firebase e as duas variáveis existem.
+
+### `googleToken.ts` (novo)
+```ts
+export function obterToken(): Promise<string>
+export function tokenValido(): boolean
+export function prepararToken(): void          // pré-carrega o script do GIS
+export function descartarToken(): void         // após um 401
+export function definirDicaDeLogin(email?: string): void
+export function esquecerToken(): void          // ao sair
+```
+
 ### `drive.ts` (novo)
 ```ts
 export const LIMITE_BYTES = 25 * 1024 * 1024;
-export function obterToken(): Promise<string>
-export function enviarArquivo(arquivo: File): Promise<{ driveId: string }>
-export function baixarArquivo(driveId: string): Promise<Blob>
+export function enviarArquivo(arquivo: File, deps?: DriveDeps): Promise<{ driveId: string }>
+export function baixarArquivo(driveId: string, deps?: DriveDeps): Promise<Blob>
 ```
-- `obterToken` carrega o script `https://accounts.google.com/gsi/client` uma vez, cria o
+- `obterToken` (em `googleToken.ts`) carrega o script `https://accounts.google.com/gsi/client` uma vez, cria o
   token client com `VITE_GOOGLE_CLIENT_ID` e os dois escopos, e guarda o token em memória
   até 60 s antes de expirar. Na primeira vez usa `prompt: "consent"`; depois usa
   `prompt: ""` e `login_hint` com o e-mail do Firebase, o que normalmente não abre
@@ -152,7 +166,7 @@ export function baixarArquivo(driveId: string): Promise<Blob>
 - Toda chamada leva `Authorization: Bearer <token>`. Se a resposta for 401, o token em
   cache é descartado e a chamada é repetida uma única vez com um token novo. Qualquer
   outro erro vira `Error` com o status.
-- O `fetch` é injetável (parâmetro opcional) para os testes.
+- `fetch`, token e pasta entram pelo parâmetro opcional `deps`, para os testes.
 
 ### `anexos.ts` (novo)
 ```ts
@@ -192,6 +206,10 @@ export function registrarAnexo(slug: string, dados: Omit<Anexo, "id">): Promise<
    limpo.
 
 ### Visualizar
+0. O GIS também usa uma janela para entregar o token, e o navegador libera só uma janela
+   por toque. Por isso, se `tokenValido()` for falso, o toque apenas renova o acesso
+   (`obterToken()`) e mostra "Acesso ao Drive liberado. Toque em Visualizar de novo.".
+   Com um token válido, segue para o passo 1.
 1. No clique, de forma síncrona, abre `window.open("", "_blank")`. O Safari do iPhone
    bloqueia janelas abertas depois de um `await`.
 2. `baixarArquivo(driveId)` busca o arquivo, e a aba aberta recebe
@@ -211,8 +229,9 @@ Segue `.interface-design/system.md` (escuro, um único acento âmbar, aceso/apag
 rows, formulários do Financeiro). O componente novo é
 `src/components/destination/DocumentsSection.tsx` + `.module.css`. Ele é renderizado
 no fim da `DestinationPage`, depois de `ItineraryByDay` e antes do `WarningNotice` da
-parada, recebendo `slug={stay.slug}`. As dependências (`auth`, `drive`, `anexos`) entram
-por props opcionais com os módulos reais como padrão, para os testes.
+parada, recebendo `slug={stay.slug}`. Ela é dividida em `DocumentForm.tsx` e
+`DocumentList.tsx`, que compartilham `DocumentsSection.module.css`. Nos testes, os
+módulos de dados são substituídos com `vi.mock`, como no `FinanceSection.test.tsx`.
 
 `<section><h2>Documentos</h2>…` aparece sempre, e o conteúdo depende do estado:
 
