@@ -156,8 +156,8 @@ Always use these variables — no raw hex in components.
   before the time. Unlit by default (`--text-3`, solid `--border-1`); lights on
   hover/focus; `.aceso` (lit: accent-dim fill, accent-border, glow) after the reminder is
   created; `.trabalhando` pulses the glyph (static under reduced motion). 44px hit area
-  via `::after`. One popup per tap: login, then Google token, then the next tap creates
-  the event via the Calendar API (`googleCalendarApi.ts`). Its message renders in the row
+  via `::after`. One tap does it all: login (which already grants Drive + Calendar), the
+  Google token window only if still missing, then creates the event via the Calendar API (`googleCalendarApi.ts`). Its message renders in the row
   as `.aviso` (`grid-column: 4 / -1`, `--text-3`; `.avisoWarn` uses `--warn`). Hidden
   when Documentos isn't configured or the activity has no date / a free-form time.
   A newly created event (not "ja-existia") also raises the toast:

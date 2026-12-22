@@ -4,6 +4,7 @@ vi.mock("./driveConfig", () => ({ driveConfig: { clientId: "cid", pastaId: "past
 
 import {
   ESCOPOS_GOOGLE,
+  aceitarTokenDoLogin,
   definirDicaDeLogin,
   descartarToken,
   esquecerToken,
@@ -99,5 +100,27 @@ describe("obterToken", () => {
     respostas.push({ access_token: "t1", expires_in: 3600, scope: ESCOPOS_GOOGLE });
     await expect(obterToken()).resolves.toBe("t1");
     expect(tokenValido()).toBe(true);
+  });
+});
+
+describe("aceitarTokenDoLogin", () => {
+  const responder = (corpo: object, ok = true) =>
+    vi.fn(async () => ({ ok, json: async () => corpo }) as Response) as unknown as typeof fetch;
+
+  it("guarda o token do login quando o Google confirma os dois escopos", async () => {
+    const fetcher = responder({ scope: `openid ${ESCOPOS_GOOGLE}`, expires_in: "3599" });
+    expect(await aceitarTokenDoLogin("tok", fetcher)).toBe(true);
+    expect(fetcher).toHaveBeenCalledWith("https://oauth2.googleapis.com/tokeninfo?access_token=tok");
+    expect(tokenValido()).toBe(true);
+    expect(await obterToken()).toBe("tok");
+    expect(initTokenClient).not.toHaveBeenCalled();
+  });
+
+  it("não guarda token parcial, vencido ou que o Google não reconhece", async () => {
+    expect(await aceitarTokenDoLogin("t", responder({ scope: ESCOPOS_GOOGLE.split(" ")[0], expires_in: 3599 }))).toBe(false);
+    expect(await aceitarTokenDoLogin("t", responder({ scope: ESCOPOS_GOOGLE, expires_in: 0 }))).toBe(false);
+    expect(await aceitarTokenDoLogin("t", responder({}, false))).toBe(false);
+    expect(await aceitarTokenDoLogin("t", vi.fn(async () => { throw new Error("rede"); }) as unknown as typeof fetch)).toBe(false);
+    expect(tokenValido()).toBe(false);
   });
 });
