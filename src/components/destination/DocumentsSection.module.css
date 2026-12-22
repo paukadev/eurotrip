@@ -1,0 +1,325 @@
+/* Locked / no-access panel: an unlit dashed station above quiet text */
+.painel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-4);
+  text-align: center;
+  color: var(--text-2);
+  font-size: 0.88rem;
+  background: var(--surface-inset);
+  border: 1px dashed var(--border-1);
+  border-radius: var(--r-1);
+}
+
+.painel p {
+  margin: 0;
+}
+
+.estacao {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px dashed var(--border-3);
+  border-radius: 999px;
+}
+
+.vazio {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-3);
+}
+
+/* --- List: data rows, grid glyph | name | type | actions --- */
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-1);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--text-3);
+  border: 1px solid var(--border-3);
+  border-radius: 999px;
+}
+
+.chip svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.nome {
+  min-width: 0;
+  color: var(--text-1);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.tipo {
+  padding: 0.1rem var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-3);
+  border: 1px solid var(--border-1);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.acoes {
+  display: inline-flex;
+}
+
+/* Icon action: unlit by default, the lamp switches on under the finger (like the bell) */
+.acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.acao svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.acao:hover:not(:disabled),
+.acao:focus-visible {
+  color: var(--accent-strong);
+  background: var(--accent-dim);
+  border-color: var(--accent-border);
+  box-shadow: 0 0 12px -3px var(--accent-glow);
+}
+
+.acao:disabled {
+  cursor: progress;
+  color: var(--text-muted);
+}
+
+.acao[aria-busy="true"] svg {
+  animation: pulso 1s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.aviso {
+  margin: var(--sp-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+
+/* --- Form: the Financeiro pattern --- */
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border-2);
+}
+
+.campo {
+  flex: 1 1 9rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+
+.campoLargo {
+  flex: 3 1 16rem;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text-1);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-1);
+  transition: border-color 0.15s ease;
+}
+
+.campo input::file-selector-button {
+  margin-right: var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
+  font: inherit;
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-1);
+  cursor: pointer;
+}
+
+.campo input:hover,
+.campo select:hover {
+  border-color: var(--border-3);
+}
+
+.campo input:focus-visible,
+.campo select:focus-visible {
+  border-color: var(--accent-border);
+}
+
+.botao {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: var(--sp-2) var(--sp-5);
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-1);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.botao:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.botao:disabled {
+  color: var(--text-muted);
+  cursor: progress;
+}
+
+/* Inline error: the WarningNotice look on its own line */
+.erro {
+  flex-basis: 100%;
+  margin: var(--sp-2) 0 0;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 0.8rem;
+  text-align: left;
+  color: var(--warn);
+  background: var(--warn-dim);
+  border: 1px solid var(--warn-border);
+  border-left-width: 3px;
+  border-radius: var(--r-1);
+}
+
+.form .erro {
+  margin: 0;
+}
+
+/* --- Footer: who is signed in, and a quiet way out --- */
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 0;
+}
+
+.painel .rodape {
+  margin: 0;
+  justify-content: center;
+}
+
+.email {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.acaoTexto {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--sp-3);
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.acaoTexto:hover {
+  color: var(--text-1);
+  border-color: var(--border-3);
+}
+
+@media (max-width: 30rem) {
+  .item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .nome {
+    grid-column: 2 / -1;
+    padding-top: var(--sp-2);
+  }
+
+  .tipo {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .botao {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acao,
+  .acaoTexto,
+  .campo input,
+  .campo select,
+  .botao {
+    transition: none;
+  }
+
+  .acao[aria-busy="true"] svg {
+    animation: none;
+  }
+}
