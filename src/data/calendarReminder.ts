@@ -1,8 +1,6 @@
 import type { CalendarDate } from "./calendar";
 import { calendarDateToUTCMillis } from "./calendar";
 
-/** Every stop on the route (Berlim, Praga, Viena, Budapeste, Cracóvia) runs on CET. */
-const TRIP_TIME_ZONE = "Europe/Berlin";
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const TIME_PATTERN = /^(\d{1,2}):(\d{2})$/;
@@ -65,9 +63,12 @@ async function idDoEvento(chave: string): Promise<string> {
  * Corpo do `events.insert` para um item do roteiro, sem convidados (quem chama acrescenta).
  * O id vem do destino, da data, da hora e do título: o `activity.id` é posicional e muda
  * quando o roteiro é reordenado.
+ * A hora do roteiro vai sem conversão: o evento fica nessa hora no fuso do aparelho de
+ * quem toca (10:00 no roteiro = 10:00 na agenda).
  */
 export async function eventoDoCalendario(
   input: ReminderInput & { slug: string },
+  fuso: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
 ): Promise<EventoCalendario | undefined> {
   const { slug, title, date, time, location } = input;
   if (!date || !podeAgendar(input)) return undefined;
@@ -90,8 +91,8 @@ export async function eventoDoCalendario(
   const inicio = inicioDoDia + (hora.hours * 60 + hora.minutes) * 60 * 1000;
   return {
     ...base,
-    start: { dateTime: dataHoraIso(inicio), timeZone: TRIP_TIME_ZONE },
-    end: { dateTime: dataHoraIso(inicio + HOUR_MS), timeZone: TRIP_TIME_ZONE },
+    start: { dateTime: dataHoraIso(inicio), timeZone: fuso },
+    end: { dateTime: dataHoraIso(inicio + HOUR_MS), timeZone: fuso },
     reminders: { useDefault: false, overrides: [{ method: "popup", minutes: AVISO_MINUTOS }] },
   };
 }

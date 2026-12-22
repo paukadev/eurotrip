@@ -24,7 +24,7 @@ nem criar o evento sozinho, por isso o sino passa a usar a API do Google Calenda
 | Aviso | `reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 40 }] }` para itens com horário |
 | Item sem horário | Evento de dia inteiro, com o aviso padrão da agenda (`useDefault: true`). Um aviso 40 min antes da meia-noite não faz sentido |
 | Item sem data ou com horário em texto livre | Continua sem sino (regra atual de `googleCalendarUrl`) |
-| Duração e fuso | 1h, `timeZone: "Europe/Berlin"` (mesmas regras do link atual) |
+| Duração e fuso | 1h. A hora do roteiro vai sem conversão: `timeZone` é o fuso do aparelho de quem toca (revisado em 2026-12-22; antes era `Europe/Berlin`) |
 | Duplicatas | Id do evento fixo por item. Um segundo toque mostra "Já está na sua agenda" |
 | Token | O mesmo token do GIS em `googleToken.ts`, agora com os escopos `drive` e `calendar.events` num único consentimento |
 | Plataformas | As mesmas em todas: celular e desktop usam a API. O link `calendar.google.com` deixa de ser usado pelo sino |
@@ -185,7 +185,7 @@ Vitest com mocks, no mesmo padrão de `drive.test.ts`, `auth.test.ts` e
 `DocumentsSection.test.tsx`.
 
 - `eventoDoCalendario`
-  - com horário: `start` e `end` com `dateTime` e `Europe/Berlin`, aviso de 40 min;
+  - com horário: `start` e `end` com `dateTime` na hora do roteiro e o fuso do aparelho, aviso de 40 min;
   - sem horário: dia inteiro com `useDefault: true`;
   - sem data ou com horário em texto livre: `undefined`;
   - id: 64 caracteres hex, igual para a mesma entrada e diferente se a hora ou o

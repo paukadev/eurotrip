@@ -20,25 +20,33 @@ describe("podeAgendar", () => {
 });
 
 describe("eventoDoCalendario", () => {
-  it("monta um evento de 1h em Europe/Berlin com aviso 40 min antes", async () => {
-    const evento = await eventoDoCalendario({
-      slug: "praga",
-      title: "Castelo",
-      date: d("2027-01-03"),
-      time: "10:00",
-      location: "Praga",
-    });
+  it("monta um evento de 1h na hora do roteiro, sem converter, com aviso 40 min antes", async () => {
+    const evento = await eventoDoCalendario(
+      { slug: "praga", title: "Castelo", date: d("2027-01-03"), time: "10:00", location: "Praga" },
+      "America/Sao_Paulo",
+    );
     expect(evento).toMatchObject({
       summary: "Castelo",
       location: "Praga",
-      start: { dateTime: "2027-01-03T10:00:00", timeZone: "Europe/Berlin" },
-      end: { dateTime: "2027-01-03T11:00:00", timeZone: "Europe/Berlin" },
+      start: { dateTime: "2027-01-03T10:00:00", timeZone: "America/Sao_Paulo" },
+      end: { dateTime: "2027-01-03T11:00:00", timeZone: "America/Sao_Paulo" },
       reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 40 }] },
     });
   });
 
+  it("usa o fuso do aparelho quando nenhum é informado", async () => {
+    const evento = await eventoDoCalendario({ slug: "praga", title: "Castelo", date: d("2027-01-03"), time: "10:00" });
+    expect(evento?.start).toEqual({
+      dateTime: "2027-01-03T10:00:00",
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
+  });
+
   it("vira o dia e o ano quando o evento passa da meia-noite", async () => {
-    const evento = await eventoDoCalendario({ slug: "berlin", title: "Réveillon", date: d("2026-12-31"), time: "23:30" });
+    const evento = await eventoDoCalendario(
+      { slug: "berlin", title: "Réveillon", date: d("2026-12-31"), time: "23:30" },
+      "Europe/Berlin",
+    );
     expect(evento?.end).toEqual({ dateTime: "2027-01-01T00:30:00", timeZone: "Europe/Berlin" });
   });
 
