@@ -16,6 +16,8 @@ export default defineConfig({
       VITE_FIREBASE_AUTH_DOMAIN: "",
       VITE_FIREBASE_PROJECT_ID: "",
       VITE_FIREBASE_APP_ID: "",
+      VITE_GOOGLE_CLIENT_ID: "",
+      VITE_DRIVE_PASTA_ID: "",
     },
   },
 });
