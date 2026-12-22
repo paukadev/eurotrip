@@ -9,6 +9,7 @@ import {
   descartarToken,
   esquecerToken,
   obterToken,
+  ouvirToken,
   tokenValido,
 } from "./googleToken";
 
@@ -122,5 +123,40 @@ describe("aceitarTokenDoLogin", () => {
     expect(await aceitarTokenDoLogin("t", responder({}, false))).toBe(false);
     expect(await aceitarTokenDoLogin("t", vi.fn(async () => { throw new Error("rede"); }) as unknown as typeof fetch)).toBe(false);
     expect(tokenValido()).toBe(false);
+  });
+});
+
+describe("token na aba", () => {
+  it("guarda na aba, avisa quem ouve e apaga ao esquecer", async () => {
+    const ouvinte = vi.fn();
+    const parar = ouvirToken(ouvinte);
+    respostas.push({ access_token: "tok", expires_in: 3600 });
+    await obterToken();
+    expect(ouvinte).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(sessionStorage.getItem("eurotrip.tokenGoogle")!).token).toBe("tok");
+
+    esquecerToken();
+    expect(sessionStorage.getItem("eurotrip.tokenGoogle")).toBeNull();
+    expect(ouvinte).toHaveBeenCalledTimes(1);
+    parar();
+  });
+
+  it("depois de recarregar, usa o token da aba enquanto vale", async () => {
+    sessionStorage.setItem("eurotrip.tokenGoogle", JSON.stringify({ token: "salvo", expiraEm: Date.now() + 3_600_000 }));
+    vi.resetModules();
+    const recarregado = await import("./googleToken");
+    expect(recarregado.tokenValido()).toBe(true);
+    expect(await recarregado.obterToken()).toBe("salvo");
+    recarregado.esquecerToken();
+  });
+
+  it("depois de recarregar, ignora token vencido ou estragado", async () => {
+    sessionStorage.setItem("eurotrip.tokenGoogle", JSON.stringify({ token: "velho", expiraEm: Date.now() + 30_000 }));
+    vi.resetModules();
+    expect((await import("./googleToken")).tokenValido()).toBe(false);
+    sessionStorage.setItem("eurotrip.tokenGoogle", "{estragado");
+    vi.resetModules();
+    expect((await import("./googleToken")).tokenValido()).toBe(false);
+    sessionStorage.clear();
   });
 });

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import type { EventoCalendario } from "./calendarReminder";
-import { ErroLembrete, criarLembrete, type CalendarDeps } from "./googleCalendarApi";
+import { ErroLembrete, criarLembrete, idsNaAgenda, type CalendarDeps } from "./googleCalendarApi";
 
 type Deps = CalendarDeps & {
   fetch: ReturnType<typeof vi.fn<typeof fetch>>;
@@ -143,5 +143,33 @@ describe("criarLembrete", () => {
     ]);
     await expect(criarLembrete(EVENTO, [], "ana@example.com", d)).resolves.toBe("ja-existia");
     expect(d.fetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("idsNaAgenda", () => {
+  it("lista o intervalo com um dia de folga e ignora os apagados", async () => {
+    const d = deps([json({ items: [{ id: "x1", status: "confirmed" }, { id: "x2", status: "cancelled" }, {}] })]);
+    expect(await idsNaAgenda("2027-01-02", "2027-01-05", d)).toEqual(new Set(["x1"]));
+
+    const { url, metodo, headers } = chamada(d, 0);
+    const busca = new URL(url).searchParams;
+    expect(url.startsWith(`${API}?`)).toBe(true);
+    expect(metodo).toBe("GET");
+    expect(headers.Authorization).toBe("Bearer t1");
+    expect(busca.get("timeMin")).toBe("2027-01-01T00:00:00.000Z");
+    expect(busca.get("timeMax")).toBe("2027-01-07T00:00:00.000Z");
+    expect(busca.get("fields")).toBe("items(id,status),nextPageToken");
+  });
+
+  it("segue as páginas", async () => {
+    const d = deps([json({ items: [{ id: "x1" }], nextPageToken: "p2" }), json({ items: [{ id: "x2" }] })]);
+    expect(await idsNaAgenda("2027-01-02", "2027-01-02", d)).toEqual(new Set(["x1", "x2"]));
+    expect(new URL(chamada(d, 1).url).searchParams.get("pageToken")).toBe("p2");
+  });
+
+  it("erro da API: lança", async () => {
+    await expect(idsNaAgenda("2027-01-02", "2027-01-02", deps([new Response(null, { status: 500 })]))).rejects.toThrow(
+      ErroLembrete,
+    );
   });
 });

@@ -31,6 +31,7 @@ export function CalendarReminderButton({
   location,
   onAviso,
   onCriado,
+  naAgenda = false,
 }: {
   activity: Activity;
   slug: string;
@@ -38,6 +39,8 @@ export function CalendarReminderButton({
   onAviso: (aviso: Aviso | null) => void;
   /** Recebe a confirmação para o toast, só quando o evento é novo. */
   onCriado?: (texto: string) => void;
+  /** O evento já está na agenda (conferido ao abrir o roteiro): o sino nasce aceso. */
+  naAgenda?: boolean;
 }) {
   const [estado, setEstado] = useState<Estado>("ocioso");
   const visivel = documentosConfigurado() && podeAgendar({ title: activity.title, date: activity.date, time: activity.time });
@@ -45,6 +48,10 @@ export function CalendarReminderButton({
   useEffect(() => {
     if (visivel) prepararToken();
   }, [visivel]);
+
+  useEffect(() => {
+    if (naAgenda) setEstado((atual) => (atual === "ocioso" ? "aceso" : atual));
+  }, [naAgenda]);
 
   if (!visivel) return null;
 
