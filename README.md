@@ -103,6 +103,31 @@ aparece o aviso "Exibindo cópia local da viagem."
    git diff public/viagem.json
    ```
 
+## Documentos (Google Drive)
+
+Cada destino tem a seção Documentos. Os arquivos vão para a pasta compartilhada do Drive,
+e o registro (nome, tipo, ID no Drive) fica em `destinos/{slug}/anexos`. Só e-mails
+listados em `config/autorizados` veem e anexam.
+
+Configuração (uma vez):
+
+1. Firebase Console → Authentication: ative o provedor **Google** e inclua o domínio do
+   Netlify em "Domínios autorizados".
+2. Google Cloud Console (mesmo projeto): ative a **Google Drive API**.
+3. Tela de consentimento OAuth em modo **Teste**, com os escopos `drive.file` e
+   `drive.readonly`, e cada e-mail autorizado como usuário de teste.
+4. Credenciais → OAuth Client ID "Aplicativo da Web", com origens
+   `http://localhost:5173` e a URL do Netlify.
+5. Defina no `.env.local` e no Netlify:
+   `VITE_GOOGLE_CLIENT_ID=<client id>` e
+   `VITE_DRIVE_PASTA_ID=1GvbsLXebT1FMxHNgb1GuRTwllSEMttmT`.
+6. Firestore: crie `config/autorizados` com o campo `emails` (array de strings em
+   minúsculas).
+7. Publique de novo as regras: cole o `firestore.rules` atualizado em Firestore → Regras.
+8. Dê permissão de **edição** na pasta do Drive a cada e-mail autorizado.
+
+Para tirar um anexo, apague o documento em `destinos/{slug}/anexos` e o arquivo no Drive.
+
 ## Publicando (deploy)
 
 O app é 100% estático — qualquer host de arquivos estáticos funciona. Duas

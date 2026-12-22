@@ -135,7 +135,7 @@ Always use these variables — no raw hex in components.
   `--accent-border` underline and a lit "hoje" pill. Activity rows are a grid
   `time | glyph | title | meta` separated by `--border-2`.
 - **Kind glyphs** (`destination/glyphs.tsx`): one 16×16 line set (1.5 stroke, currentColor,
-  always `aria-hidden`): train, bus, plane, meal, walk, ticket, route, dot.
+  always `aria-hidden`): train, bus, plane, meal, walk, ticket, route, dot, bed, doc, eye, download.
   `activityKindGlyph(kind)` / `transferModeGlyph(mode)` map data to glyphs. Shown in a
   1.5rem round chip: neutral `--text-3`; bought attraction lit (amber-dim fill + border +
   glow); pending attraction unlit (dashed `--border-3`). Reuse this set before drawing a new
@@ -159,6 +159,18 @@ Always use these variables — no raw hex in components.
   every platform — Android hands it to the Google Calendar app, iOS/desktop use the web
   form (the iOS app takes no pre-filled events). 1h event, all-day without time,
   `ctz=Europe/Berlin`; renders nothing when the activity has no date or a free-form time.
+- **Documents section** (`DocumentsSection.module.css`): last card of the destination
+  page. Locked / no-access state = centered inset panel with dashed border-1, an **unlit
+  station** (0.9rem, 2px dashed `--border-3`), quiet text and the lit "Entrar com Google"
+  pill. Signed in: data rows in a grid `glyph | name | type | actions` (under 30rem the
+  name moves to its own line). Type glyph in a neutral 1.5rem round chip
+  (`anexoGlyph`: Passagem→route, Hospedagem→bed, Ingressos→ticket, Outros→doc). Type is
+  a neutral mono pill — **never lit**, lit means "comprado". Visualizar/Baixar are 44px
+  icon buttons (`eye`, `download`), unlit until hover/focus (bell look); busy =
+  `aria-busy` + pulsing glyph (off under reduced motion). Upload form follows Forms
+  (Tipo select + file input + lit "Anexar"). Footer: signed-in e-mail in mono
+  `--text-3` + quiet "Sair". The signed-in part is keyed by `email:slug`, so form and
+  list reset when the destination changes.
 - **Warning** (`WarningNotice.module.css`): warn-dim bg, warn border with 3px left edge.
 - **Empty / status / 404**: centered panel, surface-1/inset, dashed or solid border-1,
   `--text-2/3`, mono for status text, topped by an **unlit station** (0.9rem circle, 2px
