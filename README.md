@@ -136,7 +136,8 @@ de quem tocou, convida os outros e-mails de `config/autorizados` e põe um aviso
 antes. Na primeira vez, o mesmo toque faz o login, que já pede o Drive e a agenda, e cria
 o evento. Ao abrir o roteiro, o app confere na agenda quais itens já estão lá e acende o
 sino deles; para isso o token do Google fica guardado na aba (sessionStorage) por até 1 h e
-some ao fechar a aba ou sair. As regras do Firestore liberam a leitura de `config/autorizados` só para
+some ao fechar a aba ou sair. Sem essa sessão, a página do destino mostra uma barra "Conectar
+agenda" (o navegador só abre a janela do Google num toque); sem internet ela não aparece. As regras do Firestore liberam a leitura de `config/autorizados` só para
 quem está na lista.
 
 Para tirar um anexo, apague o documento em `destinos/{slug}/anexos` e o arquivo no Drive.

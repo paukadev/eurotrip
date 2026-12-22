@@ -1,0 +1,91 @@
+/* An unlit station: the calendar is off until the traveller switches it on. */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--surface-inset);
+  border: 1px dashed var(--border-1);
+  border-radius: var(--r-1);
+}
+
+.estacao {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px dashed var(--border-3);
+  border-radius: 999px;
+}
+
+.texto {
+  flex: 1 1 14rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-3);
+}
+
+.texto strong {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-left: auto;
+}
+
+.agoraNao {
+  min-height: 2.75rem;
+  padding: 0 var(--sp-3);
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.agoraNao:hover {
+  color: var(--text-2);
+}
+
+/* The lit pill: the one amber action on the bar */
+.conectar {
+  min-height: 2.75rem;
+  padding: var(--sp-2) var(--sp-4);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-1);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.conectar:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.conectar:disabled {
+  color: var(--text-muted);
+  cursor: progress;
+}
+
+.agoraNao:focus-visible,
+.conectar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
