@@ -89,15 +89,27 @@ describe("CalendarReminderButton", () => {
     expect(toast()).toBeEmptyDOMElement();
   });
 
-  it("anônimo: o toque só faz login e pede outro toque", async () => {
-    mAuth.usuarioAtual.mockReturnValue(null);
+  it("anônimo: o mesmo toque faz login e cria o lembrete", async () => {
+    mAuth.usuarioAtual.mockReturnValueOnce(null);
     mAuth.entrar.mockResolvedValue(undefined);
     renderizar();
     fireEvent.click(sino());
 
-    expect(await linha().findByRole("status")).toHaveTextContent("Pronto. Toque no sino de novo para criar o lembrete.");
+    expect(await screen.findByRole("button", { name: "Lembrete de Castelo criado na agenda" })).toBeInTheDocument();
     expect(mAuth.entrar).toHaveBeenCalledTimes(1);
     expect(mToken.obterToken).not.toHaveBeenCalled();
+    expect(mApi.criarLembrete).toHaveBeenCalledWith(EVENTO, ["ana@example.com", "bia@example.com"], "ana@example.com");
+  });
+
+  it("login sem token guardado e janela do token bloqueada: pede outro toque", async () => {
+    mAuth.usuarioAtual.mockReturnValueOnce(null);
+    mAuth.entrar.mockResolvedValue(undefined);
+    mToken.tokenValido.mockReturnValue(false);
+    mToken.obterToken.mockRejectedValue(new Error("popup_failed_to_open"));
+    renderizar();
+    fireEvent.click(sino());
+
+    expect(await linha().findByRole("status")).toHaveTextContent("Libere o acesso à agenda: toque no sino de novo.");
     expect(mApi.criarLembrete).not.toHaveBeenCalled();
   });
 
@@ -139,16 +151,15 @@ describe("CalendarReminderButton", () => {
     expect(await linha().findByRole("status")).toHaveTextContent("Libere o acesso à agenda: toque no sino de novo.");
   });
 
-  it("sem token: o toque só libera a agenda e pede outro toque", async () => {
+  it("sem token: o mesmo toque libera a agenda e cria o lembrete", async () => {
     mToken.tokenValido.mockReturnValue(false);
     mToken.obterToken.mockResolvedValue("t1");
     renderizar();
     fireEvent.click(sino());
 
-    expect(await linha().findByRole("status")).toHaveTextContent(
-      "Agenda liberada. Toque no sino de novo para criar o lembrete.",
-    );
-    expect(mApi.criarLembrete).not.toHaveBeenCalled();
+    expect(await screen.findByRole("button", { name: "Lembrete de Castelo criado na agenda" })).toBeInTheDocument();
+    expect(mToken.obterToken).toHaveBeenCalledTimes(1);
+    expect(mApi.criarLembrete).toHaveBeenCalledTimes(1);
   });
 
   it("janela do token fechada: volta ao normal sem mensagem", async () => {

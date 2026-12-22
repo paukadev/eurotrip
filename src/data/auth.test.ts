@@ -5,10 +5,17 @@ type Callback = (user: { email: string | null } | null) => void;
 const estado = vi.hoisted(() => ({
   callback: null as null | ((user: { email: string | null } | null) => void),
   auth: {} as { currentUser?: { email: string | null } | null },
+  escopos: [] as string[],
+  credencial: null as { accessToken?: string } | null,
 }));
 
 vi.mock("firebase/auth", () => ({
-  GoogleAuthProvider: vi.fn(),
+  GoogleAuthProvider: Object.assign(
+    vi.fn(function (this: { addScope: (escopo: string) => void }) {
+      this.addScope = (escopo: string) => estado.escopos.push(escopo);
+    }),
+    { credentialFromResult: vi.fn(() => estado.credencial) },
+  ),
   getAuth: vi.fn(() => estado.auth),
   signInWithPopup: vi.fn(),
   signOut: vi.fn(),
@@ -18,9 +25,15 @@ vi.mock("firebase/auth", () => ({
   }),
 }));
 vi.mock("./firebase", () => ({ app: {} }));
-vi.mock("./googleToken", () => ({ esquecerToken: vi.fn(), definirDicaDeLogin: vi.fn() }));
+vi.mock("./googleToken", () => ({
+  ESCOPOS_GOOGLE: "escopo-drive escopo-agenda",
+  aceitarTokenDoLogin: vi.fn(async () => true),
+  esquecerToken: vi.fn(),
+  definirDicaDeLogin: vi.fn(),
+}));
 
-import { ouvirUsuario, usuarioAtual } from "./auth";
+import { signInWithPopup } from "firebase/auth";
+import { entrar, ouvirUsuario, usuarioAtual } from "./auth";
 import * as token from "./googleToken";
 
 const mToken = vi.mocked(token);
@@ -35,9 +48,10 @@ describe("ouvirUsuario", () => {
     ouvirUsuario(cb);
     const emitir = estado.callback!;
 
+    // Do anônimo para a conta: mantém o token que o login acabou de guardar.
     emitir({ email: "a@example.com" });
     expect(mToken.definirDicaDeLogin).toHaveBeenLastCalledWith("a@example.com");
-    mToken.esquecerToken.mockClear();
+    expect(mToken.esquecerToken).not.toHaveBeenCalled();
 
     emitir({ email: "a@example.com" });
     expect(mToken.esquecerToken).not.toHaveBeenCalled();
@@ -59,5 +73,25 @@ describe("usuarioAtual", () => {
     expect(usuarioAtual()).toEqual({ email: "ana@example.com" });
     estado.auth = { currentUser: null };
     expect(usuarioAtual()).toBeNull();
+  });
+});
+
+describe("entrar", () => {
+  beforeEach(() => {
+    estado.escopos = [];
+    estado.credencial = null;
+    vi.mocked(signInWithPopup).mockResolvedValue({} as never);
+  });
+
+  it("pede Drive e agenda no login e guarda o token que veio dele", async () => {
+    estado.credencial = { accessToken: "tok" };
+    await entrar();
+    expect(estado.escopos).toEqual(["escopo-drive", "escopo-agenda"]);
+    expect(mToken.aceitarTokenDoLogin).toHaveBeenCalledWith("tok");
+  });
+
+  it("sem token na credencial: só faz login", async () => {
+    await entrar();
+    expect(mToken.aceitarTokenDoLogin).not.toHaveBeenCalled();
   });
 });

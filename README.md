@@ -133,8 +133,8 @@ Configuração (uma vez):
 
 O sino de cada item do roteiro usa a mesma configuração: um toque cria o evento na agenda
 de quem tocou, convida os outros e-mails de `config/autorizados` e põe um aviso 40 min
-antes. Na primeira vez, o toque pede o login e depois a liberação da agenda (uma janela
-por toque); as regras do Firestore liberam a leitura de `config/autorizados` só para
+antes. Na primeira vez, o mesmo toque faz o login, que já pede o Drive e a agenda, e cria
+o evento; as regras do Firestore liberam a leitura de `config/autorizados` só para
 quem está na lista.
 
 Para tirar um anexo, apague o documento em `destinos/{slug}/anexos` e o arquivo no Drive.

@@ -126,3 +126,26 @@ async function pedirToken(): Promise<string> {
     cliente.requestAccessToken({ prompt: "", login_hint: dica });
   });
 }
+
+const TOKENINFO = "https://oauth2.googleapis.com/tokeninfo";
+
+/**
+ * Guarda o token que veio do login do Firebase (que já pede os mesmos escopos), para o
+ * mesmo toque seguir sem abrir a janela do GIS. Confere no Google os escopos e a validade:
+ * token parcial não entra no cache. Devolve se guardou.
+ */
+export async function aceitarTokenDoLogin(token: string, fetcher: typeof fetch = fetch): Promise<boolean> {
+  try {
+    const resposta = await fetcher(`${TOKENINFO}?access_token=${encodeURIComponent(token)}`);
+    if (!resposta.ok) return false;
+    const info = (await resposta.json()) as { scope?: string; expires_in?: number | string };
+    const concedidos = (info.scope ?? "").split(" ");
+    if (ESCOPOS_GOOGLE.split(" ").some((escopo) => !concedidos.includes(escopo))) return false;
+    const segundos = Number(info.expires_in ?? 0);
+    if (!(segundos > 0)) return false;
+    cache = { token, expiraEm: Date.now() + segundos * 1000 };
+    return true;
+  } catch {
+    return false;
+  }
+}

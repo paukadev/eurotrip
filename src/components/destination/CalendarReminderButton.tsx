@@ -22,8 +22,8 @@ const FALHOU: Aviso = { texto: "Não foi possível criar o lembrete. Tente de no
 
 /**
  * Sino que cria o lembrete do item na agenda de quem toca, convidando os outros
- * autorizados, com aviso 40 min antes. O navegador libera uma janela por toque:
- * sem login, o toque só faz login; sem token, só libera a agenda; o toque seguinte cria.
+ * autorizados, com aviso 40 min antes. Tudo num toque: o login já pede a agenda, e o
+ * evento é criado logo depois.
  */
 export function CalendarReminderButton({
   activity,
@@ -50,28 +50,32 @@ export function CalendarReminderButton({
 
   async function tocar() {
     onAviso(null);
-    const usuario = usuarioAtual();
-    if (!usuario) {
+    // Um toque faz tudo: login (que já libera a agenda), a janela do token se ainda faltar, e cria.
+    if (!usuarioAtual()) {
       try {
         await entrar();
-        onAviso({ texto: "Pronto. Toque no sino de novo para criar o lembrete.", tom: "info" });
       } catch (erro) {
         const codigo = (erro as { code?: string }).code;
         if (codigo !== "auth/popup-closed-by-user" && codigo !== "auth/cancelled-popup-request") onAviso(FALHOU);
+        return;
       }
+    }
+    const usuario = usuarioAtual();
+    if (!usuario) {
+      onAviso(FALHOU);
       return;
     }
 
     if (!tokenValido()) {
       try {
         await obterToken();
-        onAviso({ texto: "Agenda liberada. Toque no sino de novo para criar o lembrete.", tom: "info" });
       } catch (erro) {
         const mensagem = (erro as Error).message;
-        if (mensagem === "escopo_negado") onAviso(LIBERAR);
+        // Janela bloqueada (fora do gesto, depois do login) ou escopo desmarcado: o próximo toque resolve.
+        if (mensagem === "escopo_negado" || mensagem === "popup_failed_to_open") onAviso(LIBERAR);
         else if (mensagem !== "popup_closed") onAviso(FALHOU);
+        return;
       }
-      return;
     }
 
     // Um segundo toque num sino aceso que falhe deve deixá-lo aceso.
