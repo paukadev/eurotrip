@@ -7,27 +7,11 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const TIME_PATTERN = /^(\d{1,2}):(\d{2})$/;
 
-/** iOS gets a calendar file for its Calendar app; everyone else the Google Calendar link. */
-export type CalendarPlatform = "ios" | "web";
-
 export interface ReminderInput {
   title: string;
   date?: CalendarDate;
   time?: string;
   location?: string;
-}
-
-/**
- * An itinerary activity placed on the calendar. `start`/`end` are wall-clock
- * times in the trip's time zone, stored as if they were UTC millis; an all-day
- * event spans its whole day (end exclusive).
- */
-interface ReminderEvent {
-  title: string;
-  location?: string;
-  allDay: boolean;
-  start: number;
-  end: number;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -40,102 +24,35 @@ function parseTime(time: string): { hours: number; minutes: number } | undefined
   return hours < 24 && minutes < 60 ? { hours, minutes } : undefined;
 }
 
-/** Returns undefined when the activity cannot be placed (no date, or a free-form time like "06:23 → 10:21"). */
-function toEvent({ title, date, time, location }: ReminderInput): ReminderEvent | undefined {
-  if (!date) return undefined;
-  const dayStart = calendarDateToUTCMillis(date);
-  if (!time) return { title, location, allDay: true, start: dayStart, end: dayStart + DAY_MS };
-
-  const parsed = parseTime(time);
-  if (!parsed) return undefined;
-  const start = dayStart + (parsed.hours * 60 + parsed.minutes) * 60 * 1000;
-  return { title, location, allDay: false, start, end: start + HOUR_MS };
-}
-
-/** UTC components of `millis`, as `YYYYMMDD` or `YYYYMMDDTHHMMSS`. */
+/** UTC components of `millis` read as wall-clock time (the zone comes from `ctz`). */
 function stamp(millis: number, withTime: boolean): string {
   const t = new Date(millis);
   const day = `${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}`;
-  return withTime ? `${day}T${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}${pad(t.getUTCSeconds())}` : day;
-}
-
-/** How far `timeZone`'s wall clock is ahead of UTC at the instant `utcMs`. */
-function zoneOffsetMs(utcMs: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(new Date(utcMs));
-  const get = (type: string) => Number(parts.find((part) => part.type === type)?.value);
-  const wall = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
-  return wall - Math.floor(utcMs / 1000) * 1000;
-}
-
-/** The real instant at which `timeZone`'s clock shows the wall time `wallMs` (stored as UTC millis). */
-export function wallClockToUtc(wallMs: number, timeZone: string): number {
-  const guess = wallMs - zoneOffsetMs(wallMs, timeZone);
-  return wallMs - zoneOffsetMs(guess, timeZone);
+  return withTime ? `${day}T${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}00` : day;
 }
 
 /**
- * Google Calendar's "new event" link, pre-filled. On Android it opens in the
- * Google Calendar app; on desktop in the web form.
+ * Google Calendar's "new event" link, pre-filled for an itinerary activity. On
+ * Android it opens in the Google Calendar app; elsewhere in the web form. A
+ * timed activity becomes a one-hour event; an untimed one an all-day event.
+ * Returns undefined when the activity cannot be placed (no date, or a
+ * free-form time like "06:23 → 10:21").
  */
-export function googleCalendarUrl(input: ReminderInput): string | undefined {
-  const event = toEvent(input);
-  if (!event) return undefined;
+export function googleCalendarUrl({ title, date, time, location }: ReminderInput): string | undefined {
+  if (!date) return undefined;
 
-  const dates = `${stamp(event.start, !event.allDay)}/${stamp(event.end, !event.allDay)}`;
-  const params = new URLSearchParams({ action: "TEMPLATE", text: event.title, dates, ctz: TRIP_TIME_ZONE });
-  if (event.location) params.set("location", event.location);
+  const dayStart = calendarDateToUTCMillis(date);
+  let dates: string;
+  if (time) {
+    const parsed = parseTime(time);
+    if (!parsed) return undefined;
+    const start = dayStart + (parsed.hours * 60 + parsed.minutes) * 60 * 1000;
+    dates = `${stamp(start, true)}/${stamp(start + HOUR_MS, true)}`;
+  } else {
+    dates = `${stamp(dayStart, false)}/${stamp(dayStart + DAY_MS, false)}`;
+  }
+
+  const params = new URLSearchParams({ action: "TEMPLATE", text: title, dates, ctz: TRIP_TIME_ZONE });
+  if (location) params.set("location", location);
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
-}
-
-function escapeIcsText(text: string): string {
-  return text.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-}
-
-/** iPhone/iPad: an .ics file that iOS offers to add to the Calendar app. */
-export function icsDataUrl(input: ReminderInput, now: Date = new Date()): string | undefined {
-  const event = toEvent(input);
-  if (!event) return undefined;
-
-  const when = event.allDay
-    ? [`DTSTART;VALUE=DATE:${stamp(event.start, false)}`, `DTEND;VALUE=DATE:${stamp(event.end, false)}`]
-    : [
-        `DTSTART:${stamp(wallClockToUtc(event.start, TRIP_TIME_ZONE), true)}Z`,
-        `DTEND:${stamp(wallClockToUtc(event.end, TRIP_TIME_ZONE), true)}Z`,
-      ];
-  const slug = event.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//eurotrip//roteiro//PT",
-    "BEGIN:VEVENT",
-    `UID:${stamp(event.start, true)}-${slug || "item"}@eurotrip`,
-    `DTSTAMP:${stamp(now.getTime(), true)}Z`,
-    ...when,
-    `SUMMARY:${escapeIcsText(event.title)}`,
-    ...(event.location ? [`LOCATION:${escapeIcsText(event.location)}`] : []),
-    "END:VEVENT",
-    "END:VCALENDAR",
-  ];
-  return `data:text/calendar;charset=utf-8,${encodeURIComponent(`${lines.join("\r\n")}\r\n`)}`;
-}
-
-/** iPadOS reports a Mac user agent; touch support gives it away. */
-export function calendarPlatform(userAgent: string, maxTouchPoints = 0): CalendarPlatform {
-  if (/iPhone|iPad|iPod/i.test(userAgent)) return "ios";
-  if (/Macintosh/i.test(userAgent) && maxTouchPoints > 1) return "ios";
-  return "web";
-}
-
-/** The reminder link that opens the right calendar for the platform. */
-export function reminderHref(input: ReminderInput, platform: CalendarPlatform): string | undefined {
-  return platform === "ios" ? icsDataUrl(input) : googleCalendarUrl(input);
 }
