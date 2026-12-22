@@ -155,11 +155,10 @@ Always use these variables — no raw hex in components.
   the itinerary row's first grid column (`bell time glyph title meta`), before the time.
   Unlit by default (`--text-3`, solid `--border-1`); lights on hover/focus (accent-dim
   fill, accent-border, glow). 44px hit area via `::after`. Uses the `bell` line glyph from
-  `glyphs.tsx`; `reminderHref` (`data/calendarReminder.ts`) picks the target: iPhone/iPad
-  → `.ics` data URL in the same tab (iOS offers "Add to Calendar"); Android/desktop →
-  `googleCalendarUrl` in a new tab (Android hands it to the Google Calendar app). 1h
-  event, all-day without time, Europe/Berlin; renders nothing when the activity has no
-  date or a free-form time.
+  `glyphs.tsx`; opens `googleCalendarUrl` (`data/calendarReminder.ts`) in a new tab on
+  every platform — Android hands it to the Google Calendar app, iOS/desktop use the web
+  form (the iOS app takes no pre-filled events). 1h event, all-day without time,
+  `ctz=Europe/Berlin`; renders nothing when the activity has no date or a free-form time.
 - **Warning** (`WarningNotice.module.css`): warn-dim bg, warn border with 3px left edge.
 - **Empty / status / 404**: centered panel, surface-1/inset, dashed or solid border-1,
   `--text-2/3`, mono for status text, topped by an **unlit station** (0.9rem circle, 2px
