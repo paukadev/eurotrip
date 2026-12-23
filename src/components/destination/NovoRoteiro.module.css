@@ -1,0 +1,269 @@
+/* "Novo roteiro": collapse at the top of the itinerary card.
+   Closed, it is an unlit station (dashed) waiting to be placed on the day's line;
+   open, the panel keeps the dashed edge — the stop is not lit until it is saved. */
+.novo {
+  margin-bottom: var(--sp-5);
+}
+
+.alternar {
+  width: 100%;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  color: var(--text-2);
+  text-align: left;
+  background: transparent;
+  border: 1px dashed var(--border-3);
+  border-radius: var(--r-1);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.alternar:hover {
+  color: var(--text-1);
+  border-color: var(--accent-border);
+}
+
+.aberto .alternar {
+  color: var(--text-1);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Station chip: a smaller sibling of the itinerary glyph chip, unlit (dashed) */
+.estacao {
+  flex: none;
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px dashed var(--border-3);
+  color: var(--text-3);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.alternar:hover .estacao {
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+/* "+" drawn with two bars; becomes "−" when open */
+.mais::before,
+.mais::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.75rem;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease;
+}
+
+.mais::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.aberto .mais::after {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.rotulo {
+  flex: 1 1 auto;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.caret {
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--text-3);
+  transition: transform 0.15s ease;
+}
+
+.aberto .caret {
+  transform: rotate(90deg);
+}
+
+/* --- Opened panel: the Forms pattern inside the same dashed edge --- */
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px dashed var(--border-3);
+  border-top: 1px solid var(--border-2);
+  border-radius: 0 0 var(--r-1) var(--r-1);
+  animation: painelIn 0.18s ease-out;
+}
+
+@keyframes painelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.campo {
+  flex: 1 1 8rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: 0.78rem;
+  color: var(--text-2);
+}
+
+.campoHorario {
+  flex: 0 1 8rem;
+}
+
+.campoLargo {
+  flex: 3 1 16rem;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--sp-2) var(--sp-3);
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text-1);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-1);
+  transition: border-color 0.15s ease;
+}
+
+.campoHorario input {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+}
+
+.campo input::placeholder {
+  color: var(--text-muted);
+}
+
+.campo input:hover,
+.campo select:hover {
+  border-color: var(--border-3);
+}
+
+.campo input:focus-visible,
+.campo select:focus-visible {
+  border-color: var(--accent-border);
+}
+
+/* Tipo: the kind glyph sits inside the select, previewing the stop's chip */
+.tipo {
+  position: relative;
+  display: block;
+}
+
+.tipoGlifo {
+  position: absolute;
+  top: 50%;
+  left: var(--sp-3);
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.tipo select {
+  padding-left: calc(var(--sp-3) + 16px + var(--sp-2));
+}
+
+.salvar {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: var(--sp-2) var(--sp-5);
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-1);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.salvar:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.salvar:disabled {
+  color: var(--text-muted);
+  cursor: progress;
+}
+
+.erro {
+  flex-basis: 100%;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 0.8rem;
+  color: var(--warn);
+  background: var(--warn-dim);
+  border: 1px solid var(--warn-border);
+  border-left-width: 3px;
+  border-radius: var(--r-1);
+}
+
+@media (max-width: 30rem) {
+  .form {
+    padding: var(--sp-3);
+  }
+
+  /* Dia + Horário share line 1, Tipo and Descrição take full rows, Salvar stretches */
+  .campo {
+    flex-basis: calc(50% - var(--sp-3) / 2);
+  }
+
+  .campoHorario {
+    flex: 1 1 calc(50% - var(--sp-3) / 2);
+  }
+
+  .campoLargo,
+  .campo:has(.tipo) {
+    flex-basis: 100%;
+  }
+
+  .salvar {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alternar,
+  .estacao,
+  .mais::before,
+  .mais::after,
+  .caret,
+  .campo input,
+  .campo select,
+  .salvar {
+    transition: none;
+  }
+
+  .form {
+    animation: none;
+  }
+}

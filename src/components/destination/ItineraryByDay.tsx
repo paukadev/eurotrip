@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CalendarDate } from "../../data/calendar";
 import { todayCalendarDate } from "../../data/calendar";
 import { groupItineraryByDay } from "../../data/derive";
+import { ouvirRoteiroExtra, roteiroConfigurado } from "../../data/roteiroExtra";
 import type { Activity, Stay } from "../../data/trip";
 import { formatDate, isSameCalendarDate, weekdayShort } from "../dateFormat";
 import { ItemStatusBadge } from "../ItemStatusBadge";
@@ -9,6 +10,7 @@ import { MapLinkButton } from "../MapLinkButton";
 import { MoneyAmount } from "../MoneyAmount";
 import { Toast, type MensagemToast } from "../Toast";
 import { CalendarReminderButton, type Aviso } from "./CalendarReminderButton";
+import { NovoRoteiro } from "./NovoRoteiro";
 import { Glyph, activityKindGlyph } from "./glyphs";
 import { useNaAgenda } from "./useNaAgenda";
 import styles from "./ItineraryByDay.module.css";
@@ -76,19 +78,47 @@ function ActivityRow({
   );
 }
 
+/** Itens incluídos pelo app (subcoleção `destinos/{slug}/roteiro`), em tempo real. Vazio sem Firebase ou com falha. */
+function useRoteiroExtra(slug: string): Activity[] {
+  const [extra, setExtra] = useState<{ slug: string; atividades: Activity[] }>({ slug, atividades: [] });
+
+  useEffect(() => {
+    if (!roteiroConfigurado()) return;
+    return ouvirRoteiroExtra(
+      slug,
+      (atividades) => setExtra({ slug, atividades }),
+      () => setExtra({ slug, atividades: [] }),
+    );
+  }, [slug]);
+
+  return extra.slug === slug ? extra.atividades : [];
+}
+
 export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: Stay; today?: CalendarDate }) {
-  const groups = groupItineraryByDay(stay);
+  const extra = useRoteiroExtra(stay.slug);
+  const completo = useMemo(
+    () => (extra.length > 0 ? { ...stay, itinerary: [...stay.itinerary, ...extra] } : stay),
+    [stay, extra],
+  );
+  const groups = groupItineraryByDay(completo);
+  const dias = groups.filter((group) => !group.outOfRange && group.date).map((group) => group.date!);
   const [mensagem, setMensagem] = useState<MensagemToast | null>(null);
   const proximoId = useRef(0);
   const mostrar = useCallback((texto: string) => setMensagem({ id: ++proximoId.current, texto }), []);
   const fechar = useCallback(() => setMensagem(null), []);
-  const naAgenda = useNaAgenda(stay.itinerary, stay.slug);
+  const naAgenda = useNaAgenda(completo.itinerary, stay.slug);
+
+  const novo = roteiroConfigurado() && (
+    <NovoRoteiro key={stay.slug} slug={stay.slug} dias={dias} today={today} onSalvo={mostrar} />
+  );
 
   if (groups.length === 0) {
     return (
       <section>
         <h2>Roteiro</h2>
+        {novo}
         <p>Livre.</p>
+        <Toast mensagem={mensagem} onFechar={fechar} />
       </section>
     );
   }
@@ -96,6 +126,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
   return (
     <section>
       <h2>Roteiro</h2>
+      {novo}
       {groups.map((group) => {
         const timed = group.activities.filter((activity) => activity.time);
         const untimed = group.activities.filter((activity) => !activity.time);
