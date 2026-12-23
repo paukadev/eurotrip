@@ -8,7 +8,7 @@
   width: 100%;
   height: auto;
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(120, 132, 210, 0.06), transparent 60%),
+    radial-gradient(120% 90% at 50% 0%, rgba(140, 175, 215, 0.06), transparent 60%),
     var(--surface-inset);
   border: 1px solid var(--border-1);
   border-radius: var(--r-1);

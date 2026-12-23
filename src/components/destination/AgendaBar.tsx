@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { conectarAgenda, erroDeRede } from "../../data/conectarAgenda";
 import { documentosConfigurado } from "../../data/driveConfig";
 import { ouvirToken, prepararToken, tokenValido } from "../../data/googleToken";
+import { Glyph } from "./glyphs";
 import styles from "./AgendaBar.module.css";
 
 const DISPENSADA = "eurotrip.agendaDispensada";
@@ -72,7 +73,9 @@ export function AgendaBar() {
 
   return (
     <aside className={styles.barra} aria-label="Agenda Google">
-      <span className={styles.estacao} aria-hidden="true" />
+      <span className={styles.sino} aria-hidden="true">
+        <Glyph name="bell" />
+      </span>
       <p className={styles.texto}>
         <strong>Agenda desconectada</strong>
         <span>Conecte para ver e criar os lembretes do roteiro.</span>

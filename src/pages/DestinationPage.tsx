@@ -27,8 +27,8 @@ export function DestinationPage() {
   return (
     <div className={styles.page}>
       <StayHeader info={info} />
-      <AgendaBar />
       <StayNav info={info} />
+      <AgendaBar />
       <LodgingSection lodging={stay.lodging} />
       <TransferSection transfer={stay.transfer} from={stay.name} />
       <ItineraryByDay stay={stay} />
