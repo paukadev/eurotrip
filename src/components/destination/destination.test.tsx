@@ -56,11 +56,18 @@ describe("TransferSection", () => {
         transfer={[makeTransferItem({ arrival: "Pilsen", mode: "trem", time: "05/01 08:35 → 09:57 · RJ 251" })]}
       />,
     );
-    const item = screen.getByRole("listitem");
+    const item = screen.getAllByRole("listitem")[0];
     expect(item).toHaveTextContent(/Praga.*→.*Pilsen/);
     expect(item).toHaveTextContent(/translado de praga.*para pilsen/i);
-    expect(screen.getByText("05/01 08:35 → 09:57")).toBeInTheDocument();
-    expect(screen.getByText("RJ 251")).toBeInTheDocument();
+    expect(screen.getByText("Partida · 05/01").nextElementSibling).toHaveTextContent("08:35");
+    expect(screen.getByText("Chegada").nextElementSibling).toHaveTextContent("09:57");
+    expect(item).toHaveTextContent("duração 1h22");
+    expect(within(screen.getByRole("list", { name: "Detalhes" })).getByText("RJ 251")).toBeInTheDocument();
+  });
+
+  it("keeps a schedule in another shape as plain text", () => {
+    render(<TransferSection from="Praga" transfer={[makeTransferItem({ arrival: "Pilsen", time: "manhã, a confirmar" })]} />);
+    expect(screen.getByText("manhã, a confirmar")).toBeInTheDocument();
   });
 });
 

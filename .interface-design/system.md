@@ -136,17 +136,28 @@ Always use these variables — no raw hex in components.
   `--accent-border` underline and a lit "hoje" pill. Activity rows are a grid
   `time | glyph | title | meta` separated by `--border-2`.
 - **Kind glyphs** (`destination/glyphs.tsx`): one 16×16 line set (1.5 stroke, currentColor,
-  always `aria-hidden`): train, bus, plane, meal, walk, ticket, route, dot, bed, doc, eye, download.
+  always `aria-hidden`): train, bus, plane, meal, walk, ticket, route, dot, bell, bed, doc, eye,
+  download, pin (the map link uses `pin`; no emoji).
   `activityKindGlyph(kind)` / `transferModeGlyph(mode)` map data to glyphs. Shown in a
   round chip (2.5rem, 1.25rem glyph, in itinerary rows; 1.5rem elsewhere): neutral `--text-3`; bought attraction lit (accent-dim fill + border +
   glow); pending attraction unlit (dashed `--border-3`). Reuse this set before drawing a new
   glyph.
-- **Lodging check-in/out cells** (`BookingCard.module.css` `.cells`): a `<dl>` of two equal
-  inset cells joined by 1px `--border-2` gaps; `dt` eyebrow (0.68rem uppercase `--text-3`),
-  `dd` mono "sáb 02/01" in `--text-1`.
-- **Transfer route header**: mode glyph in a 1.5rem round chip (1px solid `--border-3`) +
-  "Origem → Destino" (accent arrow, `.sr-only` "Translado de … para …") + mono mode label;
-  schedule below in mono accent `.when`.
+- **Booking card** (`Reserva.module.css`, shared by Hospedagem and Translado): inset data card.
+  **Lodging:** Top: bed glyph in a 2.5rem
+  round chip (`--border-3`) | name (`--text-1` 600, 1rem) over the address (`--text-3`
+  0.8rem) | status badge (drops under the name below 30rem). Middle: the **stay rail**, a
+  `<dl>`: check-in and check-out (eyebrow `dt`, mono `dd` "sáb 02/01") are stations joined
+  by a track with "4 noites" (mono) in the middle; **lit** (accent dots with glow, solid
+  accent-border track, nights in `--accent-strong`) when comprado, **unlit** (dashed
+  `--border-3`) otherwise. Below 30rem the dates sit side by side and the track takes a full
+  row under them. Footer over a `--border-2` rule: amount (mono) left, map link right.
+- **Transfer card** (same `Reserva.module.css`): mode glyph chip | "Origem → Destino" (accent
+  arrow, `.sr-only` "Translado de … para …") over the mode in mono `--text-3` | status. The
+  rail runs from **Partida** to **Chegada** (eyebrow `dt` with the date when given, mono
+  1.15rem 600 time), the trip length ("3h58", "~1h22", overnight aware: `lerHorario` in
+  `data/horarioTranslado.ts`) in the middle; stations under the times, each in its half.
+  Notes after " · " become ticket stubs (mono 0.72rem, `--surface-1`, border-1, r-1). Price
+  in the footer. A schedule in another shape falls back to one mono accent line.
 - **StayNav** (`StayNav.module.css`): two 44px link pills — "← Anterior · Berlin" /
   "Próximo · Viena →"; label `--text-3`, city `--text-1` 600 with ellipsis, accent arrows,
   hover `--accent-border`.

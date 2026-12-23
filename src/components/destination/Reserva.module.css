@@ -1,0 +1,277 @@
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+/* Booking card shared by Hospedagem and Translado: an inset data card with a rail. */
+
+/* One booking */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-4) var(--sp-3);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-1);
+  color: var(--text-2);
+}
+
+.item p {
+  margin: 0;
+}
+
+/* glyph chip | name + subtitle | status */
+.topo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-3);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--text-2);
+  border: 1px solid var(--border-3);
+  border-radius: 999px;
+}
+
+.chip svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding-top: 0.15rem;
+}
+
+.nome {
+  color: var(--text-1);
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.endereco {
+  color: var(--text-3);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.status {
+  padding-top: 0.2rem;
+}
+
+/* --- The rail: two stations (check-in/out, departure/arrival) and what lies between --- */
+.trilho {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+.ponta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.volta {
+  text-align: right;
+}
+
+.ponta dt {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.ponta dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  color: var(--text-1);
+}
+
+/* station · track · middle label · track · station, on the date's baseline */
+.linha {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  height: 1.4rem;
+}
+
+.estacao {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  border: 1.5px dashed var(--border-3);
+}
+
+.trecho {
+  flex: 1 1 0;
+  min-width: var(--sp-2);
+  border-top: 1.5px dashed var(--border-3);
+}
+
+.meio {
+  flex: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+/* Bought: the track lights up */
+.aceso .estacao {
+  border: none;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.aceso .trecho {
+  border-top: 1.5px solid var(--accent-border);
+}
+
+.aceso .meio {
+  color: var(--accent-strong);
+}
+
+/* amount | map link */
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-2);
+  font-size: 0.9rem;
+}
+
+.rodape > :nth-child(2) {
+  margin-left: auto;
+}
+
+/* --- Transfer --- */
+.seta {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.modo {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.viagem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+/* Departure and arrival times read like a timetable */
+.ponta .hora {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Stations under the times, each kept to its own half */
+.locais {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.locais > span {
+  max-width: 48%;
+  overflow-wrap: break-word;
+}
+
+.localVolta {
+  text-align: right;
+}
+
+/* Fallback: a schedule in another shape stays one mono line */
+.quando {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+/* Notes (train, carriage, seats) as small ticket stubs */
+.notas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.notas li {
+  padding: 0.2rem var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-2);
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-1);
+}
+
+/* Phone: the status drops under the name */
+@media (max-width: 30rem) {
+  .topo {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .status {
+    grid-column: 2;
+    padding-top: 0;
+  }
+
+  /* Dates side by side on top, the track gets the full width below */
+  .trilho {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "ida volta"
+      "linha linha";
+    row-gap: var(--sp-2);
+  }
+
+  .trilho > :first-child {
+    grid-area: ida;
+  }
+
+  .linha {
+    grid-area: linha;
+  }
+
+  .volta {
+    grid-area: volta;
+  }
+}

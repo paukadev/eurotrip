@@ -38,3 +38,9 @@
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
 }
+
+.pin {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+}
