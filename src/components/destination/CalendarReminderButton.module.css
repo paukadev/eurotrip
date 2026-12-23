@@ -7,8 +7,9 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 999px;
-  border: 1px solid var(--border-1);
-  color: var(--text-3);
+  /* quiet until touched: no ring, muted, so the time leads the row */
+  border: 1px solid transparent;
+  color: var(--text-muted);
   text-decoration: none;
   background: transparent;
   padding: 0;

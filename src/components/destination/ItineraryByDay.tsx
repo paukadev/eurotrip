@@ -119,6 +119,11 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                 <span className={styles.dayLabel}>{group.label}</span>
               )}
               {isToday && <span className={styles.todayLabel}>hoje</span>}
+              {group.activities.length > 0 && (
+                <span className={styles.paradas}>
+                  {group.activities.length} {group.activities.length === 1 ? "parada" : "paradas"}
+                </span>
+              )}
             </h3>
             {group.activities.length === 0 ? (
               <p className={styles.free}>Livre.</p>
