@@ -8,12 +8,20 @@ export type ModoTranslado = (typeof MODOS_TRANSLADO)[number];
 
 export const MOEDAS_TRANSLADO = ["EUR", "CZK", "HUF", "PLN", "BRL"] as const;
 
+/** Uma ponta do trecho, como fica no banco. Campos sem valor vão como "". */
+export interface PontaTranslado {
+  cidade: string;
+  estacao: string;
+  /** "AAAA-MM-DD", ou "" */
+  dia: string;
+  /** "HH:MM", ou "" */
+  horario: string;
+}
+
 export interface NovoTranslado {
   modo: ModoTranslado;
-  partida: string;
-  chegada: string;
-  /** Texto no formato que `lerHorario` entende ("05/01 09:00 → 13:20"), ou vazio. */
-  horario: string;
+  origem: PontaTranslado;
+  destino: PontaTranslado;
   valor?: number;
   moeda?: string;
 }
@@ -55,13 +63,17 @@ export async function incluirTranslado(docId: string, novo: NovoTranslado): Prom
   await updateDoc(doc(exigirDb(), "destinos", docId), {
     translados: arrayUnion({
       modo: novo.modo,
-      partida: novo.partida,
-      chegada: novo.chegada,
-      horario: novo.horario,
+      origem: ponta(novo.origem),
+      destino: ponta(novo.destino),
       status: "pendente",
       ...(novo.valor !== undefined ? { valor: novo.valor, moeda: novo.moeda ?? "EUR" } : {}),
     }),
   });
+}
+
+/** Sempre as quatro chaves, nesta ordem, para o documento ficar previsível. */
+function ponta(p: PontaTranslado): PontaTranslado {
+  return { cidade: p.cidade, estacao: p.estacao, dia: p.dia, horario: p.horario };
 }
 
 /** Marca um item como comprado. O id do documento é o id do item (`berlin-translado-0`). */

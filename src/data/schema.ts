@@ -29,11 +29,22 @@ const RawHospedagemSchema = z.object({
   mapa: z.unknown().optional(),
 });
 
+/** Uma ponta do translado: de onde sai (`origem`) ou aonde chega (`destino`). */
+const RawPontaTransladoSchema = z.object({
+  cidade: z.string().optional(),
+  estacao: z.string().optional(),
+  /** "AAAA-MM-DD" */
+  dia: z.string().optional(),
+  /** "HH:MM", ou "~HH:MM" quando aproximado. */
+  horario: z.string().optional(),
+});
+
 const RawTransladoSchema = z.object({
   modo: z.string().optional(),
-  partida: z.string().optional(),
-  chegada: z.string().optional(),
-  horario: z.string().optional(),
+  origem: RawPontaTransladoSchema.optional().default({}),
+  destino: RawPontaTransladoSchema.optional().default({}),
+  /** Detalhes soltos: trem, assentos, lembretes. */
+  notas: z.array(z.string()).optional().default([]),
   status: z.string().optional(),
   valor: z.unknown().optional(),
   moeda: z.string().optional(),
@@ -80,5 +91,6 @@ export type RawTrip = z.infer<typeof RawTripSchema>;
 export type RawDestino = z.infer<typeof RawDestinoSchema>;
 export type RawHospedagem = z.infer<typeof RawHospedagemSchema>;
 export type RawTranslado = z.infer<typeof RawTransladoSchema>;
+export type RawPontaTranslado = z.infer<typeof RawPontaTransladoSchema>;
 export type RawAtividade = z.infer<typeof RawAtividadeSchema>;
 export type RawGeneralItem = z.infer<typeof RawGeneralItemSchema>;

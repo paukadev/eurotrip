@@ -34,9 +34,9 @@ export function makeTransferItem(overrides: Partial<TransferItem> = {}): Transfe
   return {
     ...makeBookingItem({ kind: "translado", ...overrides }),
     mode: overrides.mode,
-    departure: overrides.departure,
-    arrival: overrides.arrival,
-    time: overrides.time,
+    origin: overrides.origin ?? {},
+    destination: overrides.destination ?? {},
+    notes: overrides.notes ?? [],
   };
 }
 

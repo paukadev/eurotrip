@@ -14,8 +14,8 @@ const TRIP: Trip = {
       itinerary: [],
       warnings: [],
       transfer: [
-        { id: "berlin-translado-0", kind: "translado", title: "Translado para Praga", status: "pendente", warnings: [] },
-        { id: "berlin-translado-1", kind: "translado", title: "Translado para Dresden", status: "pendente", warnings: [] },
+        { id: "berlin-translado-0", kind: "translado", title: "Translado para Praga", status: "pendente", warnings: [], origin: {}, destination: {}, notes: [] },
+        { id: "berlin-translado-1", kind: "translado", title: "Translado para Dresden", status: "pendente", warnings: [], origin: {}, destination: {}, notes: [] },
       ],
     },
   ],

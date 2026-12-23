@@ -220,11 +220,17 @@ Always use these variables — no raw hex in components.
   `--text-3` + quiet "Sair". The signed-in part is keyed by `email:slug`, so form and
   list reset when the destination changes.
 - **Novo translado** (`NovoTranslado.tsx`, top of the Translado card): the same collapse
-  (`NovoRegistro`) with Tipo (mode glyph inside) · Partida (stay name) · Chegada (next stay)
-  · Dia (default: last day) · Saída / Chegada às (mono times) · Valor · Moeda. The times
-  become the card's schedule text ("05/01 09:00 → 13:20", next day when arrival < departure).
-  Appended (`arrayUnion`, status pendente) to the `translados` list of the stay's
-  `destinos/{docId}` document, same shape as `viagem.json`; the trip subscription brings it back.
+  (`NovoRegistro`): Tipo (mode glyph inside), then two `<fieldset>` rows **Origem** and
+  **Destino** — legend as a mono uppercase eyebrow with an unlit dashed station dot — each
+  Cidade · Estação · Dia · Horário (under 30rem, 2×2). Origem: stay name, stay days (default
+  last); Destino: next stay, stay days + the day after (overnight), its day follows Origem's
+  until picked. Then Valor · Moeda · lit Salvar. Appended (`arrayUnion`, status pendente)
+  to `destinos/{docId}.translados` as `{ modo, origem, destino, status, valor?, moeda? }`,
+  each end `{ cidade, estacao, dia: "AAAA-MM-DD", horario: "HH:MM" }` ("" when unknown).
+- **Transfer data** (Firestore and `viagem.json`): `{ modo, origem, destino, notas[], valor,
+  moeda, status }`. The card's rail reads both ends; arrival date shows only when it is another
+  day; duration from days + times (`duracaoTranslado`); stations fall back to cities; `notas`
+  are the ticket stubs.
 - **Comprado button** (`Reserva.module.css` `.comprar`): only on **pendente** transfers, in
   the card footer (right). An unlit lamp pill — dashed `--border-3`, dashed 0.55rem dot —
   that lights on hover/focus (accent-dim fill, accent-border, glowing dot). Writes

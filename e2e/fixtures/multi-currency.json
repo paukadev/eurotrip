@@ -13,7 +13,7 @@
         { "nome": "Hotel Praga Centro", "status": "pendente", "valor": 250, "moeda": "CZK" }
       ],
       "translados": [
-        { "modo": "trem", "chegada": "Cracóvia", "status": "comprado", "valor": 40, "moeda": "EUR" }
+        { "modo": "trem", "destino": { "cidade": "Cracóvia" }, "status": "comprado", "valor": 40, "moeda": "EUR" }
       ],
       "roteiro": []
     },

@@ -42,9 +42,22 @@
       "translados": [
         {
           "modo": "trem",
-          "partida": "Berlin Hbf",
-          "chegada": "Praga",
-          "horario": "02/01 06:23 → 10:21 (Praha-Holešovice) · RJ 251 · vagão 257, lugares 84–87",
+          "origem": {
+            "cidade": "Berlin",
+            "estacao": "Berlin Hbf",
+            "dia": "2027-01-02",
+            "horario": "06:23"
+          },
+          "destino": {
+            "cidade": "Praga",
+            "estacao": "Praha-Holešovice",
+            "dia": "2027-01-02",
+            "horario": "10:21"
+          },
+          "notas": [
+            "RJ 251",
+            "vagão 257, lugares 84–87"
+          ],
           "valor": 141.96,
           "moeda": "EUR",
           "status": "comprado"
@@ -193,19 +206,64 @@
       "translados": [
         {
           "modo": "trem",
-          "partida": "Praga",
-          "chegada": "Pilsen",
-          "horario": "05/01 08:35 → ~09:57 (Plzeň hl.n.) · volta ~15:00, chegar a Praga até 16:00 · horários a confirmar",
+          "origem": {
+            "cidade": "Praga",
+            "estacao": "",
+            "dia": "2027-01-05",
+            "horario": "08:35"
+          },
+          "destino": {
+            "cidade": "Pilsen",
+            "estacao": "Plzeň hl.n.",
+            "dia": "2027-01-05",
+            "horario": "~09:57"
+          },
+          "notas": [
+            "volta ~15:00, chegar a Praga até 16:00",
+            "horários a confirmar"
+          ],
           "status": "pendente"
         },
         {
           "modo": "trem",
-          "partida": "Praha hl.n.",
-          "chegada": "Viena",
-          "horario": "06/01 06:36 → 10:54 (Wien Hbf) · RJ 53 · lugares 94–97 (inclui reserva EUR 14)",
+          "origem": {
+            "cidade": "Praga",
+            "estacao": "Praha hl.n.",
+            "dia": "2027-01-06",
+            "horario": "06:36"
+          },
+          "destino": {
+            "cidade": "Viena",
+            "estacao": "Wien Hbf",
+            "dia": "2027-01-06",
+            "horario": "10:54"
+          },
+          "notas": [
+            "RJ 53",
+            "lugares 94–97 (inclui reserva EUR 14)"
+          ],
           "valor": 81.6,
           "moeda": "EUR",
           "status": "comprado"
+        },
+        {
+          "modo": "trem",
+          "origem": {
+            "cidade": "Pilsen",
+            "estacao": "",
+            "dia": "2027-01-05",
+            "horario": "16:00"
+          },
+          "destino": {
+            "cidade": "Praga",
+            "estacao": "",
+            "dia": "2027-01-05",
+            "horario": "17:21"
+          },
+          "notas": [],
+          "valor": 360.23,
+          "moeda": "BRL",
+          "status": "pendente"
         }
       ],
       "roteiro": [
@@ -466,16 +524,43 @@
       "translados": [
         {
           "modo": "trem",
-          "partida": "Viena",
-          "chegada": "Bratislava",
-          "horario": "07/01 07:14 → ~08:10 (Bratislava hl.st.) · REX8 · volta 16:50 → ~17:46 · horários a confirmar",
+          "origem": {
+            "cidade": "Viena",
+            "estacao": "",
+            "dia": "2027-01-07",
+            "horario": "07:14"
+          },
+          "destino": {
+            "cidade": "Bratislava",
+            "estacao": "Bratislava hl.st.",
+            "dia": "2027-01-07",
+            "horario": "~08:10"
+          },
+          "notas": [
+            "REX8",
+            "volta 16:50 → ~17:46",
+            "horários a confirmar"
+          ],
           "status": "pendente"
         },
         {
           "modo": "trem",
-          "partida": "Wien Hbf",
-          "chegada": "Budapeste",
-          "horario": "10/01 09:40 → 12:35 (Budapest-Keleti) · RJX 269 · lugares 64–67",
+          "origem": {
+            "cidade": "Viena",
+            "estacao": "Wien Hbf",
+            "dia": "2027-01-10",
+            "horario": "09:40"
+          },
+          "destino": {
+            "cidade": "Budapeste",
+            "estacao": "Budapest-Keleti",
+            "dia": "2027-01-10",
+            "horario": "12:35"
+          },
+          "notas": [
+            "RJX 269",
+            "lugares 64–67"
+          ],
           "valor": 89.6,
           "moeda": "EUR",
           "status": "comprado"
@@ -710,10 +795,23 @@
       ],
       "translados": [
         {
-          "modo": "ônibus",
-          "partida": "Budapest Mexikói út",
-          "chegada": "Cracóvia",
-          "horario": "13/01 23:35 → 14/01 06:25 (Kraków MDA, plataforma G14–G17) · FlixBus N911 · lugares 10C, 10D, 11C, 11D",
+          "modo": "onibus",
+          "origem": {
+            "cidade": "Budapeste",
+            "estacao": "Budapest Mexikói út",
+            "dia": "2027-01-13",
+            "horario": "23:35"
+          },
+          "destino": {
+            "cidade": "Cracóvia",
+            "estacao": "Kraków MDA, plataforma G14–G17",
+            "dia": "2027-01-14",
+            "horario": "06:25"
+          },
+          "notas": [
+            "FlixBus N911",
+            "lugares 10C, 10D, 11C, 11D"
+          ],
           "valor": 428.95,
           "moeda": "BRL",
           "status": "comprado"
@@ -939,9 +1037,22 @@
       "translados": [
         {
           "modo": "trem",
-          "partida": "Kraków Główny",
-          "chegada": "Berlin",
-          "horario": "16/01 21:28 → 17/01 06:07 (Berlin Hbf) · EC 430 · vagão 16, lugares 61, 62, 63, 68",
+          "origem": {
+            "cidade": "Cracóvia",
+            "estacao": "Kraków Główny",
+            "dia": "2027-01-16",
+            "horario": "21:28"
+          },
+          "destino": {
+            "cidade": "Berlin",
+            "estacao": "Berlin Hbf",
+            "dia": "2027-01-17",
+            "horario": "06:07"
+          },
+          "notas": [
+            "EC 430",
+            "vagão 16, lugares 61, 62, 63, 68"
+          ],
           "valor": 159.96,
           "moeda": "EUR",
           "status": "comprado"
