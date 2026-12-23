@@ -1,6 +1,6 @@
 import type { CalendarDate } from "./calendar";
 import { parseCalendarDate } from "./calendar";
-import { RawTripSchema, type RawDestino, type RawTrip } from "./schema";
+import { RawTripSchema, type RawDestino, type RawPontaTranslado, type RawTrip } from "./schema";
 import { assignSlugs } from "./slug";
 
 export type ItemStatus = "comprado" | "pendente" | "gratuito";
@@ -25,12 +25,21 @@ export interface LodgingItem extends BookingItem {
   inconsistentDates: boolean; // checkout < checkin
 }
 
+/** One end of a transfer: where it leaves from (`origin`) or arrives (`destination`). */
+export interface TransferEnd {
+  city?: string;
+  station?: string;
+  date?: CalendarDate;
+  /** "06:23", or "~09:57" when approximate. */
+  time?: string;
+}
+
 /** Transfer entry: a BookingItem plus display fields from PRD Business Rules. */
 export interface TransferItem extends BookingItem {
   mode?: string;
-  departure?: string;
-  arrival?: string;
-  time?: string; // raw horario string, e.g. "2026-12-30T09:15"
+  origin: TransferEnd;
+  destination: TransferEnd;
+  notes: string[];
 }
 
 /**
@@ -222,18 +231,27 @@ export function normalizeTransfer(
   const { value, warning: valueWarning } = normalizeValue(raw.valor);
   if (valueWarning) warnings.push(valueWarning);
 
+  const ponta = (p: RawPontaTranslado, rotulo: string): TransferEnd => {
+    const date = parseCalendarDate(p.dia);
+    if (p.dia && !date) warnings.push(`Dia de ${rotulo} não reconhecido: "${p.dia}".`);
+    const texto = (valor?: string) => valor?.trim() || undefined;
+    return { city: texto(p.cidade), station: texto(p.estacao), date, time: texto(p.horario) };
+  };
+  const origin = ponta(raw.origem, "partida");
+  const destination = ponta(raw.destino, "chegada");
+
   return {
     id: `${staySlug}-translado-${index}`,
     kind: "translado",
-    title: raw.chegada ? `Translado para ${raw.chegada}` : "Translado",
+    title: destination.city ? `Translado para ${destination.city}` : "Translado",
     status,
     value,
     currency: raw.moeda,
     warnings,
     mode: raw.modo,
-    departure: raw.partida,
-    arrival: raw.chegada,
-    time: raw.horario,
+    origin,
+    destination,
+    notes: raw.notas.map((nota) => nota.trim()).filter(Boolean),
   };
 }
 

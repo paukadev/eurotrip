@@ -28,7 +28,8 @@ const ORDEM_COORDENADAS = ["lat", "lon"];
 const ORDEM_HOSPEDAGEM = [
   "nome", "endereco", "checkin", "checkout", "status", "valor", "moeda", "mapa",
 ];
-const ORDEM_TRANSLADO = ["modo", "partida", "chegada", "horario", "valor", "moeda", "status"];
+const ORDEM_TRANSLADO = ["modo", "origem", "destino", "notas", "valor", "moeda", "status"];
+const ORDEM_PONTA = ["cidade", "estacao", "dia", "horario"];
 const ORDEM_ROTEIRO = ["data", "horario", "titulo", "tipo", "status", "valor", "moeda", "mapa"];
 
 function ehObjeto(valor: unknown): valor is Objeto {
@@ -58,7 +59,15 @@ function formatarDestino(dados: DestinoDoc): Objeto {
     destino.coordenadas = ordenarChaves(destino.coordenadas, ORDEM_COORDENADAS);
   }
   destino.hospedagens = ordenarLista(destino.hospedagens, ORDEM_HOSPEDAGEM);
-  destino.translados = ordenarLista(destino.translados, ORDEM_TRANSLADO);
+  destino.translados = Array.isArray(destino.translados)
+    ? destino.translados.map((t) => {
+        if (!ehObjeto(t)) return t;
+        const item: Objeto = { ...t };
+        if (ehObjeto(item.origem)) item.origem = ordenarChaves(item.origem, ORDEM_PONTA);
+        if (ehObjeto(item.destino)) item.destino = ordenarChaves(item.destino, ORDEM_PONTA);
+        return ordenarChaves(item, ORDEM_TRANSLADO);
+      })
+    : destino.translados;
   destino.roteiro = ordenarLista(destino.roteiro, ORDEM_ROTEIRO);
   return ordenarChaves(destino, ORDEM_DESTINO);
 }

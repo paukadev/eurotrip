@@ -14,7 +14,7 @@
         { "nome": "Hotel Adlon", "endereco": "Unter den Linden 77", "checkin": "2026-12-15", "checkout": "2026-12-17", "status": "comprado", "valor": 300, "moeda": "EUR" }
       ],
       "translados": [
-        { "modo": "trem", "partida": "Berlin", "chegada": "Praga", "horario": "2026-12-24T09:15", "status": "pendente", "valor": 40, "moeda": "EUR" }
+        { "modo": "trem", "origem": { "cidade": "Berlin", "estacao": "Berlin Hbf", "dia": "2026-12-24", "horario": "09:15" }, "destino": { "cidade": "Praga", "estacao": "Praha hl.n.", "dia": "2026-12-24", "horario": "13:40" }, "status": "pendente", "valor": 40, "moeda": "EUR" }
       ],
       "roteiro": [
         { "data": "2026-12-15", "horario": "10:00", "titulo": "Portao de Brandemburgo", "tipo": "atracao", "status": "comprado", "valor": 0, "moeda": "EUR" }

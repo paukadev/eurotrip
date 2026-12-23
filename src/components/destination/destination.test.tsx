@@ -53,7 +53,14 @@ describe("TransferSection", () => {
     render(
       <TransferSection
         from="Praga"
-        transfer={[makeTransferItem({ arrival: "Pilsen", mode: "trem", time: "05/01 08:35 → 09:57 · RJ 251" })]}
+        transfer={[
+          makeTransferItem({
+            mode: "trem",
+            origin: { date: date("2027-01-05"), time: "08:35" },
+            destination: { city: "Pilsen", station: "Plzeň hl.n.", date: date("2027-01-05"), time: "09:57" },
+            notes: ["RJ 251"],
+          }),
+        ]}
       />,
     );
     const item = screen.getAllByRole("listitem")[0];
@@ -62,12 +69,36 @@ describe("TransferSection", () => {
     expect(screen.getByText("Partida · 05/01").nextElementSibling).toHaveTextContent("08:35");
     expect(screen.getByText("Chegada").nextElementSibling).toHaveTextContent("09:57");
     expect(item).toHaveTextContent("duração 1h22");
+    expect(item).toHaveTextContent(/Sai de Praga.*chega em Plzeň hl\.n\./);
     expect(within(screen.getByRole("list", { name: "Detalhes" })).getByText("RJ 251")).toBeInTheDocument();
   });
 
-  it("keeps a schedule in another shape as plain text", () => {
-    render(<TransferSection from="Praga" transfer={[makeTransferItem({ arrival: "Pilsen", time: "manhã, a confirmar" })]} />);
-    expect(screen.getByText("manhã, a confirmar")).toBeInTheDocument();
+  it("shows the arrival day only when it is another day (overnight)", () => {
+    render(
+      <TransferSection
+        transfer={[
+          makeTransferItem({
+            mode: "onibus",
+            origin: { city: "Budapeste", date: date("2027-01-13"), time: "23:35" },
+            destination: { city: "Cracóvia", date: date("2027-01-14"), time: "06:25" },
+          }),
+        ]}
+      />,
+    );
+    expect(screen.getByText("Partida · 13/01")).toBeInTheDocument();
+    expect(screen.getByText("Chegada · 14/01")).toBeInTheDocument();
+    expect(screen.getByText("ônibus")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")[0]).toHaveTextContent("duração 6h50");
+  });
+
+  it("without times shows the day and 'horário a definir'", () => {
+    render(
+      <TransferSection
+        from="Praga"
+        transfer={[makeTransferItem({ origin: { date: date("2027-01-05") }, destination: { city: "Pilsen" } })]}
+      />,
+    );
+    expect(screen.getByText("ter 05/01 · horário a definir")).toBeInTheDocument();
   });
 });
 

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type Ref } from "react";
 import { parseValor } from "../../data/acerto";
 import type { CalendarDate } from "../../data/calendar";
 import {
@@ -7,8 +7,9 @@ import {
   MOEDAS_TRANSLADO,
   incluirTranslado,
   type ModoTranslado,
+  type PontaTranslado,
 } from "../../data/translados";
-import { formatDayMonth, formatWeekdayDayMonth, isoDate } from "../dateFormat";
+import { formatWeekdayDayMonth, isoDate } from "../dateFormat";
 import { Glyph, transferModeGlyph } from "./glyphs";
 import { NovoRegistro, estilosNovoRegistro as styles } from "./NovoRegistro";
 
@@ -26,23 +27,69 @@ function diaSeguinte(dia: CalendarDate): CalendarDate {
   return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
 }
 
-/**
- * Monta o texto que o card de translado já lê ("05/01 09:00 → 13:20"); chegada antes da
- * saída vira o dia seguinte ("13/01 23:35 → 14/01 06:25").
- */
-export function montarHorario(dia: CalendarDate | undefined, saida: string, chegada: string): string {
-  if (!saida) return "";
-  const inicio = dia ? `${formatDayMonth(dia)} ${saida}` : saida;
-  if (!chegada) return inicio;
-  const virou = dia && chegada < saida ? `${formatDayMonth(diaSeguinte(dia))} ` : "";
-  return `${inicio} → ${virou}${chegada}`;
+/** Cidade · Estação · Dia · Horário de uma ponta, agrupados sob uma estação do trilho. */
+function CamposPonta({
+  rotulo,
+  ponta,
+  dias,
+  onMudar,
+  cidadeRef,
+}: {
+  rotulo: "Origem" | "Destino";
+  ponta: PontaTranslado;
+  dias: CalendarDate[];
+  onMudar: (campo: keyof PontaTranslado, valor: string) => void;
+  cidadeRef?: Ref<HTMLInputElement>;
+}) {
+  return (
+    <fieldset className={styles.grupo}>
+      <legend className={styles.legenda}>
+        <span className={styles.legendaEstacao} aria-hidden="true" />
+        {rotulo}
+      </legend>
+      <label className={styles.campo}>
+        <span>Cidade</span>
+        <input
+          ref={cidadeRef}
+          value={ponta.cidade}
+          maxLength={LIMITE_LOCAL}
+          onChange={(e) => onMudar("cidade", e.target.value)}
+        />
+      </label>
+      <label className={styles.campo}>
+        <span>Estação</span>
+        <input
+          value={ponta.estacao}
+          maxLength={LIMITE_LOCAL}
+          placeholder={rotulo === "Origem" ? "Berlin Hbf" : "Praha hl.n."}
+          onChange={(e) => onMudar("estacao", e.target.value)}
+        />
+      </label>
+      {dias.length > 0 && (
+        <label className={styles.campo}>
+          <span>Dia</span>
+          <select value={ponta.dia} onChange={(e) => onMudar("dia", e.target.value)}>
+            {dias.map((dia) => (
+              <option key={isoDate(dia)} value={isoDate(dia)}>
+                {formatWeekdayDayMonth(dia)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label className={`${styles.campo} ${styles.campoHorario}`}>
+        <span>Horário</span>
+        <input type="time" value={ponta.horario} onChange={(e) => onMudar("horario", e.target.value)} />
+      </label>
+    </fieldset>
+  );
 }
 
-/** "Novo translado": o mesmo collapse do roteiro, com os campos de um trecho. */
+/** "Novo translado": o mesmo collapse do roteiro, com origem e destino do trecho. */
 export function NovoTranslado({
   docId,
   dias,
-  origem,
+  origem: cidadeOrigem,
   proximo,
   onSalvo,
 }: {
@@ -53,18 +100,20 @@ export function NovoTranslado({
   proximo?: string;
   onSalvo: (texto: string) => void;
 }) {
+  const diaPadrao = dias.length > 0 ? isoDate(dias[dias.length - 1]) : "";
+  // A chegada pode cair no dia seguinte ao fim da estadia (trem noturno).
+  const diasChegada = dias.length > 0 ? [...dias, diaSeguinte(dias[dias.length - 1])] : [];
+
   const [aberto, setAberto] = useState(false);
   const [modo, setModo] = useState<ModoTranslado>("trem");
-  const [partida, setPartida] = useState(origem);
-  const [chegada, setChegada] = useState(proximo ?? "");
-  const [data, setData] = useState(dias.length > 0 ? isoDate(dias[dias.length - 1]) : "");
-  const [saida, setSaida] = useState("");
-  const [horaChegada, setHoraChegada] = useState("");
+  const [origem, setOrigem] = useState<PontaTranslado>({ cidade: cidadeOrigem, estacao: "", dia: diaPadrao, horario: "" });
+  const [destino, setDestino] = useState<PontaTranslado>({ cidade: proximo ?? "", estacao: "", dia: diaPadrao, horario: "" });
+  const [diaDestinoEscolhido, setDiaDestinoEscolhido] = useState(false);
   const [valorTexto, setValorTexto] = useState("");
   const [moeda, setMoeda] = useState<string>("EUR");
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const chegadaRef = useRef<HTMLInputElement>(null);
+  const destinoRef = useRef<HTMLInputElement>(null);
   const alternarRef = useRef<HTMLButtonElement>(null);
 
   function alternar() {
@@ -72,34 +121,47 @@ export function NovoTranslado({
     setErro(null);
   }
 
+  function mudarOrigem(campo: keyof PontaTranslado, valor: string) {
+    setOrigem((atual) => ({ ...atual, [campo]: valor }));
+    // Até a pessoa escolher o dia da chegada, ele acompanha o da partida.
+    if (campo === "dia" && !diaDestinoEscolhido) setDestino((atual) => ({ ...atual, dia: valor }));
+  }
+
+  function mudarDestino(campo: keyof PontaTranslado, valor: string) {
+    if (campo === "dia") setDiaDestinoEscolhido(true);
+    setDestino((atual) => ({ ...atual, [campo]: valor }));
+  }
+
   async function salvar(evento: FormEvent) {
     evento.preventDefault();
-    const de = partida.trim();
-    const para = chegada.trim();
-    if (!para) {
-      setErro("Informe a chegada.");
-      chegadaRef.current?.focus();
+    const o = { ...origem, cidade: origem.cidade.trim(), estacao: origem.estacao.trim() };
+    const d = { ...destino, cidade: destino.cidade.trim(), estacao: destino.estacao.trim() };
+    if (!d.cidade) {
+      setErro("Informe a cidade de destino.");
+      destinoRef.current?.focus();
       return;
     }
-    if (horaChegada && !saida) return setErro("Informe também o horário de saída.");
+    if (o.dia && d.dia && d.dia < o.dia) return setErro("O dia da chegada é antes do dia da partida.");
+    if (o.dia === d.dia && o.horario && d.horario && d.horario <= o.horario) {
+      return setErro("A chegada é antes da partida. Se for no dia seguinte, escolha o dia da chegada.");
+    }
     const valor = valorTexto.trim() ? parseValor(valorTexto) : undefined;
     if (valor === null) return setErro("Valor inválido. Use 29,90 ou 1.500,00.");
 
-    const dia = dias.find((d) => isoDate(d) === data);
     setErro(null);
     setSalvando(true);
     try {
       await incluirTranslado(docId, {
         modo,
-        partida: de,
-        chegada: para,
-        horario: montarHorario(dia, saida, horaChegada),
+        origem: o,
+        destino: d,
         ...(valor !== undefined ? { valor, moeda } : {}),
       });
-      const quando = [dia ? formatWeekdayDayMonth(dia) : "", saida].filter(Boolean).join(" ");
-      onSalvo(`Translado incluído · ${de ? `${de} → ` : ""}${para}${quando ? `, ${quando}` : ""}`);
-      setSaida("");
-      setHoraChegada("");
+      const dia = dias.find((x) => isoDate(x) === o.dia);
+      const quando = [dia ? formatWeekdayDayMonth(dia) : "", o.horario].filter(Boolean).join(" ");
+      onSalvo(`Translado incluído · ${o.cidade ? `${o.cidade} → ` : ""}${d.cidade}${quando ? `, ${quando}` : ""}`);
+      setOrigem((atual) => ({ ...atual, estacao: "", horario: "" }));
+      setDestino((atual) => ({ ...atual, estacao: "", horario: "" }));
       setValorTexto("");
       setAberto(false);
       alternarRef.current?.focus();
@@ -113,7 +175,7 @@ export function NovoTranslado({
   return (
     <NovoRegistro rotulo="Novo translado" aberto={aberto} onAlternar={alternar} alternarRef={alternarRef}>
       <form className={styles.form} onSubmit={salvar} noValidate aria-label="Novo translado">
-        <label className={styles.campo}>
+        <label className={`${styles.campo} ${styles.campoTipo}`}>
           <span>Tipo</span>
           <span className={styles.tipo}>
             <span className={styles.tipoGlifo} aria-hidden="true">
@@ -128,40 +190,8 @@ export function NovoTranslado({
             </select>
           </span>
         </label>
-        <label className={styles.campo}>
-          <span>Partida</span>
-          <input value={partida} maxLength={LIMITE_LOCAL} onChange={(e) => setPartida(e.target.value)} />
-        </label>
-        <label className={styles.campo}>
-          <span>Chegada</span>
-          <input
-            ref={chegadaRef}
-            value={chegada}
-            maxLength={LIMITE_LOCAL}
-            autoFocus
-            onChange={(e) => setChegada(e.target.value)}
-          />
-        </label>
-        {dias.length > 0 && (
-          <label className={styles.campo}>
-            <span>Dia</span>
-            <select value={data} onChange={(e) => setData(e.target.value)}>
-              {dias.map((dia) => (
-                <option key={isoDate(dia)} value={isoDate(dia)}>
-                  {formatWeekdayDayMonth(dia)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className={`${styles.campo} ${styles.campoHorario}`}>
-          <span>Saída</span>
-          <input type="time" value={saida} onChange={(e) => setSaida(e.target.value)} />
-        </label>
-        <label className={`${styles.campo} ${styles.campoHorario}`}>
-          <span>Chegada às</span>
-          <input type="time" value={horaChegada} onChange={(e) => setHoraChegada(e.target.value)} />
-        </label>
+        <CamposPonta rotulo="Origem" ponta={origem} dias={dias} onMudar={mudarOrigem} />
+        <CamposPonta rotulo="Destino" ponta={destino} dias={diasChegada} onMudar={mudarDestino} cidadeRef={destinoRef} />
         <label className={`${styles.campo} ${styles.campoValor}`}>
           <span>Valor</span>
           <input

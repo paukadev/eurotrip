@@ -193,6 +193,52 @@
   padding-left: calc(var(--sp-3) + 16px + var(--sp-2));
 }
 
+.campoTipo {
+  flex: 0 1 14rem;
+}
+
+/* Origem / Destino: one row of fields under a station label — the two ends of the rail.
+   The stations stay unlit (dashed) until the ticket is bought. */
+.grupo {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-3) 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-2);
+}
+
+.legenda {
+  float: left; /* puts the legend inside the flex row instead of on the border */
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.legendaEstacao {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  border: 1.5px dashed var(--border-3);
+}
+
+.grupo + .grupo {
+  padding-top: var(--sp-3);
+}
+
 .salvar {
   flex: 0 0 auto;
   min-height: 2.75rem;
@@ -232,6 +278,7 @@
   .form {
     padding: var(--sp-3);
   }
+
 
   /* Dia + Horário share line 1, Tipo and Descrição take full rows, Salvar stretches */
   .campo {

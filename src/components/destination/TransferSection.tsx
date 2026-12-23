@@ -1,23 +1,22 @@
 import { useCallback, useRef, useState } from "react";
 import type { CalendarDate } from "../../data/calendar";
-import { lerHorario, separarHorario } from "../../data/horarioTranslado";
+import { duracaoTranslado } from "../../data/horarioTranslado";
 import { marcarComprado, transladosConfigurado } from "../../data/translados";
 import type { TransferItem } from "../../data/trip";
 import { ItemStatusBadge } from "../ItemStatusBadge";
 import { MoneyAmount } from "../MoneyAmount";
+import { formatDayMonth, formatWeekdayDayMonth, isSameCalendarDate } from "../dateFormat";
 import { Toast, type MensagemToast } from "../Toast";
 import { Glyph, transferModeGlyph } from "./glyphs";
 import { NovoTranslado } from "./NovoTranslado";
 import styles from "./Reserva.module.css";
 
-/** "Partida · 02/01" — the date only when the schedule gives it. */
-const rotulo = (texto: string, data?: string) => (data ? `${texto} · ${data}` : texto);
+/** "Partida · 02/01" — the date only when there is one (arrival: only when it is another day). */
+const rotulo = (texto: string, data?: CalendarDate) => (data ? `${texto} · ${formatDayMonth(data)}` : texto);
 
-/**
- * A transfer as the same booking card as the lodging: the rail runs from the departure to
- * the arrival station, with the trip's length in the middle, lit once the ticket is bought.
- * Schedules in another shape fall back to the raw text.
- */
+const MODOS: Record<string, string> = { onibus: "ônibus", aviao: "avião" };
+const rotuloModo = (modo: string) => MODOS[modo] ?? modo;
+
 /** "Comprado": acende o item pendente. Some quando o banco confirma (o item chega comprado). */
 function BotaoComprado({ item, nome, onComprado }: { item: TransferItem; nome: string; onComprado: (texto: string) => void }) {
   const [salvando, setSalvando] = useState(false);
@@ -57,6 +56,10 @@ function BotaoComprado({ item, nome, onComprado }: { item: TransferItem; nome: s
   );
 }
 
+/**
+ * A transfer as the same booking card as the lodging: the rail runs from the origin to the
+ * destination station, with the trip's length in the middle, lit once the ticket is bought.
+ */
 export function TransferSection({
   transfer,
   from,
@@ -95,13 +98,18 @@ export function TransferSection({
       ) : (
         <ul className={styles.lista}>
           {transfer.map((item) => {
-            const origin = from ?? item.departure;
-            const { quando, notas } = item.time ? separarHorario(item.time) : { quando: "", notas: [] };
-            const horario = quando ? lerHorario(quando) : undefined;
-            const saida = item.departure ?? origin;
-            const chegada = horario?.estacaoChegada ?? item.arrival;
+            const { origin, destination } = item;
+            const cidadeOrigem = origin.city ?? from;
+            const cidadeDestino = destination.city;
+            const temHorario = Boolean(origin.time || destination.time);
+            const duracao = duracaoTranslado(origin, destination);
+            const saida = origin.station ?? cidadeOrigem;
+            const chegada = destination.station ?? cidadeDestino;
+            const diaChegada =
+              destination.date && !isSameCalendarDate(destination.date, origin.date) ? destination.date : undefined;
+            const notas = item.notes;
             const aceso = item.status === "comprado";
-            const nome = [origin, item.arrival].filter(Boolean).join(" → ") || item.title;
+            const nome = [cidadeOrigem, cidadeDestino].filter(Boolean).join(" → ") || item.title;
             const comprar = editavel && item.status === "pendente";
 
             return (
@@ -112,50 +120,50 @@ export function TransferSection({
                   </span>
                   <div className={styles.titulo}>
                     <strong className={styles.nome}>
-                      {item.arrival ? (
+                      {cidadeDestino ? (
                         <>
-                          <span className="sr-only">Translado {origin ? "de " : "para "}</span>
-                          {origin && (
+                          <span className="sr-only">Translado {cidadeOrigem ? "de " : "para "}</span>
+                          {cidadeOrigem && (
                             <>
-                              {origin} <span className={styles.seta} aria-hidden="true">→</span>
+                              {cidadeOrigem} <span className={styles.seta} aria-hidden="true">→</span>
                               <span className="sr-only"> para</span>{" "}
                             </>
                           )}
-                          {item.arrival}
+                          {cidadeDestino}
                         </>
                       ) : (
                         item.title
                       )}
                     </strong>
-                    {item.mode && <p className={styles.modo}>{item.mode}</p>}
+                    {item.mode && <p className={styles.modo}>{rotuloModo(item.mode)}</p>}
                   </div>
                   <span className={styles.status}>
                     <ItemStatusBadge status={item.status} />
                   </span>
                 </div>
 
-                {horario ? (
+                {temHorario ? (
                   <div className={styles.viagem}>
                     <dl className={`${styles.trilho} ${aceso ? styles.aceso : ""}`}>
                       <div className={styles.ponta}>
-                        <dt>{rotulo("Partida", horario.partida.data)}</dt>
-                        <dd className={styles.hora}>{horario.partida.hora}</dd>
+                        <dt>{rotulo("Partida", origin.date)}</dt>
+                        <dd className={styles.hora}>{origin.time ?? "—"}</dd>
                       </div>
                       <div className={styles.linha}>
                         <span className={styles.estacao} aria-hidden="true" />
                         <span className={styles.trecho} aria-hidden="true" />
-                        {horario.duracao && (
+                        {duracao && (
                           <span className={styles.meio}>
                             <span className="sr-only">duração </span>
-                            {horario.duracao}
+                            {duracao}
                           </span>
                         )}
                         <span className={styles.trecho} aria-hidden="true" />
                         <span className={styles.estacao} aria-hidden="true" />
                       </div>
                       <div className={`${styles.ponta} ${styles.volta}`}>
-                        <dt>{rotulo("Chegada", horario.chegada.data)}</dt>
-                        <dd className={styles.hora}>{horario.chegada.hora}</dd>
+                        <dt>{rotulo("Chegada", diaChegada)}</dt>
+                        <dd className={styles.hora}>{destination.time ?? "—"}</dd>
                       </div>
                     </dl>
                     {(saida || chegada) && (
@@ -167,8 +175,10 @@ export function TransferSection({
                       </p>
                     )}
                   </div>
-                ) : quando ? (
-                  <p className={styles.quando}>{quando}</p>
+                ) : origin.date ? (
+                  <p className={styles.quando}>
+                    {formatWeekdayDayMonth(origin.date)} · horário a definir
+                  </p>
                 ) : (
                   <p className={styles.modo}>Horário a definir</p>
                 )}

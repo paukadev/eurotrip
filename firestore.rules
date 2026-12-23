@@ -41,16 +41,27 @@ service cloud.firestore {
       return valor is string && valor.size() <= 80;
     }
 
+    // Uma ponta do trecho: as quatro chaves sempre presentes, "" quando não há valor.
+    function pontaTranslado(p, cidadeObrigatoria) {
+      return p is map
+        && p.keys().hasOnly(['cidade', 'estacao', 'dia', 'horario'])
+        && p.keys().hasAll(['cidade', 'estacao', 'dia', 'horario'])
+        && local(p.cidade)
+        && (!cidadeObrigatoria || p.cidade.matches('^\\S(.*\\S)?$'))
+        && local(p.estacao)
+        && p.dia is string
+        && p.dia.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$')
+        && p.horario is string
+        && p.horario.matches('^(~?([01][0-9]|2[0-3]):[0-5][0-9])?$');
+    }
+
     function transladoNovo(t) {
       return t is map
-        && t.keys().hasOnly(['modo', 'partida', 'chegada', 'horario', 'status', 'valor', 'moeda'])
-        && t.keys().hasAll(['modo', 'partida', 'chegada', 'horario', 'status'])
+        && t.keys().hasOnly(['modo', 'origem', 'destino', 'status', 'valor', 'moeda'])
+        && t.keys().hasAll(['modo', 'origem', 'destino', 'status'])
         && t.modo in ['trem', 'onibus', 'voo', 'carro', 'barco', 'outro']
-        && local(t.partida)
-        && local(t.chegada)
-        && t.chegada.matches('^\\S(.*\\S)?$')
-        && t.horario is string
-        && t.horario.size() <= 40
+        && pontaTranslado(t.origem, false)
+        && pontaTranslado(t.destino, true)
         && t.status == 'pendente'
         && (!('valor' in t)
           || (t.valor is number && t.valor > 0 && t.valor <= 1000000

@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import * as translados from "../../data/translados";
 import type { TransferItem } from "../../data/trip";
-import { montarHorario } from "./NovoTranslado";
 import { TransferSection } from "./TransferSection";
 
 vi.mock("../../data/translados", async (original) => ({
@@ -26,8 +25,9 @@ const PENDENTE: TransferItem = {
   status: "pendente",
   warnings: [],
   mode: "onibus",
-  departure: "Cracóvia",
-  arrival: "Budapeste",
+  origin: { city: "Cracóvia" },
+  destination: { city: "Budapeste" },
+  notes: [],
 };
 
 beforeEach(() => {
@@ -42,44 +42,60 @@ function renderizar(transfer: TransferItem[] = [PENDENTE]) {
   );
 }
 
-describe("montarHorario", () => {
-  it("monta o texto que o card lê, virando o dia quando chega antes da saída", () => {
-    expect(montarHorario(DIAS[1], "09:00", "13:20")).toBe("05/01 09:00 → 13:20");
-    expect(montarHorario(DIAS[1], "23:35", "06:25")).toBe("05/01 23:35 → 06/01 06:25");
-    expect(montarHorario(DIAS[1], "09:00", "")).toBe("05/01 09:00");
-    expect(montarHorario(DIAS[1], "", "10:00")).toBe("");
-  });
-});
-
 describe("Novo translado", () => {
-  it("abre, salva com os padrões do destino e mostra o toast", async () => {
+  it("abre, salva origem e destino e mostra o toast", async () => {
     renderizar([]);
     const botao = screen.getByRole("button", { name: "Novo translado" });
     fireEvent.click(botao);
     expect(botao).toHaveAttribute("aria-expanded", "true");
     const form = screen.getByRole("form", { name: "Novo translado" });
-    expect(within(form).getByLabelText("Partida")).toHaveValue("Cracóvia");
-    expect(within(form).getByLabelText("Chegada")).toHaveValue("Budapeste");
-    expect(within(form).getByLabelText("Dia")).toHaveValue("2027-01-05");
+    const origem = within(form).getByRole("group", { name: "Origem" });
+    const destino = within(form).getByRole("group", { name: "Destino" });
+    expect(within(origem).getByLabelText("Cidade")).toHaveValue("Cracóvia");
+    expect(within(destino).getByLabelText("Cidade")).toHaveValue("Budapeste");
+    expect(within(origem).getByLabelText("Dia")).toHaveValue("2027-01-05");
+    // a chegada pode ser no dia seguinte ao fim da estadia
+    expect(within(within(destino).getByLabelText("Dia")).getAllByRole("option")).toHaveLength(3);
 
     fireEvent.change(within(form).getByLabelText("Tipo"), { target: { value: "onibus" } });
-    fireEvent.change(within(form).getByLabelText("Saída"), { target: { value: "09:00" } });
-    fireEvent.change(within(form).getByLabelText("Chegada às"), { target: { value: "16:10" } });
+    fireEvent.change(within(origem).getByLabelText("Estação"), { target: { value: " Kraków MDA " } });
+    fireEvent.change(within(origem).getByLabelText("Horário"), { target: { value: "23:35" } });
+    fireEvent.change(within(destino).getByLabelText("Estação"), { target: { value: "Népliget" } });
+    fireEvent.change(within(destino).getByLabelText("Dia"), { target: { value: "2027-01-06" } });
+    fireEvent.change(within(destino).getByLabelText("Horário"), { target: { value: "06:25" } });
     fireEvent.change(within(form).getByLabelText("Valor"), { target: { value: "29,90" } });
     fireEvent.click(within(form).getByRole("button", { name: "Salvar" }));
 
     await waitFor(() =>
       expect(mT.incluirTranslado).toHaveBeenCalledWith("cracovia", {
         modo: "onibus",
-        partida: "Cracóvia",
-        chegada: "Budapeste",
-        horario: "05/01 09:00 → 16:10",
+        origem: { cidade: "Cracóvia", estacao: "Kraków MDA", dia: "2027-01-05", horario: "23:35" },
+        destino: { cidade: "Budapeste", estacao: "Népliget", dia: "2027-01-06", horario: "06:25" },
         valor: 29.9,
         moeda: "EUR",
       }),
     );
-    expect(await screen.findByText(/Translado incluído · Cracóvia → Budapeste, ter 05\/01 09:00/)).toBeInTheDocument();
+    expect(await screen.findByText(/Translado incluído · Cracóvia → Budapeste, ter 05\/01 23:35/)).toBeInTheDocument();
     expect(screen.queryByRole("form", { name: "Novo translado" })).not.toBeInTheDocument();
+  });
+
+  it("o dia da chegada acompanha o da partida até ser escolhido", () => {
+    renderizar([]);
+    fireEvent.click(screen.getByRole("button", { name: "Novo translado" }));
+    const origem = screen.getByRole("group", { name: "Origem" });
+    const destino = screen.getByRole("group", { name: "Destino" });
+    fireEvent.change(within(origem).getByLabelText("Dia"), { target: { value: "2027-01-04" } });
+    expect(within(destino).getByLabelText("Dia")).toHaveValue("2027-01-04");
+  });
+
+  it("recusa chegada antes da partida no mesmo dia", async () => {
+    renderizar([]);
+    fireEvent.click(screen.getByRole("button", { name: "Novo translado" }));
+    fireEvent.change(within(screen.getByRole("group", { name: "Origem" })).getByLabelText("Horário"), { target: { value: "23:35" } });
+    fireEvent.change(within(screen.getByRole("group", { name: "Destino" })).getByLabelText("Horário"), { target: { value: "06:25" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("A chegada é antes da partida");
+    expect(mT.incluirTranslado).not.toHaveBeenCalled();
   });
 
   it("recusa valor inválido", async () => {
