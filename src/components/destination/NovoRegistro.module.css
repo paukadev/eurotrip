@@ -151,7 +151,8 @@
   transition: border-color 0.15s ease;
 }
 
-.campoHorario input {
+.campoHorario input,
+.campoValor input {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   color-scheme: dark;

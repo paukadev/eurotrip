@@ -269,6 +269,13 @@ function addDays(date: CalendarDate, amount: number): CalendarDate {
   return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
 }
 
+/** Every calendar day of the stay, first to last; empty without both dates. */
+export function stayDays(stay: Pick<Stay, "startDate" | "endDate">): CalendarDate[] {
+  if (!stay.startDate || !stay.endDate) return [];
+  const total = Math.max(diffInDays(stay.startDate, stay.endDate) + 1, 0);
+  return Array.from({ length: total }, (_, i) => addDays(stay.startDate!, i));
+}
+
 function sortActivitiesWithinDay(activities: Activity[]): Activity[] {
   const timed = activities.filter((a) => a.time);
   const untimed = activities.filter((a) => !a.time);

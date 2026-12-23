@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { interpretarViagem, loadTrip, type LoadResult } from "../data/trip";
 import { firebaseConfigurado } from "../data/firebaseConfig";
+import { SEM_EXTRAS, aplicarExtras, ouvirExtras, type ExtrasViagem } from "../data/translados";
 import { EmptyState } from "../components/EmptyState";
 import styles from "./TripProvider.module.css";
 
@@ -28,6 +29,16 @@ function isEmptyTrip(result: LoadResult): boolean {
 
 export function TripProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ProviderState>({ phase: "loading" });
+  const [extras, setExtras] = useState<ExtrasViagem>(SEM_EXTRAS);
+
+  // Translados incluídos pelo app e itens marcados como comprados, por cima da viagem.
+  useEffect(() => (firebaseConfigurado() ? ouvirExtras(setExtras) : undefined), []);
+
+  const comExtras = useMemo<LoadResult | null>(() => {
+    if (state.phase !== "loaded") return null;
+    const { result } = state;
+    return result.ok ? { ...result, trip: aplicarExtras(result.trip, extras) } : result;
+  }, [state, extras]);
 
   useEffect(() => {
     let cancelado = false;
@@ -101,7 +112,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  const { result, aviso } = state;
+  const { aviso } = state;
+  const result = comExtras ?? state.result;
   const faixa = aviso ? (
     <div className={styles.aviso} role="status">
       {aviso}

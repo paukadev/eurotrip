@@ -171,6 +171,80 @@
   margin-left: auto;
 }
 
+/* "Comprado": an unlit lamp in the footer; hover/focus switches it on.
+   Only on pending items — once bought the item carries the lit badge instead. */
+.comprar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 2.75rem;
+  padding: var(--sp-2) var(--sp-4);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-2);
+  background: transparent;
+  border: 1px dashed var(--border-3);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.comprarLampada {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  border: 1px dashed var(--text-3);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.comprar:hover:not(:disabled),
+.comprar:focus-visible {
+  color: var(--accent-strong);
+  background: var(--accent-dim);
+  border-style: solid;
+  border-color: var(--accent-border);
+}
+
+.comprar:hover:not(:disabled) .comprarLampada,
+.comprar:focus-visible .comprarLampada,
+.comprar[aria-busy] .comprarLampada {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.comprar:disabled {
+  color: var(--text-muted);
+  cursor: progress;
+}
+
+.comprarErro {
+  flex-basis: 100%;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: 0.8rem;
+  color: var(--warn);
+  background: var(--warn-dim);
+  border: 1px solid var(--warn-border);
+  border-left-width: 3px;
+  border-radius: var(--r-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comprar,
+  .comprarLampada {
+    transition: none;
+  }
+}
+
 /* --- Transfer --- */
 .seta {
   color: var(--accent);
