@@ -15,44 +15,27 @@ const TRIP: Trip = {
       warnings: [],
       transfer: [
         { id: "berlin-translado-0", kind: "translado", title: "Translado para Praga", status: "pendente", warnings: [] },
+        { id: "berlin-translado-1", kind: "translado", title: "Translado para Dresden", status: "pendente", warnings: [] },
       ],
     },
-    { slug: "praga", name: "Praga", lodging: [], itinerary: [], warnings: [], transfer: [] },
   ],
 };
 
 describe("aplicarExtras", () => {
-  it("sem extras devolve a mesma viagem", () => {
-    expect(aplicarExtras(TRIP, { translados: [], comprados: new Set() })).toBe(TRIP);
+  it("sem compras devolve a mesma viagem", () => {
+    expect(aplicarExtras(TRIP, { comprados: new Set() })).toBe(TRIP);
   });
 
-  it("junta translados novos na estadia certa, pendentes", () => {
-    const trip = aplicarExtras(TRIP, {
-      translados: [
-        { id: "x1", destino: "praga", modo: "ônibus", partida: "Praga", chegada: "Viena", horario: "15/01 08:30 → 12:30", valor: 19, moeda: "EUR" },
-      ],
-      comprados: new Set(),
-    });
-    expect(trip.stays[1].transfer).toEqual([
-      expect.objectContaining({
-        id: "praga-novo-translado-x1",
-        status: "pendente",
-        mode: "ônibus",
-        departure: "Praga",
-        arrival: "Viena",
-        time: "15/01 08:30 → 12:30",
-        value: 19,
-        currency: "EUR",
-      }),
-    ]);
-    expect(trip.stays[0].transfer).toHaveLength(1);
+  it("acende só os itens marcados como comprados", () => {
+    const trip = aplicarExtras(TRIP, { comprados: new Set(["berlin-translado-1"]) });
+    expect(trip.stays[0].transfer.map((t) => t.status)).toEqual(["pendente", "comprado"]);
   });
+});
 
-  it("acende os itens marcados como comprados, do json e novos", () => {
-    const trip = aplicarExtras(TRIP, {
-      translados: [{ id: "x1", destino: "berlin", modo: "trem", partida: "", chegada: "Dresden", horario: "" }],
-      comprados: new Set(["berlin-translado-0", "berlin-novo-translado-x1"]),
-    });
-    expect(trip.stays[0].transfer.map((t) => t.status)).toEqual(["comprado", "comprado"]);
+describe("docId do destino", () => {
+  it("a estadia guarda o id do documento do Firestore, para gravar de volta", async () => {
+    const { interpretarViagem } = await import("./trip");
+    const result = interpretarViagem({ destinos: [{ docId: "berlin-2", name: "Berlin", inicioData: "2027-01-15", fimData: "2027-01-16" }] });
+    expect(result.ok && result.trip.stays[0]).toMatchObject({ slug: "berlin", docId: "berlin-2" });
   });
 });

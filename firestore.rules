@@ -28,7 +28,34 @@ service cloud.firestore {
 
     match /destinos/{doc} {
       allow read: if true;
-      allow write: if false;
+      allow create, delete: if false;
+      // O app só acrescenta um translado pendente ao fim da lista; nada mais muda.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['translados'])
+        && request.resource.data.translados is list
+        && request.resource.data.translados.size() == resource.data.get('translados', []).size() + 1
+        && request.resource.data.translados.hasAll(resource.data.get('translados', []))
+        && transladoNovo(request.resource.data.translados[resource.data.get('translados', []).size()]);
+    }
+
+    function local(valor) {
+      return valor is string && valor.size() <= 80;
+    }
+
+    function transladoNovo(t) {
+      return t is map
+        && t.keys().hasOnly(['modo', 'partida', 'chegada', 'horario', 'status', 'valor', 'moeda'])
+        && t.keys().hasAll(['modo', 'partida', 'chegada', 'horario', 'status'])
+        && t.modo in ['trem', 'onibus', 'voo', 'carro', 'barco', 'outro']
+        && local(t.partida)
+        && local(t.chegada)
+        && t.chegada.matches('^\\S(.*\\S)?$')
+        && t.horario is string
+        && t.horario.size() <= 40
+        && t.status == 'pendente'
+        && (!('valor' in t)
+          || (t.valor is number && t.valor > 0 && t.valor <= 1000000
+            && t.moeda in ['EUR', 'CZK', 'HUF', 'PLN', 'BRL']))
+        && (!('moeda' in t) || 'valor' in t);
     }
 
     match /destinos/{destino}/roteiro/{item} {
@@ -45,32 +72,6 @@ service cloud.firestore {
         && request.resource.data.titulo.size() >= 1
         && request.resource.data.titulo.size() <= 120
         && request.resource.data.titulo.matches('^\\S(.*\\S)?$')
-        && request.resource.data.criadoEm == request.time;
-    }
-
-    function local(valor) {
-      return valor is string && valor.size() <= 80;
-    }
-
-    match /translados/{item} {
-      allow read: if true;
-      allow update, delete: if false;
-      allow create: if request.resource.data.keys().hasOnly(['destino', 'modo', 'partida', 'chegada', 'horario', 'valor', 'moeda', 'criadoEm'])
-        && request.resource.data.keys().hasAll(['destino', 'modo', 'partida', 'chegada', 'horario', 'criadoEm'])
-        && request.resource.data.destino is string
-        && request.resource.data.destino.matches('^[a-z0-9-]{1,80}$')
-        && request.resource.data.modo in ['trem', 'ônibus', 'voo', 'carro', 'barco', 'outro']
-        && local(request.resource.data.partida)
-        && local(request.resource.data.chegada)
-        && request.resource.data.chegada.matches('^\\S(.*\\S)?$')
-        && request.resource.data.horario is string
-        && request.resource.data.horario.size() <= 40
-        && (!('valor' in request.resource.data)
-          || (request.resource.data.valor is number
-            && request.resource.data.valor > 0
-            && request.resource.data.valor <= 1000000
-            && request.resource.data.moeda in ['EUR', 'CZK', 'HUF', 'PLN', 'BRL']))
-        && (!('moeda' in request.resource.data) || 'valor' in request.resource.data)
         && request.resource.data.criadoEm == request.time;
     }
 

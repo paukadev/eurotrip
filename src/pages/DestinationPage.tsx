@@ -33,7 +33,7 @@ export function DestinationPage() {
       <TransferSection
         transfer={stay.transfer}
         from={stay.name}
-        slug={stay.slug}
+        docId={stay.docId}
         dias={stayDays(stay)}
         proximo={info.nextName}
       />

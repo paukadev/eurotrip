@@ -53,6 +53,8 @@ export interface Activity {
 
 export interface Stay {
   slug: string;
+  /** Id do documento em `destinos` no Firestore; ausente quando a viagem vem do arquivo. */
+  docId?: string;
   name: string;
   label?: string;
   startDate?: CalendarDate;
@@ -431,6 +433,7 @@ function normalize(raw: RawTrip): LoadResult {
 
     return {
       slug,
+      docId: candidate.raw.docId,
       name: candidate.name,
       label: candidate.raw.label,
       startDate: candidate.startDate,

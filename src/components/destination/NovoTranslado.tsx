@@ -14,7 +14,7 @@ import { NovoRegistro, estilosNovoRegistro as styles } from "./NovoRegistro";
 
 const ROTULO_MODO: Record<ModoTranslado, string> = {
   trem: "Trem",
-  "ônibus": "Ônibus",
+  onibus: "Ônibus",
   voo: "Voo",
   carro: "Carro",
   barco: "Barco",
@@ -40,13 +40,14 @@ export function montarHorario(dia: CalendarDate | undefined, saida: string, cheg
 
 /** "Novo translado": o mesmo collapse do roteiro, com os campos de um trecho. */
 export function NovoTranslado({
-  slug,
+  docId,
   dias,
   origem,
   proximo,
   onSalvo,
 }: {
-  slug: string;
+  /** Documento do destino em `destinos`, onde o translado é acrescentado. */
+  docId: string;
   dias: CalendarDate[];
   origem: string;
   proximo?: string;
@@ -88,8 +89,7 @@ export function NovoTranslado({
     setErro(null);
     setSalvando(true);
     try {
-      await incluirTranslado({
-        destino: slug,
+      await incluirTranslado(docId, {
         modo,
         partida: de,
         chegada: para,

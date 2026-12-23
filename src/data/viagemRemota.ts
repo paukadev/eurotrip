@@ -45,7 +45,7 @@ export function ouvirViagem(
   const pararDestinos = onSnapshot(
     collection(db, "destinos"),
     (snap) => {
-      destinos = snap.docs.map((d) => d.data() as DestinoDoc);
+      destinos = snap.docs.map((d) => ({ ...d.data(), docId: d.id }) as DestinoDoc);
       emitir();
     },
     falhar,
