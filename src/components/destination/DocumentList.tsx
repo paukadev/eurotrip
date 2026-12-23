@@ -32,12 +32,25 @@ function baixarBlob(blob: Blob, nome: string) {
   liberarDepois(url);
 }
 
+function extensao(nome: string): string | null {
+  const ponto = nome.lastIndexOf(".");
+  if (ponto <= 0 || ponto === nome.length - 1) return null;
+  const ext = nome.slice(ponto + 1);
+  return ext.length <= 5 ? ext.toUpperCase() : null;
+}
+
 export function DocumentList({ anexos }: { anexos: Anexo[] }) {
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
-  if (anexos.length === 0) return <p className={styles.vazio}>Nenhum documento anexado.</p>;
+  if (anexos.length === 0)
+    return (
+      <div className={`${styles.painel} ${styles.painelVazio}`}>
+        <span className={styles.estacao} aria-hidden="true" />
+        <p>Nenhum documento anexado.</p>
+      </div>
+    );
 
   async function visualizar(anexo: Anexo) {
     setErro(null);
@@ -90,14 +103,22 @@ export function DocumentList({ anexos }: { anexos: Anexo[] }) {
 
   return (
     <>
+      <p className={styles.contagem}>
+        {anexos.length} {anexos.length === 1 ? "documento" : "documentos"}
+      </p>
       <ul className={styles.lista}>
         {anexos.map((anexo) => (
           <li key={anexo.id} className={styles.item}>
             <span className={styles.chip}>
               <Glyph name={anexoGlyph(anexo.tipo)} />
             </span>
-            <span className={styles.nome}>{anexo.nome}</span>
-            <span className={styles.tipo}>{anexo.tipo}</span>
+            <span className={styles.texto}>
+              <span className={styles.nome}>{anexo.nome}</span>
+              <span className={styles.meta}>
+                <span className={styles.tipo}>{anexo.tipo}</span>
+                {extensao(anexo.nome) && <span className={styles.ext}>{extensao(anexo.nome)}</span>}
+              </span>
+            </span>
             <span className={styles.acoes}>
               <button
                 type="button"

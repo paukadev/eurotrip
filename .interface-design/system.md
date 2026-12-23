@@ -200,13 +200,23 @@ Always use these variables — no raw hex in components.
 - **Documents section** (`DocumentsSection.module.css`): the destination page's documents
   card, after the itinerary. Locked / no-access state = centered inset panel with dashed border-1, an **unlit
   station** (0.9rem, 2px dashed `--border-3`), quiet text and the lit "Entrar com Google"
-  pill. Signed in: data rows in a grid `glyph | name | type | actions` (under 30rem the
-  name moves to its own line). Type glyph in a neutral 1.5rem round chip
-  (`anexoGlyph`: Passagem→route, Hospedagem→bed, Ingressos→ticket, Outros→doc). Type is
-  a neutral mono pill — **never lit**, lit means "comprado". Visualizar/Baixar are 44px
+  pill. Empty list = the same unlit-station panel ("Nenhum documento anexado."). Signed in:
+  a mono "N documentos" count (right) over the list; each document is a **ticket stub**:
+  grid `glyph chip | name over "Tipo · EXT" | actions`, inset bg, border-1 (border-3 on
+  hover/focus-within), `overflow: hidden`. The actions sit past a **dashed tear line**
+  (`border-left` dashed `--border-3`) with two half-circle notches (`--surface-1` circles
+  centred on the top/bottom edges, clipped by the row). Type glyph in a neutral 2.5rem round
+  chip (`anexoGlyph`: Passagem→route, Hospedagem→bed, Ingressos→ticket, Outros→doc). Type
+  (mono `--text-3`) and the file extension (tiny mono tag) are neutral — **never lit**, lit
+  means "comprado". Visualizar/Baixar are 44px
   icon buttons (`eye`, `download`), unlit until hover/focus (bell look); busy =
-  `aria-busy` + pulsing glyph (off under reduced motion). Upload form follows Forms
-  (Tipo select + file input + lit "Anexar"). Footer: signed-in e-mail in mono
+  `aria-busy` + pulsing glyph (off under reduced motion). Upload form ("Anexar documento",
+  quiet h3) follows Forms: Tipo select + **file slot** + lit "Anexar". The native file input
+  is invisible but focusable; a second `<label>` draws a one-line slot (2.75rem): unlit
+  dashed `--border-3` with a dashed `upload` chip, "Escolher arquivo" + mono hint "PDF ou
+  imagem · até 25 MB" (the hint truncates first). With a file it **lights**: solid
+  accent-border, lit `doc` chip, file name (ellipsis) + size. Focus ring on the slot via
+  `input:focus-visible + .arquivo`. Footer: signed-in e-mail in mono
   `--text-3` + quiet "Sair". The signed-in part is keyed by `email:slug`, so form and
   list reset when the destination changes.
 - **Novo roteiro** (`NovoRoteiro.module.css`, top of the itinerary card): a full-width 44px
