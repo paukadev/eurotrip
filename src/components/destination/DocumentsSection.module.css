@@ -30,7 +30,20 @@
   color: var(--text-3);
 }
 
-/* --- List: data rows, grid glyph | name | type | actions --- */
+.painelVazio {
+  padding-block: var(--sp-4);
+}
+
+.contagem {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text-3);
+}
+
+/* --- List: each document is a ticket stub — glyph | name over type · ext ┊ actions --- */
 .lista {
   list-style: none;
   margin: 0;
@@ -41,51 +54,105 @@
 }
 
 .item {
+  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
+  column-gap: var(--sp-3);
+  padding-left: var(--sp-3);
   background: var(--surface-inset);
   border: 1px solid var(--border-1);
   border-radius: var(--r-1);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.item:hover,
+.item:focus-within {
+  border-color: var(--border-3);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
   color: var(--text-3);
   border: 1px solid var(--border-3);
   border-radius: 999px;
 }
 
 .chip svg {
-  width: 0.8rem;
-  height: 0.8rem;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  padding-block: var(--sp-3);
 }
 
 .nome {
-  min-width: 0;
   color: var(--text-1);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
-.tipo {
-  padding: 0.1rem var(--sp-2);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-3);
-  border: 1px solid var(--border-1);
-  border-radius: 999px;
-  white-space: nowrap;
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
 }
 
+/* type and extension: neutral, never lit (lit means comprado) */
+.tipo,
+.ext {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+}
+
+.ext {
+  padding: 0 0.35rem;
+  border: 1px solid var(--border-1);
+  border-radius: 0.3rem;
+}
+
+/* the stub: a dashed tear line with two notches, actions on the torn-off side */
 .acoes {
+  position: relative;
+  align-self: stretch;
   display: inline-flex;
+  align-items: center;
+  padding: 0 var(--sp-1) 0 var(--sp-2);
+  border-left: 1px dashed var(--border-3);
+}
+
+.acoes::before,
+.acoes::after {
+  content: "";
+  position: absolute;
+  left: calc(-0.4rem - 0.5px);
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border-1);
+  border-radius: 50%;
+}
+
+.acoes::before {
+  top: calc(-0.4rem - 1px);
+}
+
+.acoes::after {
+  bottom: calc(-0.4rem - 1px);
 }
 
 /* Icon action: unlit by default, the lamp switches on under the finger (like the bell) */
@@ -143,7 +210,125 @@
   color: var(--text-2);
 }
 
-/* --- Form: the Financeiro pattern --- */
+/* --- Form: the Financeiro pattern, with a file slot --- */
+.subtitulo {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+
+/* the native input stays focusable but invisible; its second label draws the slot */
+.campo .arquivoInput {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.arquivo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 2.75rem;
+  padding: 0 var(--sp-3) 0 0.35rem;
+  background: var(--surface-inset);
+  border: 1px dashed var(--border-3);
+  border-radius: var(--r-1);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.arquivo:hover {
+  border-color: var(--accent-border);
+}
+
+.arquivoInput:focus-visible + .arquivo {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.arquivoChip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  color: var(--text-3);
+  border: 1px dashed var(--border-3);
+  border-radius: 999px;
+}
+
+.arquivoChip svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* one line, like the other fields: name (ellipsis) then the hint */
+.arquivoTexto {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+  font-size: 0.9rem;
+  color: var(--text-2);
+}
+
+.arquivoNome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arquivoDica {
+  flex: none;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-3);
+}
+
+/* empty: the call to action wins, the hint gives way first */
+.arquivo:not(.arquivoEscolhido) .arquivoNome {
+  flex: none;
+}
+
+.arquivo:not(.arquivoEscolhido) .arquivoDica {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* a file is in the slot: the lamp is on */
+.arquivoEscolhido {
+  border-style: solid;
+  border-color: var(--accent-border);
+}
+
+.arquivoEscolhido .arquivoChip {
+  color: var(--accent-strong);
+  background: var(--accent-dim);
+  border-style: solid;
+  border-color: var(--accent-border);
+  box-shadow: 0 0 10px -2px var(--accent-glow);
+}
+
+.arquivoEscolhido .arquivoTexto {
+  color: var(--text-1);
+}
 .form {
   display: flex;
   flex-wrap: wrap;
@@ -155,6 +340,7 @@
 }
 
 .campo {
+  position: relative;
   flex: 1 1 9rem;
   min-width: 0;
   display: flex;
@@ -291,18 +477,17 @@
 
 @media (max-width: 30rem) {
   .item {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    row-gap: 0;
+    column-gap: var(--sp-2);
+    padding-left: var(--sp-2);
   }
 
-  .nome {
-    grid-column: 2 / -1;
-    padding-top: var(--sp-2);
+  .chip {
+    width: 2.25rem;
+    height: 2.25rem;
   }
 
-  .tipo {
-    grid-column: 2;
-    justify-self: start;
+  .acoes {
+    padding-left: var(--sp-1);
   }
 
   .botao {
@@ -313,6 +498,8 @@
 @media (prefers-reduced-motion: reduce) {
   .acao,
   .acaoTexto,
+  .item,
+  .arquivo,
   .campo input,
   .campo select,
   .botao {

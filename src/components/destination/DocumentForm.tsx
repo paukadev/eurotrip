@@ -1,7 +1,13 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { TIPOS_ANEXO, registrarAnexo, type TipoAnexo } from "../../data/anexos";
 import { LIMITE_BYTES, enviarArquivo } from "../../data/drive";
+import { Glyph } from "./glyphs";
 import styles from "./DocumentsSection.module.css";
+
+function formatarTamanho(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
+}
 
 export function DocumentForm({ slug }: { slug: string }) {
   const [tipo, setTipo] = useState<TipoAnexo | "">("");
@@ -9,6 +15,7 @@ export function DocumentForm({ slug }: { slug: string }) {
   const [campoArquivo, setCampoArquivo] = useState(0);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const idArquivo = useId();
 
   async function enviar(evento: FormEvent) {
     evento.preventDefault();
@@ -39,7 +46,10 @@ export function DocumentForm({ slug }: { slug: string }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={enviar} noValidate>
+    <form className={styles.form} onSubmit={enviar} noValidate aria-labelledby={`${idArquivo}-titulo`}>
+      <h3 id={`${idArquivo}-titulo`} className={styles.subtitulo}>
+        Anexar documento
+      </h3>
       <label className={styles.campo}>
         <span>Tipo</span>
         <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoAnexo | "")}>
@@ -51,15 +61,28 @@ export function DocumentForm({ slug }: { slug: string }) {
           ))}
         </select>
       </label>
-      <label className={`${styles.campo} ${styles.campoLargo}`}>
-        <span>Arquivo</span>
+      <div className={`${styles.campo} ${styles.campoLargo}`}>
+        <label htmlFor={idArquivo}>Arquivo</label>
         <input
           key={campoArquivo}
+          id={idArquivo}
+          className={styles.arquivoInput}
           type="file"
           accept=".pdf,image/*"
           onChange={(e) => setArquivo(e.target.files?.[0] ?? null)}
         />
-      </label>
+        <label htmlFor={idArquivo} className={`${styles.arquivo} ${arquivo ? styles.arquivoEscolhido : ""}`}>
+          <span className={styles.arquivoChip} aria-hidden="true">
+            <Glyph name={arquivo ? "doc" : "upload"} />
+          </span>
+          <span className={styles.arquivoTexto}>
+            <span className={styles.arquivoNome}>{arquivo ? arquivo.name : "Escolher arquivo"}</span>
+            <span className={styles.arquivoDica}>
+              {arquivo ? formatarTamanho(arquivo.size) : "PDF ou imagem · até 25 MB"}
+            </span>
+          </span>
+        </label>
+      </div>
       <button type="submit" className={styles.botao} disabled={enviando}>
         {enviando ? "Enviando…" : "Anexar"}
       </button>
