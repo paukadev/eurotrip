@@ -9,7 +9,7 @@ import type { TipoAnexo } from "../../data/anexos";
 
 export type GlyphName =
   | "train" | "bus" | "plane" | "meal" | "walk" | "ticket" | "route" | "dot" | "bell"
-  | "bed" | "doc" | "eye" | "download";
+  | "bed" | "doc" | "eye" | "download" | "pin";
 
 const PATHS: Record<GlyphName, ReactElement> = {
   train: (
@@ -57,6 +57,12 @@ const PATHS: Record<GlyphName, ReactElement> = {
       <path d="M8 1.75v1" />
       <path d="M4 10.75V7.25a4 4 0 0 1 8 0v3.5l1.25 1.5H2.75z" />
       <path d="M6.5 13.75a1.5 1.5 0 0 0 3 0" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M8 14.25s4.25-4.1 4.25-7.5a4.25 4.25 0 0 0-8.5 0c0 3.4 4.25 7.5 4.25 7.5Z" />
+      <circle cx="8" cy="6.75" r="1.5" />
     </>
   ),
   bed: (

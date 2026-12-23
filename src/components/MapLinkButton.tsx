@@ -1,3 +1,4 @@
+import { Glyph } from "./destination/glyphs";
 import styles from "./MapLinkButton.module.css";
 
 /**
@@ -15,7 +16,7 @@ export function MapLinkButton({ url, label }: { url?: string; label?: string }) 
       rel="noopener noreferrer"
       aria-label={label ? `Ver ${label} no mapa` : undefined}
     >
-      <span aria-hidden="true">📍</span>
+      <Glyph name="pin" className={styles.pin} />
       <span>Ver no mapa</span>
     </a>
   );
