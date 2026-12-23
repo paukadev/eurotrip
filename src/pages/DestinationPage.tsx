@@ -1,6 +1,6 @@
 import { useParams } from "react-router";
 import { useTrip } from "../app/TripProvider";
-import { findStayBySlug, stayHeader } from "../data/derive";
+import { findStayBySlug, stayDays, stayHeader } from "../data/derive";
 import { WarningNotice } from "../components/WarningNotice";
 import { StayHeader } from "../components/destination/StayHeader";
 import { StayNav } from "../components/destination/StayNav";
@@ -30,7 +30,13 @@ export function DestinationPage() {
       <StayNav info={info} />
       <AgendaBar />
       <LodgingSection lodging={stay.lodging} />
-      <TransferSection transfer={stay.transfer} from={stay.name} />
+      <TransferSection
+        transfer={stay.transfer}
+        from={stay.name}
+        slug={stay.slug}
+        dias={stayDays(stay)}
+        proximo={info.nextName}
+      />
       <ItineraryByDay stay={stay} />
       <DocumentsSection slug={stay.slug} />
       <WarningNotice warnings={stay.warnings} />

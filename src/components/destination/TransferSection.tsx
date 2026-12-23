@@ -1,8 +1,13 @@
+import { useCallback, useRef, useState } from "react";
+import type { CalendarDate } from "../../data/calendar";
 import { lerHorario, separarHorario } from "../../data/horarioTranslado";
+import { marcarComprado, transladosConfigurado } from "../../data/translados";
 import type { TransferItem } from "../../data/trip";
 import { ItemStatusBadge } from "../ItemStatusBadge";
 import { MoneyAmount } from "../MoneyAmount";
+import { Toast, type MensagemToast } from "../Toast";
 import { Glyph, transferModeGlyph } from "./glyphs";
+import { NovoTranslado } from "./NovoTranslado";
 import styles from "./Reserva.module.css";
 
 /** "Partida · 02/01" — the date only when the schedule gives it. */
@@ -13,10 +18,78 @@ const rotulo = (texto: string, data?: string) => (data ? `${texto} · ${data}` :
  * the arrival station, with the trip's length in the middle, lit once the ticket is bought.
  * Schedules in another shape fall back to the raw text.
  */
-export function TransferSection({ transfer, from }: { transfer: TransferItem[]; from?: string }) {
+/** "Comprado": acende o item pendente. Some quando o banco confirma (o item chega comprado). */
+function BotaoComprado({ item, nome, onComprado }: { item: TransferItem; nome: string; onComprado: (texto: string) => void }) {
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState(false);
+
+  async function clicar() {
+    setErro(false);
+    setSalvando(true);
+    try {
+      await marcarComprado(item.id);
+      onComprado(`Translado comprado · ${nome}`);
+    } catch {
+      setErro(true);
+      setSalvando(false);
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.comprar}
+        onClick={() => void clicar()}
+        disabled={salvando}
+        aria-busy={salvando || undefined}
+      >
+        <span className={styles.comprarLampada} aria-hidden="true" />
+        {salvando ? "Salvando…" : "Comprado"}
+        <span className="sr-only">: marcar {nome} como comprado</span>
+      </button>
+      {erro && (
+        <p className={styles.comprarErro} role="alert">
+          Não foi possível marcar como comprado. Tente de novo.
+        </p>
+      )}
+    </>
+  );
+}
+
+export function TransferSection({
+  transfer,
+  from,
+  slug,
+  dias = [],
+  proximo,
+}: {
+  transfer: TransferItem[];
+  from?: string;
+  /** Com o slug (e Firebase configurado), o card ganha "Novo translado" e o botão "Comprado". */
+  slug?: string;
+  dias?: CalendarDate[];
+  proximo?: string;
+}) {
+  const editavel = Boolean(slug) && transladosConfigurado();
+  const [mensagem, setMensagem] = useState<MensagemToast | null>(null);
+  const proximoId = useRef(0);
+  const mostrar = useCallback((texto: string) => setMensagem({ id: ++proximoId.current, texto }), []);
+  const fechar = useCallback(() => setMensagem(null), []);
+
   return (
     <section>
       <h2>Translado</h2>
+      {editavel && slug && (
+        <NovoTranslado
+          key={slug}
+          slug={slug}
+          dias={dias}
+          origem={from ?? ""}
+          proximo={proximo}
+          onSalvo={mostrar}
+        />
+      )}
       {transfer.length === 0 ? (
         <p>Sem translado registrado.</p>
       ) : (
@@ -28,6 +101,8 @@ export function TransferSection({ transfer, from }: { transfer: TransferItem[]; 
             const saida = item.departure ?? origin;
             const chegada = horario?.estacaoChegada ?? item.arrival;
             const aceso = item.status === "comprado";
+            const nome = [origin, item.arrival].filter(Boolean).join(" → ") || item.title;
+            const comprar = editavel && item.status === "pendente";
 
             return (
               <li key={item.id} className={styles.item}>
@@ -106,9 +181,10 @@ export function TransferSection({ transfer, from }: { transfer: TransferItem[]; 
                   </ul>
                 )}
 
-                {item.value !== undefined && (
+                {(item.value !== undefined || comprar) && (
                   <div className={styles.rodape}>
-                    <MoneyAmount value={item.value} currency={item.currency} />
+                    {item.value !== undefined ? <MoneyAmount value={item.value} currency={item.currency} /> : <span />}
+                    {comprar && <BotaoComprado item={item} nome={nome} onComprado={mostrar} />}
                   </div>
                 )}
               </li>
@@ -116,6 +192,7 @@ export function TransferSection({ transfer, from }: { transfer: TransferItem[]; 
           })}
         </ul>
       )}
+      {editavel && <Toast mensagem={mensagem} onFechar={fechar} />}
     </section>
   );
 }

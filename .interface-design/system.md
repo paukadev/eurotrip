@@ -219,7 +219,17 @@ Always use these variables — no raw hex in components.
   `input:focus-visible + .arquivo`. Footer: signed-in e-mail in mono
   `--text-3` + quiet "Sair". The signed-in part is keyed by `email:slug`, so form and
   list reset when the destination changes.
-- **Novo roteiro** (`NovoRoteiro.module.css`, top of the itinerary card): a full-width 44px
+- **Novo translado** (`NovoTranslado.tsx`, top of the Translado card): the same collapse
+  (`NovoRegistro`) with Tipo (mode glyph inside) · Partida (stay name) · Chegada (next stay)
+  · Dia (default: last day) · Saída / Chegada às (mono times) · Valor · Moeda. The times
+  become the card's schedule text ("05/01 09:00 → 13:20", next day when arrival < departure).
+  Saved in `translados` (Firestore) and merged into the trip by `TripProvider`.
+- **Comprado button** (`Reserva.module.css` `.comprar`): only on **pendente** transfers, in
+  the card footer (right). An unlit lamp pill — dashed `--border-3`, dashed 0.55rem dot —
+  that lights on hover/focus (accent-dim fill, accent-border, glowing dot). Writes
+  `compras/{itemId}`; `TripProvider` turns the item comprado, so the badge lights and the
+  button disappears. Toast "Translado comprado · Praga → Pilsen".
+- **Novo roteiro** (`NovoRegistro.tsx` + `.module.css`, shared collapse; top of the itinerary card): a full-width 44px
   collapse button (`aria-expanded`/`aria-controls`) drawn as an **unlit station** — dashed
   `--border-3` edge, 2rem dashed chip with a "+" that turns "−" when open, rotating `▸`
   caret; hover lights the edge/chip (`--accent-border`). Open, the Forms pattern sits in the
