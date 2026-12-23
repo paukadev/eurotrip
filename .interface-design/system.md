@@ -209,6 +209,16 @@ Always use these variables — no raw hex in components.
   (Tipo select + file input + lit "Anexar"). Footer: signed-in e-mail in mono
   `--text-3` + quiet "Sair". The signed-in part is keyed by `email:slug`, so form and
   list reset when the destination changes.
+- **Novo roteiro** (`NovoRoteiro.module.css`, top of the itinerary card): a full-width 44px
+  collapse button (`aria-expanded`/`aria-controls`) drawn as an **unlit station** — dashed
+  `--border-3` edge, 2rem dashed chip with a "+" that turns "−" when open, rotating `▸`
+  caret; hover lights the edge/chip (`--accent-border`). Open, the Forms pattern sits in the
+  same dashed edge (Dia select when the stay has >1 day · Horário mono `type="time"` · Tipo
+  select with the kind glyph inside · Descrição wide · lit "Salvar"). Saving closes it,
+  returns focus to the toggle and raises the itinerary toast "Roteiro incluído · Jantar,
+  qua 30/12 18:30". Items live in `destinos/{slug}/roteiro` (Firestore, open create like
+  `financeiro`) and merge into the day list in real time. Under 30rem: Dia + Horário share
+  a row, Tipo/Descrição/Salvar go full width. Hidden without Firebase.
 - **Warning** (`WarningNotice.module.css`): warn-dim bg, warn border with 3px left edge.
 - **Empty / status / 404**: centered panel, surface-1/inset, dashed or solid border-1,
   `--text-2/3`, mono for status text, topped by an **unlit station** (0.9rem circle, 2px
