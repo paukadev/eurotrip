@@ -103,7 +103,7 @@ function Breakdown({
 }
 
 /**
- * One currency: code, a proportion bar (comprado lit amber, pendente the
+ * One currency: code, a proportion bar (comprado lit, pendente the
  * unlit dashed remainder) and both amounts. The visual row is decorative;
  * assistive tech reads one sentence instead.
  */

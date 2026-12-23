@@ -6,18 +6,19 @@ below instead of reinventing them.
 
 ## Direction & Feel
 
-**A train window at dusk crossing Central Europe in winter** — deep cold-blue dark
-outside, warm amber lamplight inside. Cozy but precise. Not a generic dark dashboard.
+**A snowy winter night in Central Europe** (palette "Noite de neve") — cold graphite
+dark, ice-blue light like snow under the tram's lamps. Calm and precise. Not a generic
+dark dashboard.
 
 - **Committed to dark only** (`color-scheme: dark`). Do not add a light theme unless asked.
 - The tension of **warm light in cold dark** is the whole idea — keep the canvas cold
-  (midnight indigo) and let the single amber accent carry all warmth/meaning.
+  (cold graphite) and let the single ice-blue accent carry all light/meaning.
 
 ## Signature — "lit vs unlit"
 
 The load-bearing idea, reused across components:
 
-- **comprado** (bought/secured) = **lit**: warm amber fill + glow. The lamp is on.
+- **comprado** (bought/secured) = **lit**: ice-blue fill + glow. The lamp is on.
 - **pendente** = **unlit**: dim, transparent, dashed outline. Not yet lit.
 
 Appears in: `ItemStatusBadge` (both variants), `ConsolidatedChecklist` counts (lit vs
@@ -38,16 +39,16 @@ dramatic drop shadows.
 
 Always use these variables — no raw hex in components.
 
-- **Surfaces** (whisper-quiet elevation): `--bg` #0c0e17 · `--surface-1` #12141f (cards) ·
-  `--surface-2` #191c2a (raised/hover) · `--surface-inset` #090a11 (map panel, data rows).
-- **Text hierarchy** (warm-white → cool dusk): `--text-1` #f4f1ea · `--text-2` #b8bccc
-  (body) · `--text-3` #7c8199 (metadata) · `--text-muted` #565b70.
+- **Surfaces** (whisper-quiet elevation): `--bg` #0a0e13 · `--surface-1` #10161d (cards) ·
+  `--surface-2` #172029 (raised/hover) · `--surface-inset` #06090d (map panel, data rows).
+- **Text hierarchy** (snow white → frosted grey): `--text-1` #eef4f8 · `--text-2` #b3c0cd
+  (body) · `--text-3` #7a8899 (metadata) · `--text-muted` #535e6b.
 - **Borders** (low-opacity, cool): `--border-1` .09 (standard) · `--border-2` .05 (soft) ·
   `--border-3` .16 (emphasis).
-- **Accent — warm amber lamplight (the ONE accent):** `--accent` #e6a94e ·
-  `--accent-strong` #f2bd6b · `--accent-dim` rgba(.14) fill · `--accent-border` rgba(.4) ·
+- **Accent — ice-blue light (the ONE accent):** `--accent` #7cc4f0 ·
+  `--accent-strong` #a6d9f8 · `--accent-dim` rgba(.14) fill · `--accent-border` rgba(.4) ·
   `--accent-glow` rgba(.28). Means warmth / secured / active / interactive.
-- **Semantic:** `--warn` #dd9a6c (+`--warn-dim`, `--warn-border`) terracotta dusk for
+- **Semantic:** `--warn` #e3a857 (+`--warn-dim`, `--warn-border`) warm amber for
   warnings and out-of-range. Pendente has **no** loud color — it is the unlit state.
 - **Spacing** (base 0.25rem): `--sp-1`..`--sp-7` = .25/.5/.75/1/1.5/2/3rem.
 - **Radius:** `--r-1` .5rem (inputs/badges) · `--r-2` .875rem (cards) · `--r-3` 1.25rem.
@@ -63,7 +64,7 @@ Always use these variables — no raw hex in components.
 
 - `h1`: `clamp(1.55rem, …, 2.1rem)`, weight 650, tracking -0.02em, `--text-1`.
 - `h2`: rendered as an **eyebrow** — 0.72rem, uppercase, tracking .14em, `--text-3`, with
-  an amber tick via `::before`. All section titles use this automatically.
+  an accent tick via `::before`. All section titles use this automatically.
 - `h3`: 0.9rem, weight 600, `--text-1`.
 - Data/number-heavy text: monospace + tabular-nums (use `.tabular` or component classes).
 - Dates: helpers in `src/components/dateFormat.ts` — `formatWeekdayDayMonth` ("qua 30/12"),
@@ -94,29 +95,29 @@ Always use these variables — no raw hex in components.
 ## Component patterns (reused 2+ times)
 
 - **Booking-item badge** (`ItemStatusBadge.module.css`): pill, mono 0.72rem. `.comprado`
-  amber-dim fill + border + glow; `.pendente` transparent, `--text-3`, **dashed**
+  accent-dim fill + border + glow; `.pendente` transparent, `--text-3`, **dashed**
   `--border-3`.
 - **Stat readout pair** (`ConsolidatedChecklist`): two flex pills; first (comprado) lit
-  amber, second (pendente) `--surface-2` dim. Mono tabular numbers. Each pill is a
+  accent, second (pendente) `--surface-2` dim. Mono tabular numbers. Each pill is a
   `<button>` toggle (`aria-expanded`/`aria-controls`, rotating `▸` caret) that opens a
   **breakdown panel** below — inset list (data-row pattern), capped `18rem` + scroll,
   `breakdownIn` fade/slide. Panel border carries lit/unlit: `--accent-border` for
   comprado, **dashed** `--border-3` for pendente. Only one panel open at a time.
 - **Rail timeline** (`Timeline.module.css`): `.list` padding-left 1.75rem, vertical rail
-  via `.list::before` (amber→border gradient), station node via `.item::before` (0.7rem
-  dot) that fills amber + glows on hover. No inner scroll — the page scrolls. Each station
+  via `.list::before` (accent→border gradient), station node via `.item::before` (0.7rem
+  dot) that fills accent + glows on hover. No inner scroll — the page scrolls. Each station
   card is a grid `[city · dates · nights] [pending dots] [chevron]`: short dates without
-  year ("30/12 – 02/01", `<time dateTime>` keeps the year); the chevron (text-3 → amber,
+  year ("30/12 – 02/01", `<time dateTime>` keeps the year); the chevron (text-3 → accent,
   nudges 2px on hover) says the card opens the city. Under 30rem the dates/nights drop
   below the name and the " — " separator hides. **Current city** (during the trip):
-  `.current` keeps the node lit, accent border + amber-dim wash, `aria-current="step"`,
+  `.current` keeps the node lit, accent border + accent-dim wash, `aria-current="step"`,
   and an "agora" tag. Focus ring uses `outline-offset: -1px` because the list clips overflow.
 - **Pending dots** (Timeline): one unlit lamp per item with status `pendente` in that city
   (`pendingItemCount`; `gratuito` is not pending): 0.5rem circles, 1px **dashed**
   `--text-3`, capped at 5 then mono "+N". Visual is `aria-hidden`; `.sr-only` reads
   "N itens em aberto" (deliberately not the word "pendente", which tests query elsewhere).
 - **Countdown banner** (`CountdownBanner`): inline-grid — lamp dot | lead line ("Faltam 9
-  dias", glowing amber) over a quiet detail line (mono 0.8rem, `--text-2`, the time in
+  dias", glowing accent) over a quiet detail line (mono 0.8rem, `--text-2`, the time in
   `--text-1`). Detail = next milestone from `tripMilestone()`: before the trip "chegada em
   Berlin qua 30/12 16:50" (the "Chegada…" itinerary item of the first day, else the
   earliest timed item, else only the date); during it "em Praga · próxima parada Viena qua
@@ -124,33 +125,33 @@ Always use these variables — no raw hex in components.
 - **Currency proportion bar** (`ConsolidatedChecklist`): one inset row per currency, grid
   `code | bar | comprado | pendente` (under 30rem: code + amounts on line 1, bar full-width
   on line 2). The bar's track is the **unlit** state (1px dashed `--border-3`, pill); the
-  comprado share fills it **lit** (amber + glow). Amounts pt-BR via `MoneyAmount`/`formatAmount`:
+  comprado share fills it **lit** (accent + glow). Amounts pt-BR via `MoneyAmount`/`formatAmount`:
   comprado `--accent-strong`, pendente `--text-2`, zero `--text-muted`. A legend row with lit
   dot / dashed dot labels the columns. Visual row is `aria-hidden`; `.sr-only` keeps the
   sentence "EUR: comprado 473,12 · pendente 72,00" (tests query "EUR: comprado").
 - **Itinerary day** (`ItineraryByDay.module.css`): **sticky day header** at
   `top: var(--bar-height)`, bleeding to the card edges (`--day-bleed` = section padding),
   surface-1 + border-bottom; mono "30/12" + weekday in `--text-3`, leading tick (unlit
-  `--border-3`). **Today** lights it: amber tick with glow, `--accent-strong` text,
+  `--border-3`). **Today** lights it: accent tick with glow, `--accent-strong` text,
   `--accent-border` underline and a lit "hoje" pill. Activity rows are a grid
   `time | glyph | title | meta` separated by `--border-2`.
 - **Kind glyphs** (`destination/glyphs.tsx`): one 16×16 line set (1.5 stroke, currentColor,
   always `aria-hidden`): train, bus, plane, meal, walk, ticket, route, dot, bed, doc, eye, download.
   `activityKindGlyph(kind)` / `transferModeGlyph(mode)` map data to glyphs. Shown in a
-  round chip (2.5rem, 1.25rem glyph, in itinerary rows; 1.5rem elsewhere): neutral `--text-3`; bought attraction lit (amber-dim fill + border +
+  round chip (2.5rem, 1.25rem glyph, in itinerary rows; 1.5rem elsewhere): neutral `--text-3`; bought attraction lit (accent-dim fill + border +
   glow); pending attraction unlit (dashed `--border-3`). Reuse this set before drawing a new
   glyph.
 - **Lodging check-in/out cells** (`BookingCard.module.css` `.cells`): a `<dl>` of two equal
   inset cells joined by 1px `--border-2` gaps; `dt` eyebrow (0.68rem uppercase `--text-3`),
   `dd` mono "sáb 02/01" in `--text-1`.
 - **Transfer route header**: mode glyph in a 1.5rem round chip (1px solid `--border-3`) +
-  "Origem → Destino" (amber arrow, `.sr-only` "Translado de … para …") + mono mode label;
-  schedule below in mono amber `.when`.
+  "Origem → Destino" (accent arrow, `.sr-only` "Translado de … para …") + mono mode label;
+  schedule below in mono accent `.when`.
 - **StayNav** (`StayNav.module.css`): two 44px link pills — "← Anterior · Berlin" /
-  "Próximo · Viena →"; label `--text-3`, city `--text-1` 600 with ellipsis, amber arrows,
+  "Próximo · Viena →"; label `--text-3`, city `--text-1` 600 with ellipsis, accent arrows,
   hover `--accent-border`.
 - **Data rows** (itinerary/lodging/transfer/financeiro entries): `--surface-inset` bg, border-1, r-1; times
-  in `.time` = mono amber; titles in `.title` = `--text-1`, `flex: 1 1 auto`.
+  in `.time` = mono accent; titles in `.title` = `--text-1`, `flex: 1 1 auto`.
 - **Calendar reminder bell** (`CalendarReminderButton`): icon-only 2.5rem round (1.25rem glyph)
   `<button>` in the itinerary row's first grid column (`bell time glyph title meta`),
   before the time. Unlit by default (`--text-3`, solid `--border-1`); lights on
@@ -165,18 +166,20 @@ Always use these variables — no raw hex in components.
   "Lembrete criado · Castelo, dom 03/01 10:00" (no time for untimed items).
 - **Toast** (`Toast.tsx`, one per `ItineraryByDay`): brief success confirmation, a lamp
   switching on. Fixed bottom-center (safe-area aware), pill `--surface-2` + `--accent-border`
-  + `--shadow-card` and a soft `--accent-glow`; 0.55rem amber lamp dot (same glow as the
+  + `--shadow-card` and a soft `--accent-glow`; 0.55rem accent lamp dot (same glow as the
   countdown lamp) + mono tabular text in `--text-1`. Rises 0.5rem and fades in (fade only
   under reduced motion); closes after 4 s or on tap (it is a `<button>`). The
   `role="status"` region (`aria-label="Notificações"`) is always mounted; a new `id`
   restarts the timer. Success only — errors stay inline in the row (`.aviso`).
-- **Agenda bar** (`AgendaBar`, right below `StayHeader` on the destination page): asks for
-  the calendar session, since browsers only open the Google window inside a tap. Slim inset
-  strip with dashed border-1 and the **unlit station** (0.9rem dashed `--border-3`); text
-  "Agenda desconectada" (`--text-1` 600) over a `--text-3` line; quiet "Agora não" text
-  button + lit "Conectar agenda" pill (accent-dim fill, accent-border), both 44px tall.
-  Hidden when the token is valid, offline, after a network failure on connect, or after
-  "Agora não" (until the tab closes). Reappears when the 1 h token expires.
+- **Agenda bar** (`AgendaBar`, on the destination page right after `StayNav`, `margin-bottom`
+  `--sp-5`): asks for the calendar session, since browsers only open the Google window inside
+  a tap. A section-like card (`--surface-1`, border-1, `--r-2`, `--shadow-card`) holding the
+  itinerary **bell chip, unlit** (2.5rem, dashed `--border-3`, `--text-3`) + "Agenda
+  desconectada" (`--text-1` 600) over a `--text-3` line + quiet "Agora não" and the lit
+  "Conectar agenda" pill, both 44px. Under 36rem the actions take their own full-width row
+  (pill stretches, "Agora não" first). Hidden when the token is valid, offline, after a
+  network failure on connect, or after "Agora não" (until the tab closes); reappears when
+  the 1 h token expires.
 - **Documents section** (`DocumentsSection.module.css`): the destination page's documents
   card, after the itinerary. Locked / no-access state = centered inset panel with dashed border-1, an **unlit
   station** (0.9rem, 2px dashed `--border-3`), quiet text and the lit "Entrar com Google"
@@ -192,22 +195,22 @@ Always use these variables — no raw hex in components.
 - **Warning** (`WarningNotice.module.css`): warn-dim bg, warn border with 3px left edge.
 - **Empty / status / 404**: centered panel, surface-1/inset, dashed or solid border-1,
   `--text-2/3`, mono for status text, topped by an **unlit station** (0.9rem circle, 2px
-  dashed `--border-3`). The 404's way back is a lit pill link (amber-dim, 44px).
+  dashed `--border-3`). The 404's way back is a lit pill link (accent-dim, 44px).
 - **Loading skeleton** (`ExchangeSection`): silhouette of the loaded layout — surface-2
   blocks with border-2 that pulse (opacity, off under reduced motion) for pills/headline,
   and an inset dashed panel with the chart's exact aspect ratio holding the mono status
   text. Never a big empty block.
 - **Forms** (`FinanceSection`): label above field (0.78rem `--text-2`); inputs/selects
-  inset bg, border-1, r-1, **min-height 2.75rem**; hover border-3, focus amber ring +
-  accent border. Fields flow in a wrapping row, the submit is a lit pill (amber-dim +
+  inset bg, border-1, r-1, **min-height 2.75rem**; hover border-3, focus accent ring +
+  accent border. Fields flow in a wrapping row, the submit is a lit pill (accent-dim +
   accent-border), full-width under 30rem. Inline errors use the Warning look (warn-dim,
   3px left edge) on their own line below the button, `role="alert"`.
 - **Row action** (e.g. Excluir): transparent 44×44 min target, `--text-3`; hover turns
-  `--warn` with `--warn-border` (destructive = terracotta, never a new red).
+  `--warn` with `--warn-border` (destructive = the amber warn, never a new red).
 
 ## Interaction rules
 
-- **Focus**: one amber ring everywhere (`index.css`): links, buttons, `[tabindex]`, summary
+- **Focus**: one accent ring everywhere (`index.css`): links, buttons, `[tabindex]`, summary
   → 2px `--accent` outline, offset 2px, r-1; inputs/selects/textareas → offset 1px. Only
   `:focus-visible`. If a container clips overflow, move the ring inside (negative offset).
 - **Tap targets**: ≥44px (2.75rem) on mobile for every interactive element — use

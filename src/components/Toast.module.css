@@ -10,7 +10,7 @@
   pointer-events: none;
 }
 
-/* A lamp switched on: raised surface, amber edge, soft glow — the same light as the lit bell. */
+/* A lamp switched on: raised surface, accent edge, soft glow — the same light as the lit bell. */
 .toast {
   pointer-events: auto;
   display: inline-flex;

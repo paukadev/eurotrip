@@ -1,41 +1,41 @@
 /*
  * Eurotrip — design system
- * Feel: a train window at dusk crossing Central Europe in winter —
- * deep cold-blue dark outside, warm amber lamplight inside.
+ * Feel: a snowy winter night in Central Europe — cold graphite dark,
+ * ice-blue light like snow under the tram's lamps.
  * Depth strategy: borders + subtle surface shifts (dark leans on borders).
  */
 
 :root {
   color-scheme: dark;
 
-  /* --- Surfaces: midnight indigo, whisper-quiet elevation steps --- */
-  --bg: #0c0e17; /* page canvas */
-  --surface-1: #12141f; /* cards / sections */
-  --surface-2: #191c2a; /* raised: hover, nested panels */
-  --surface-inset: #090a11; /* inset: map panel, code-like data */
+  /* --- Surfaces: cold graphite, whisper-quiet elevation steps --- */
+  --bg: #0a0e13; /* page canvas */
+  --surface-1: #10161d; /* cards / sections */
+  --surface-2: #172029; /* raised: hover, nested panels */
+  --surface-inset: #06090d; /* inset: map panel, code-like data */
 
-  /* --- Text hierarchy: warm-white lamplight fading to cool dusk --- */
-  --text-1: #f4f1ea; /* primary */
-  --text-2: #b8bccc; /* secondary / body */
-  --text-3: #7c8199; /* tertiary / metadata */
-  --text-muted: #565b70; /* disabled / faint */
+  /* --- Text hierarchy: snow white fading to frosted grey --- */
+  --text-1: #eef4f8; /* primary */
+  --text-2: #b3c0cd; /* secondary / body */
+  --text-3: #7a8899; /* tertiary / metadata */
+  --text-muted: #535e6b; /* disabled / faint */
 
   /* --- Borders: low-opacity, findable but never loud --- */
-  --border-1: rgba(233, 236, 255, 0.09); /* standard */
-  --border-2: rgba(233, 236, 255, 0.05); /* softer separation */
-  --border-3: rgba(233, 236, 255, 0.16); /* emphasis */
+  --border-1: rgba(220, 235, 255, 0.09); /* standard */
+  --border-2: rgba(220, 235, 255, 0.05); /* softer separation */
+  --border-3: rgba(220, 235, 255, 0.16); /* emphasis */
 
-  /* --- Accent: warm amber lamplight — the one color that means "warmth/secured/active" --- */
-  --accent: #e6a94e;
-  --accent-strong: #f2bd6b;
-  --accent-dim: rgba(230, 169, 78, 0.14); /* lit glow fill */
-  --accent-border: rgba(230, 169, 78, 0.4);
-  --accent-glow: rgba(230, 169, 78, 0.28);
+  /* --- Accent: ice-blue light — the one color that means "lit/secured/active" --- */
+  --accent: #7cc4f0;
+  --accent-strong: #a6d9f8;
+  --accent-dim: rgba(124, 196, 240, 0.14); /* lit glow fill */
+  --accent-border: rgba(124, 196, 240, 0.4);
+  --accent-glow: rgba(124, 196, 240, 0.28);
 
-  /* --- Semantic: pendente is "unlit" (cool, dim); warning is terracotta dusk --- */
-  --warn: #dd9a6c;
-  --warn-dim: rgba(221, 154, 108, 0.12);
-  --warn-border: rgba(221, 154, 108, 0.34);
+  /* --- Semantic: pendente is "unlit" (cool, dim); warning is a warm amber --- */
+  --warn: #e3a857;
+  --warn-dim: rgba(227, 168, 87, 0.12);
+  --warn-border: rgba(227, 168, 87, 0.34);
 
   /* --- Spacing scale (base 0.25rem) --- */
   --sp-1: 0.25rem;
@@ -87,7 +87,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle cold-dusk vignette so the dark isn't flat */
+/* Subtle frosty vignette so the dark isn't flat */
 body::before {
   content: "";
   position: fixed;
@@ -96,12 +96,12 @@ body::before {
   background:
     radial-gradient(
       120% 80% at 50% -10%,
-      rgba(120, 132, 210, 0.08),
+      rgba(140, 175, 215, 0.07),
       transparent 60%
     ),
     radial-gradient(
       90% 60% at 90% 0%,
-      rgba(230, 169, 78, 0.05),
+      rgba(124, 196, 240, 0.05),
       transparent 55%
     );
   pointer-events: none;
@@ -128,7 +128,7 @@ h1 {
   text-wrap: balance;
 }
 
-/* Section titles as departure-board "eyebrow" labels with an amber tick */
+/* Section titles as departure-board "eyebrow" labels with an ice-blue tick */
 h2 {
   display: flex;
   align-items: center;
@@ -180,7 +180,7 @@ a:hover {
   color: var(--accent-strong);
 }
 
-/* One focus language everywhere: the amber lamp ring, keyboard only */
+/* One focus language everywhere: the ice-blue lamp ring, keyboard only */
 a:focus-visible,
 [tabindex]:focus-visible,
 button:focus-visible,
