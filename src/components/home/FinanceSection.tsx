@@ -8,12 +8,8 @@ const NOVO = "__novo__";
 
 type State = { phase: "off" } | { phase: "loading" } | { phase: "failed" } | { phase: "ready"; gastos: Gasto[] };
 
-const dataHora = new Intl.DateTimeFormat("pt-BR", {
-  day: "2-digit",
-  month: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-});
+const dia = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit" });
+const hora = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
 export function FinanceSection() {
   const configurado = financeiroConfigurado();
@@ -66,22 +62,70 @@ function Resumo({ acerto }: { acerto: Acerto }) {
     acerto.transferencias.length === 0
       ? "Contas zeradas"
       : acerto.transferencias.map((t) => `${t.de} deve ${formatReais(t.valor)} a ${t.para}`).join(" · ");
+  const maior = Math.max(...acerto.porCasal.map((c) => c.pago), acerto.parte);
+  const pct = (valor: number) => `${maior > 0 ? (valor / maior) * 100 : 0}%`;
 
   return (
     <>
-      <div className={styles.cards}>
-        {acerto.porCasal.map((c) => (
-          <div key={c.casal} className={styles.card} data-testid="financeiro-casal">
-            <span className={styles.cardLabel}>{c.casal}</span>
-            <span className={styles.cardValue}>{formatReais(c.pago)}</span>
-          </div>
-        ))}
+      <div className={styles.acerto} data-testid="financeiro-acerto">
+        <p className="sr-only">{texto}</p>
+        <div aria-hidden="true">
+          {acerto.transferencias.length === 0 ? (
+            <div className={`${styles.trilho} ${styles.zerado}`}>
+              <span className={styles.estacao} />
+              <span className={styles.linha}>
+                <span className={styles.valorAcerto}>Contas zeradas</span>
+              </span>
+              <span className={styles.estacao} />
+            </div>
+          ) : (
+            acerto.transferencias.map((t) => (
+              <div key={`${t.de}>${t.para}`} className={styles.trilho}>
+                <span className={styles.ponta}>
+                  <span className={styles.papel}>deve</span>
+                  <span className={styles.casalNome}>{t.de}</span>
+                </span>
+                <span className={styles.estacao} />
+                <span className={styles.linha}>
+                  <span className={styles.valorAcerto}>{formatReais(t.valor)}</span>
+                </span>
+                <span className={`${styles.estacao} ${styles.estacaoAcesa}`} />
+                <span className={`${styles.ponta} ${styles.pontaVolta}`}>
+                  <span className={styles.papel}>recebe</span>
+                  <span className={styles.casalNome}>{t.para}</span>
+                </span>
+              </div>
+            ))
+          )}
+        </div>
       </div>
+
+      <ul className={styles.casais}>
+        {acerto.porCasal.map((c) => {
+          const saldo = c.saldo > 0 ? `+${formatReais(c.saldo)}` : c.saldo < 0 ? `−${formatReais(-c.saldo)}` : "em dia";
+          return (
+            <li key={c.casal} className={styles.casal} data-testid="financeiro-casal">
+              <span className={styles.casalNome}>{c.casal}</span>
+              <span className={styles.barra} aria-hidden="true">
+                <span className={styles.barraAcesa} style={{ width: pct(c.pago) }} />
+                <span className={styles.parteMarca} style={{ left: pct(acerto.parte) }} />
+              </span>
+              <span className={styles.pago}>{formatReais(c.pago)}</span>
+              <span
+                className={`${styles.saldo} ${c.saldo > 0 ? styles.saldoMais : c.saldo < 0 ? styles.saldoMenos : ""}`}
+              >
+                <span className="sr-only">saldo </span>
+                {saldo}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
       <p className={styles.total} data-testid="financeiro-total">
-        {`Total ${formatReais(acerto.totalGeral)} · ${formatReais(acerto.parte)} por casal`}
-      </p>
-      <p className={styles.acerto} data-testid="financeiro-acerto">
-        {texto}
+        Total <strong>{formatReais(acerto.totalGeral)}</strong>
+        {" · "}
+        <span className={styles.parteLegenda} aria-hidden="true" />
+        <strong>{formatReais(acerto.parte)}</strong> por casal
       </p>
     </>
   );
@@ -127,7 +171,10 @@ function Formulario({ casais }: { casais: string[] }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={enviar} noValidate>
+    <form className={styles.form} onSubmit={enviar} noValidate aria-labelledby="financeiro-novo">
+      <h3 id="financeiro-novo" className={styles.subtitulo}>
+        Novo gasto
+      </h3>
       {casais.length > 0 && (
         <label className={styles.campo}>
           <span>Casal</span>
@@ -182,6 +229,12 @@ function Lista({ gastos }: { gastos: Gasto[] }) {
 
   return (
     <>
+      <div className={styles.extratoTopo}>
+        <h3 className={styles.subtitulo}>Lançamentos</h3>
+        <span className={styles.contagem}>
+          {gastos.length} {gastos.length === 1 ? "gasto" : "gastos"}
+        </span>
+      </div>
       {erro && (
         <p className={styles.erro} role="alert">
           {erro}
@@ -190,11 +243,19 @@ function Lista({ gastos }: { gastos: Gasto[] }) {
       <ul className={styles.lista}>
         {gastos.map((gasto) => (
           <li key={gasto.id} className={styles.item} data-testid="financeiro-item">
-            <div className={styles.itemTexto}>
-              <span>{gasto.descricao}</span>
-              <span className={styles.meta}>
-                {gasto.criadoEm ? `${gasto.casal} · ${dataHora.format(gasto.criadoEm)}` : gasto.casal}
+            {gasto.criadoEm ? (
+              <time className={styles.quando} dateTime={gasto.criadoEm.toISOString()}>
+                <span>{dia.format(gasto.criadoEm)}</span>
+                <span className={styles.hora}>{hora.format(gasto.criadoEm)}</span>
+              </time>
+            ) : (
+              <span className={styles.quando} aria-hidden="true">
+                —
               </span>
+            )}
+            <div className={styles.itemTexto}>
+              <span className={styles.descricao}>{gasto.descricao}</span>
+              <span className={styles.meta}>{gasto.casal}</span>
             </div>
             <span className={styles.itemValor}>{formatReais(gasto.valor)}</span>
             <button

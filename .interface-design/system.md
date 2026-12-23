@@ -227,6 +227,18 @@ Always use these variables — no raw hex in components.
   blocks with border-2 that pulse (opacity, off under reduced motion) for pills/headline,
   and an inset dashed panel with the chart's exact aspect ratio holding the mono status
   text. Never a big empty block.
+- **Financeiro** (`FinanceSection.module.css`, home): reading order acerto → couples →
+  Novo gasto → Lançamentos. **Acerto** = inset card with a rail per transfer: "DEVE" couple
+  at an **unlit** dashed station → track (gradient `--border-3` → `--accent-border`) with the
+  amount in mono `--accent-strong` → **lit** station of the "RECEBE" couple; "Contas zeradas"
+  lights both stations. Visual `aria-hidden`, `.sr-only` keeps "X deve R$ … a Y". Under 30rem
+  the names sit on top, the track gets its own row. **Couples**: grid `name | bar | pago |
+  saldo`; the bar is the currency-bar language (dashed unlit track, lit fill = paid, scaled to
+  the largest) with a 2px `--text-1` tick at the equal share; saldo "+R$" `--accent-strong`,
+  "−R$" `--text-2`. Total line mono `--text-3` (values `--text-2`) with the same tick as a
+  legend. Sub-blocks use a quiet `h3` (0.78rem 600 `--text-2`). **Lançamentos** = one inset
+  statement list with `--border-2` row rules: mono date over time | description over couple |
+  mono amount | Excluir (row action); under 30rem the amount drops under the couple.
 - **Forms** (`FinanceSection`): label above field (0.78rem `--text-2`); inputs/selects
   inset bg, border-1, r-1, **min-height 2.75rem**; hover border-3, focus accent ring +
   accent border. Fields flow in a wrapping row, the submit is a lit pill (accent-dim +

@@ -4,49 +4,214 @@
   color: var(--text-3);
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: var(--sp-3);
-  margin-bottom: var(--sp-3);
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  padding: var(--sp-3) var(--sp-4);
-  background: var(--surface-2);
+/* --- Acerto: the settlement as a short rail, from who owes (unlit) to who is owed (lit) --- */
+.acerto {
+  padding: var(--sp-4);
+  background: var(--surface-inset);
   border: 1px solid var(--border-1);
   border-radius: var(--r-2);
 }
 
-.cardLabel {
-  font-size: 0.8rem;
-  color: var(--text-2);
+.trilho {
+  display: grid;
+  grid-template-columns: auto 0.7rem minmax(6rem, 1fr) 0.7rem auto;
+  align-items: center;
+  column-gap: var(--sp-3);
 }
 
-.cardValue {
+.trilho + .trilho {
+  margin-top: var(--sp-3);
+}
+
+.ponta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.pontaVolta {
+  text-align: right;
+}
+
+.papel {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.casalNome {
+  font-weight: 600;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+/* stations: who owes is unlit (dashed), who is owed is lit */
+.estacao {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px dashed var(--border-3);
+  border-radius: 50%;
+}
+
+.estacaoAcesa {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* the track carries the amount; it brightens toward the lit station */
+.linha {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.linha::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.5px;
+  background: linear-gradient(to right, var(--border-3), var(--accent-border));
+}
+
+.valorAcerto {
+  position: relative;
+  padding: 0.15rem var(--sp-3);
   font-family: var(--font-mono);
-  font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.25rem);
+  font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.3rem);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  color: var(--accent-strong);
+  background: var(--surface-inset);
+}
+
+.zerado {
+  grid-template-columns: 0.7rem minmax(6rem, 1fr) 0.7rem;
+}
+
+.zerado .estacao {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.zerado .linha::before {
+  background: var(--accent-border);
+}
+
+.zerado .valorAcerto {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+}
+
+/* --- Per couple: name | paid bar with the fair-share mark | paid | balance --- */
+.casais {
+  list-style: none;
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.casal {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 7rem) minmax(4rem, 1fr) auto 7.5rem;
+  align-items: center;
+  column-gap: var(--sp-3);
+}
+
+.barra {
+  position: relative;
+  height: 0.45rem;
+  border: 1px dashed var(--border-3);
+  border-radius: 999px;
+}
+
+.barraAcesa {
+  position: absolute;
+  inset: -1px auto -1px -1px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* the equal share every couple should reach */
+.parteMarca,
+.parteLegenda {
+  width: 2px;
+  height: 0.95rem;
+  border-radius: 1px;
+  background: var(--text-1);
+}
+
+.parteMarca {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.parteLegenda {
+  display: inline-block;
+  height: 0.7rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.05rem;
+}
+
+.pago,
+.saldo {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.pago {
   color: var(--text-1);
 }
 
-.total {
-  font-size: 0.85rem;
+.saldo {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.saldoMais {
+  color: var(--accent-strong);
+}
+
+.saldoMenos {
   color: var(--text-2);
 }
 
-.acerto {
-  margin-top: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
+.total {
+  margin: var(--sp-3) 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+.total strong {
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+/* sub-blocks inside the card: quiet labels, not section titles */
+.subtitulo {
+  margin: 0;
+  font-size: 0.78rem;
   font-weight: 600;
-  color: var(--accent);
-  background: var(--accent-dim);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--r-1);
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+
+.form .subtitulo {
+  flex-basis: 100%;
 }
 
 /* --- New entry: fields flow in one row on wide screens, stack on narrow --- */
@@ -136,43 +301,76 @@
   border-radius: var(--r-1);
 }
 
-/* --- Entries: data rows (inset, border-1, r-1) --- */
+/* --- Entries: a statement — when | what · who | amount | delete --- */
+.extratoTopo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  margin-bottom: var(--sp-2);
+}
+
+.contagem {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+.extratoTopo + .erro {
+  margin-bottom: var(--sp-2);
+}
+
 .lista {
   list-style: none;
-  margin: var(--sp-5) 0 0;
+  margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-
-.erro + .lista {
-  margin-top: var(--sp-2);
-}
-
-.item {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
   background: var(--surface-inset);
   border: 1px solid var(--border-1);
   border-radius: var(--r-1);
 }
 
+.item {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--sp-3);
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);
+}
+
+.item + .item {
+  border-top: 1px solid var(--border-2);
+}
+
+.quando {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+
+.hora {
+  font-size: 0.7rem;
+  color: var(--text-3);
+}
+
 .itemTexto {
   display: flex;
-  flex: 1;
   flex-direction: column;
   min-width: 0;
-  color: var(--text-1);
   overflow-wrap: anywhere;
 }
 
+.descricao {
+  color: var(--text-1);
+}
+
 .meta {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
   color: var(--text-3);
 }
 
@@ -210,19 +408,76 @@
     flex-basis: 100%;
   }
 
-  /* entry row: description on top, value + delete below */
+  .acerto {
+    padding: var(--sp-3);
+  }
+
+  /* names on top, the track with the amount takes its own row */
+  .trilho:not(.zerado) {
+    grid-template-columns: 0.7rem 1fr 1fr 0.7rem;
+    grid-template-areas:
+      "de de para para"
+      "e1 linha linha e2";
+    row-gap: var(--sp-2);
+  }
+
+  .trilho > .ponta:first-child {
+    grid-area: de;
+  }
+
+  .trilho > .estacao:nth-child(2) {
+    grid-area: e1;
+  }
+
+  .trilho > .linha {
+    grid-area: linha;
+  }
+
+  .trilho > .estacao:nth-child(4) {
+    grid-area: e2;
+  }
+
+  .trilho > .pontaVolta {
+    grid-area: para;
+  }
+
+  /* couple: name + amounts on line 1, the bar below */
+  .casal {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    row-gap: var(--sp-2);
+  }
+
+  .barra {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  /* entry: when | text | delete, amount under the text */
   .item {
-    flex-wrap: wrap;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      "quando texto excluir"
+      "quando valor excluir";
     row-gap: 0;
+    padding-block: var(--sp-2);
+  }
+
+  .quando {
+    grid-area: quando;
+    align-self: start;
   }
 
   .itemTexto {
-    flex-basis: 100%;
-    padding-top: var(--sp-2);
+    grid-area: texto;
+  }
+
+  .itemValor {
+    grid-area: valor;
+    font-size: 0.85rem;
   }
 
   .excluir {
-    margin-left: auto;
+    grid-area: excluir;
   }
 }
 
