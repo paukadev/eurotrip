@@ -163,7 +163,13 @@ Always use these variables — no raw hex in components.
   hover `--accent-border`.
 - **Data rows** (itinerary/lodging/transfer/financeiro entries): `--surface-inset` bg, border-1, r-1; times
   in `.time` = mono accent; titles in `.title` = `--text-1`, `flex: 1 1 auto`.
-- **Calendar reminder bell** (`CalendarReminderButton`): icon-only 2.5rem round (1.25rem glyph)
+- **Itinerary day as a line** (`ItineraryByDay.module.css`): the kind-glyph chips are the day's
+  stops on one vertical track (`.activity::before` at `--rail-x`, the glyph column centre;
+  1.5px `--border-1`, from the first stop's centre to the last; lit `--accent-border` on
+  today). Chips are opaque (`--surface-1` under the lit fill) so the track passes behind.
+  No row separators. Sticky day header 0.95rem mono with "8 paradas" (`--text-3`) on the
+  right.
+- **Calendar reminder bell** (`CalendarReminderButton`): icon-only 2.5rem round (1.25rem glyph), quiet when unlit (no ring, `--text-muted`)
   `<button>` in the itinerary row's first grid column (`bell time glyph title meta`),
   before the time. Unlit by default (`--text-3`, solid `--border-1`); lights on
   hover/focus; `.aceso` (lit: accent-dim fill, accent-border, glow) after the reminder is
