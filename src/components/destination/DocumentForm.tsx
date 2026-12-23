@@ -28,8 +28,10 @@ export function DocumentForm({ slug }: { slug: string }) {
     let driveId: string;
     try {
       ({ driveId } = await enviarArquivo(arquivo));
-    } catch {
-      setErro("Não foi possível enviar o arquivo ao Drive.");
+    } catch (causa) {
+      console.error("Falha ao enviar ao Drive:", causa);
+      const detalhe = causa instanceof Error && causa.message ? ` (${causa.message})` : "";
+      setErro(`Não foi possível enviar o arquivo ao Drive.${detalhe}`);
       setEnviando(false);
       return;
     }

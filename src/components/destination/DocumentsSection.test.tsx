@@ -243,7 +243,7 @@ describe("DocumentsSection — envio", () => {
     render(<DocumentsSection slug="praga" />);
     preencher("Passagem", arquivo());
     fireEvent.click(screen.getByRole("button", { name: "Anexar" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível enviar o arquivo ao Drive.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível enviar o arquivo ao Drive. (403)");
     expect(mAnexos.registrarAnexo).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Anexar" })).toBeEnabled();
   });
