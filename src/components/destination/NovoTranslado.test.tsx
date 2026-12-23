@@ -38,7 +38,7 @@ afterEach(() => vi.clearAllMocks());
 
 function renderizar(transfer: TransferItem[] = [PENDENTE]) {
   return render(
-    <TransferSection transfer={transfer} from="Cracóvia" slug="cracovia" dias={DIAS} proximo="Budapeste" />,
+    <TransferSection transfer={transfer} from="Cracóvia" docId="cracovia" dias={DIAS} proximo="Budapeste" />,
   );
 }
 
@@ -62,16 +62,15 @@ describe("Novo translado", () => {
     expect(within(form).getByLabelText("Chegada")).toHaveValue("Budapeste");
     expect(within(form).getByLabelText("Dia")).toHaveValue("2027-01-05");
 
-    fireEvent.change(within(form).getByLabelText("Tipo"), { target: { value: "ônibus" } });
+    fireEvent.change(within(form).getByLabelText("Tipo"), { target: { value: "onibus" } });
     fireEvent.change(within(form).getByLabelText("Saída"), { target: { value: "09:00" } });
     fireEvent.change(within(form).getByLabelText("Chegada às"), { target: { value: "16:10" } });
     fireEvent.change(within(form).getByLabelText("Valor"), { target: { value: "29,90" } });
     fireEvent.click(within(form).getByRole("button", { name: "Salvar" }));
 
     await waitFor(() =>
-      expect(mT.incluirTranslado).toHaveBeenCalledWith({
-        destino: "cracovia",
-        modo: "ônibus",
+      expect(mT.incluirTranslado).toHaveBeenCalledWith("cracovia", {
+        modo: "onibus",
         partida: "Cracóvia",
         chegada: "Budapeste",
         horario: "05/01 09:00 → 16:10",
@@ -91,6 +90,14 @@ describe("Novo translado", () => {
     fireEvent.click(within(form).getByRole("button", { name: "Salvar" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Valor inválido");
     expect(mT.incluirTranslado).not.toHaveBeenCalled();
+  });
+});
+
+describe("Sem documento do destino", () => {
+  it("viagem vinda do arquivo não mostra formulário nem botão", () => {
+    render(<TransferSection transfer={[PENDENTE]} from="Cracóvia" dias={DIAS} />);
+    expect(screen.queryByRole("button", { name: "Novo translado" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Comprado/ })).not.toBeInTheDocument();
   });
 });
 

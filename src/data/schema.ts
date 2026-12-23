@@ -56,6 +56,8 @@ const RawCoordenadasSchema = z.object({
 });
 
 const RawDestinoSchema = z.object({
+  /** Id do documento em `destinos` (só quando vem do Firestore), para gravar de volta. */
+  docId: z.string().optional(),
   name: z.string().optional(),
   label: z.string().optional(),
   slug: z.string().optional(),

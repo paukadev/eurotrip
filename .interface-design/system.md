@@ -223,7 +223,8 @@ Always use these variables — no raw hex in components.
   (`NovoRegistro`) with Tipo (mode glyph inside) · Partida (stay name) · Chegada (next stay)
   · Dia (default: last day) · Saída / Chegada às (mono times) · Valor · Moeda. The times
   become the card's schedule text ("05/01 09:00 → 13:20", next day when arrival < departure).
-  Saved in `translados` (Firestore) and merged into the trip by `TripProvider`.
+  Appended (`arrayUnion`, status pendente) to the `translados` list of the stay's
+  `destinos/{docId}` document, same shape as `viagem.json`; the trip subscription brings it back.
 - **Comprado button** (`Reserva.module.css` `.comprar`): only on **pendente** transfers, in
   the card footer (right). An unlit lamp pill — dashed `--border-3`, dashed 0.55rem dot —
   that lights on hover/focus (accent-dim fill, accent-border, glowing dot). Writes

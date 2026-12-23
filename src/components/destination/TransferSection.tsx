@@ -60,18 +60,18 @@ function BotaoComprado({ item, nome, onComprado }: { item: TransferItem; nome: s
 export function TransferSection({
   transfer,
   from,
-  slug,
+  docId,
   dias = [],
   proximo,
 }: {
   transfer: TransferItem[];
   from?: string;
-  /** Com o slug (e Firebase configurado), o card ganha "Novo translado" e o botão "Comprado". */
-  slug?: string;
+  /** Com o documento do destino (viagem vinda do Firestore), o card ganha "Novo translado" e "Comprado". */
+  docId?: string;
   dias?: CalendarDate[];
   proximo?: string;
 }) {
-  const editavel = Boolean(slug) && transladosConfigurado();
+  const editavel = Boolean(docId) && transladosConfigurado();
   const [mensagem, setMensagem] = useState<MensagemToast | null>(null);
   const proximoId = useRef(0);
   const mostrar = useCallback((texto: string) => setMensagem({ id: ++proximoId.current, texto }), []);
@@ -80,10 +80,10 @@ export function TransferSection({
   return (
     <section>
       <h2>Translado</h2>
-      {editavel && slug && (
+      {editavel && docId && (
         <NovoTranslado
-          key={slug}
-          slug={slug}
+          key={docId}
+          docId={docId}
           dias={dias}
           origem={from ?? ""}
           proximo={proximo}
