@@ -32,6 +32,7 @@ function ActivityRow({
   onCriado,
   naAgenda,
   editavel,
+  onEditar,
 }: {
   activity: Activity;
   city: string;
@@ -41,6 +42,8 @@ function ActivityRow({
   naAgenda: boolean;
   /** Pendente vira botão que marca como comprado. */
   editavel: boolean;
+  /** Tocar no texto abre o item no formulário, para edição. */
+  onEditar?: (activity: Activity) => void;
 }) {
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [comprando, setComprando] = useState(false);
@@ -78,7 +81,14 @@ function ActivityRow({
       </span>
       <span className={styles.title}>
         {showDate && activity.date && <span className={styles.date}>{formatDate(activity.date)}</span>}
-        {activity.title}
+        {onEditar && activity.ref ? (
+          <button type="button" className={styles.editar} onClick={() => onEditar(activity)}>
+            <span className="sr-only">Editar: </span>
+            {activity.title}
+          </button>
+        ) : (
+          activity.title
+        )}
       </span>
       {hasMeta && (
         <span className={styles.meta}>
@@ -133,9 +143,22 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
   const naAgenda = useNaAgenda(completo.itinerary, stay.slug);
 
   const editavel = roteiroConfigurado() && Boolean(stay.docId);
+  const [editando, setEditando] = useState<Activity | null>(null);
+  const editar = useCallback((activity: Activity) => setEditando(activity), []);
+  const fimEdicao = useCallback(() => setEditando(null), []);
 
   const novo = roteiroConfigurado() && (
-    <NovoRoteiro key={stay.slug} slug={stay.slug} dias={dias} today={today} onSalvo={mostrar} />
+    <NovoRoteiro
+      // Nova chave a cada item tocado: o formulário recomeça preenchido com ele.
+      key={`${stay.slug}:${editando?.id ?? "novo"}`}
+      slug={stay.slug}
+      docId={stay.docId}
+      dias={dias}
+      today={today}
+      onSalvo={mostrar}
+      edicao={editando ?? undefined}
+      onFimEdicao={fimEdicao}
+    />
   );
 
   if (groups.length === 0) {
@@ -189,7 +212,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                 {timed.length > 0 && (
                   <ul className={styles.list}>
                     {timed.map((activity) => (
-                      <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} naAgenda={naAgenda.has(activity.id)} editavel={editavel} />
+                      <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} naAgenda={naAgenda.has(activity.id)} editavel={editavel} onEditar={editavel ? editar : undefined} />
                     ))}
                   </ul>
                 )}
@@ -198,7 +221,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                     <p className={styles.untimed}>Sem horário definido</p>
                     <ul className={styles.list}>
                       {untimed.map((activity) => (
-                        <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} naAgenda={naAgenda.has(activity.id)} editavel={editavel} />
+                        <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} naAgenda={naAgenda.has(activity.id)} editavel={editavel} onEditar={editavel ? editar : undefined} />
                       ))}
                     </ul>
                   </>

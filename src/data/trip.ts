@@ -47,8 +47,12 @@ export interface TransferItem extends BookingItem {
  * ("atracao" | other categories), and only "atracao" activities carry
  * meaningful status/value semantics (still present, optional, on all).
  */
+/** Onde o item do roteiro mora no banco, para editá-lo: na lista do destino ou na subcoleção. */
+export type RefRoteiro = { tipo: "lista"; indice: number } | { tipo: "extra"; id: string };
+
 export interface Activity {
   id: string;
+  ref?: RefRoteiro;
   date?: CalendarDate;
   mapUrl?: string;
   time?: string;
@@ -292,6 +296,7 @@ export function normalizeActivity(
 
   return {
     id: `${staySlug}-atividade-${index}`,
+    ref: { tipo: "lista", indice: index },
     date,
     mapUrl,
     time: raw.horario,

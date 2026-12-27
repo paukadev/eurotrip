@@ -12,18 +12,21 @@ export function NovoRegistro({
   aberto,
   onAlternar,
   alternarRef,
+  editando = false,
   children,
 }: {
   rotulo: string;
   aberto: boolean;
   onAlternar: () => void;
   alternarRef: RefObject<HTMLButtonElement>;
+  /** Editando um item que já existe: a borda deixa de ser tracejada (a parada já está na linha). */
+  editando?: boolean;
   children: ReactNode;
 }) {
   const painelId = useId();
 
   return (
-    <div className={`${styles.novo} ${aberto ? styles.aberto : ""}`}>
+    <div className={`${styles.novo} ${aberto ? styles.aberto : ""} ${editando ? styles.editando : ""}`}>
       <button
         ref={alternarRef}
         type="button"
