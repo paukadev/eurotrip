@@ -29,12 +29,51 @@ service cloud.firestore {
     match /destinos/{doc} {
       allow read: if true;
       allow create, delete: if false;
-      // O app só acrescenta um translado pendente ao fim da lista; nada mais muda.
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['translados'])
+      // O app só acrescenta um translado pendente ao fim da lista, ou edita um item do roteiro.
+      allow update: if transladoAcrescentado() || roteiroEditado();
+    }
+
+    function transladoAcrescentado() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['translados'])
         && request.resource.data.translados is list
         && request.resource.data.translados.size() == resource.data.get('translados', []).size() + 1
         && request.resource.data.translados.hasAll(resource.data.get('translados', []))
         && transladoNovo(request.resource.data.translados[resource.data.get('translados', []).size()]);
+    }
+
+    // Exatamente um item do roteiro trocado por sua versão editada; o resto da lista fica igual.
+    function roteiroEditado() {
+      let antes = resource.data.get('roteiro', []);
+      let depois = request.resource.data.roteiro;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['roteiro'])
+        && depois is list
+        && depois.size() == antes.size()
+        && depois.removeAll(antes).size() == 1
+        && antes.removeAll(depois).size() == 1
+        && atividadeEditada(antes.removeAll(depois)[0], depois.removeAll(antes)[0]);
+    }
+
+    function camposRoteiro(a) {
+      return a.data is string
+        && a.data.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && a.get('horario', '') is string
+        && a.get('horario', '').matches('^(([01][0-9]|2[0-3]):[0-5][0-9])?$')
+        && a.tipo in ['passeio', 'atracao', 'refeicao', 'viagem', 'atividade']
+        && a.titulo is string
+        && a.titulo.size() >= 1
+        && a.titulo.size() <= 200
+        && a.titulo.matches('^\\S(.*\\S)?$');
+    }
+
+    // Na edição só data, horário, tipo e título mudam; status, valor, moeda e mapa ficam.
+    function atividadeEditada(velho, novo) {
+      return novo is map
+        && novo.keys().hasOnly(['data', 'horario', 'titulo', 'tipo', 'status', 'valor', 'moeda', 'mapa'])
+        && novo.get('status', null) == velho.get('status', null)
+        && novo.get('valor', null) == velho.get('valor', null)
+        && novo.get('moeda', null) == velho.get('moeda', null)
+        && novo.get('mapa', null) == velho.get('mapa', null)
+        && camposRoteiro(novo);
     }
 
     function local(valor) {
@@ -71,7 +110,9 @@ service cloud.firestore {
 
     match /destinos/{destino}/roteiro/{item} {
       allow read: if true;
-      allow update, delete: if false;
+      allow delete: if false;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['data', 'horario', 'tipo', 'titulo'])
+        && camposRoteiro(request.resource.data);
       allow create: if request.resource.data.keys().hasOnly(['data', 'horario', 'tipo', 'titulo', 'criadoEm'])
         && request.resource.data.keys().hasAll(['data', 'horario', 'tipo', 'titulo', 'criadoEm'])
         && request.resource.data.data is string
@@ -81,7 +122,7 @@ service cloud.firestore {
         && request.resource.data.tipo in ['passeio', 'atracao', 'refeicao', 'viagem', 'atividade']
         && request.resource.data.titulo is string
         && request.resource.data.titulo.size() >= 1
-        && request.resource.data.titulo.size() <= 120
+        && request.resource.data.titulo.size() <= 200
         && request.resource.data.titulo.matches('^\\S(.*\\S)?$')
         && request.resource.data.criadoEm == request.time;
     }

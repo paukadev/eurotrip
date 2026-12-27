@@ -36,6 +36,28 @@
   border-bottom-right-radius: 0;
 }
 
+/* Editing an existing stop: it is already on the line, so the edge is solid and carries the
+   accent; the sticky bar must not cover the toggle when it scrolls into view. */
+.alternar {
+  scroll-margin-top: calc(var(--bar-height) + var(--sp-3));
+}
+
+.editando .alternar,
+.editando .form {
+  border-style: solid;
+  border-color: var(--accent-border);
+}
+
+.editando .form {
+  border-top-color: var(--border-2);
+}
+
+.editando .estacao {
+  border-style: solid;
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
 /* Station chip: a smaller sibling of the itinerary glyph chip, unlit (dashed) */
 .estacao {
   flex: none;
@@ -239,6 +261,23 @@
   padding-top: var(--sp-3);
 }
 
+.cancelar {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: var(--sp-2) var(--sp-4);
+  font: inherit;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-1);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.cancelar:hover {
+  color: var(--text-1);
+}
+
 .salvar {
   flex: 0 0 auto;
   min-height: 2.75rem;
@@ -295,7 +334,7 @@
   }
 
   .salvar {
-    flex-basis: 100%;
+    flex: 1 1 auto;
   }
 }
 
@@ -305,6 +344,7 @@
   .mais::before,
   .mais::after,
   .caret,
+  .cancelar,
   .campo input,
   .campo select,
   .salvar {

@@ -242,6 +242,13 @@ Always use these variables — no raw hex in components.
   hit area via `::after`; sr-only ": marcar X como comprado". Writes `compras/{activityId}`
   (same as transfers); `TripProvider` lights the item. Toast "Roteiro comprado · X"; a failure
   goes in the row's `.aviso` (warn).
+- **Editar roteiro** (tap the stop's text): the title is a `<button>` that reads as plain text
+  (dotted underline + accent on hover/focus, 44px via negative margin). It reopens the "Novo
+  roteiro" collapse as **Editar roteiro**, prefilled, scrolled under the sticky bar and focused
+  on Descrição; the edge goes solid accent (the stop already exists). Quiet "Cancelar" beside
+  Salvar. Saves where the item lives: the `destinos/{slug}/roteiro/{id}` doc, or position
+  `indice` of `destinos/{docId}.roteiro` in a transaction (only data/horario/tipo/titulo
+  change). Toast "Roteiro atualizado · X".
 - **Novo roteiro** (`NovoRegistro.tsx` + `.module.css`, shared collapse; top of the itinerary card): a full-width 44px
   collapse button (`aria-expanded`/`aria-controls`) drawn as an **unlit station** — dashed
   `--border-3` edge, 2rem dashed chip with a "+" that turns "−" when open, rotating `▸`

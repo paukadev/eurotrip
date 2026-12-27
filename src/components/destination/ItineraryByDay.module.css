@@ -255,6 +255,39 @@
 }
 
 /* Aviso do sino: abaixo do título, na largura do título + meta */
+/* The stop's text opens it for editing: reads as plain text, a quiet dotted underline on
+   hover/focus says it can be touched. Min 44px tall without changing the row's rhythm. */
+.editar {
+  display: inline;
+  margin: -0.65rem 0;
+  padding: 0.65rem 0;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--r-1);
+  cursor: pointer;
+  text-decoration: underline dotted transparent;
+  text-underline-offset: 0.25em;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+.editar:hover,
+.editar:focus-visible {
+  color: var(--accent-strong);
+  text-decoration-color: var(--accent-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editar {
+    transition: none;
+  }
+}
+
 .aviso {
   grid-column: 4 / -1;
   color: var(--text-3);
