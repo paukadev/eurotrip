@@ -3,6 +3,7 @@ import type { CalendarDate } from "../../data/calendar";
 import { todayCalendarDate } from "../../data/calendar";
 import { groupItineraryByDay } from "../../data/derive";
 import { ouvirRoteiroExtra, roteiroConfigurado } from "../../data/roteiroExtra";
+import { marcarComprado } from "../../data/translados";
 import type { Activity, Stay } from "../../data/trip";
 import { formatDate, isSameCalendarDate, weekdayShort } from "../dateFormat";
 import { ItemStatusBadge } from "../ItemStatusBadge";
@@ -30,6 +31,7 @@ function ActivityRow({
   showDate,
   onCriado,
   naAgenda,
+  editavel,
 }: {
   activity: Activity;
   city: string;
@@ -37,8 +39,23 @@ function ActivityRow({
   showDate?: boolean;
   onCriado: (texto: string) => void;
   naAgenda: boolean;
+  /** Pendente vira botão que marca como comprado. */
+  editavel: boolean;
 }) {
   const [aviso, setAviso] = useState<Aviso | null>(null);
+  const [comprando, setComprando] = useState(false);
+
+  async function comprar() {
+    setAviso(null);
+    setComprando(true);
+    try {
+      await marcarComprado(activity.id);
+      onCriado(`Roteiro comprado · ${activity.title}`);
+    } catch {
+      setAviso({ texto: "Não foi possível marcar como comprado. Tente de novo.", tom: "warn" });
+      setComprando(false);
+    }
+  }
   const { glyph, label } = activityKindGlyph(activity.kind);
   const hasMeta = Boolean(activity.status || activity.value !== undefined || activity.mapUrl);
 
@@ -65,7 +82,14 @@ function ActivityRow({
       </span>
       {hasMeta && (
         <span className={styles.meta}>
-          {activity.status && <ItemStatusBadge status={activity.status} />}
+          {activity.status && (
+            <ItemStatusBadge
+              status={activity.status}
+              onMarcar={editavel ? () => void comprar() : undefined}
+              ocupado={comprando}
+              nome={activity.title}
+            />
+          )}
           <MoneyAmount value={activity.value} currency={activity.currency} />
           <MapLinkButton url={activity.mapUrl} label={activity.title} />
         </span>
@@ -107,6 +131,8 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
   const mostrar = useCallback((texto: string) => setMensagem({ id: ++proximoId.current, texto }), []);
   const fechar = useCallback(() => setMensagem(null), []);
   const naAgenda = useNaAgenda(completo.itinerary, stay.slug);
+
+  const editavel = roteiroConfigurado() && Boolean(stay.docId);
 
   const novo = roteiroConfigurado() && (
     <NovoRoteiro key={stay.slug} slug={stay.slug} dias={dias} today={today} onSalvo={mostrar} />
@@ -163,7 +189,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                 {timed.length > 0 && (
                   <ul className={styles.list}>
                     {timed.map((activity) => (
-                      <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} naAgenda={naAgenda.has(activity.id)} />
+                      <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} naAgenda={naAgenda.has(activity.id)} editavel={editavel} />
                     ))}
                   </ul>
                 )}
@@ -172,7 +198,7 @@ export function ItineraryByDay({ stay, today = todayCalendarDate() }: { stay: St
                     <p className={styles.untimed}>Sem horário definido</p>
                     <ul className={styles.list}>
                       {untimed.map((activity) => (
-                        <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} naAgenda={naAgenda.has(activity.id)} />
+                        <ActivityRow key={activity.id} activity={activity} city={stay.name} slug={stay.slug} showDate={group.outOfRange} onCriado={mostrar} naAgenda={naAgenda.has(activity.id)} editavel={editavel} />
                       ))}
                     </ul>
                   </>

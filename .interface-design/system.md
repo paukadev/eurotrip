@@ -236,6 +236,12 @@ Always use these variables — no raw hex in components.
   that lights on hover/focus (accent-dim fill, accent-border, glowing dot). Writes
   `compras/{itemId}`; `TripProvider` turns the item comprado, so the badge lights and the
   button disappears. Toast "Translado comprado · Praga → Pilsen".
+- **Pendente → comprado** (`ItemStatusBadge` with `onMarcar`, itinerary rows): when the stay
+  comes from Firestore, a pendente badge is a `<button>` — same dashed pill, ○ replaced by an
+  unlit dashed lamp dot; hover/focus lights it (accent-dim, accent-border, glowing dot); 44px
+  hit area via `::after`; sr-only ": marcar X como comprado". Writes `compras/{activityId}`
+  (same as transfers); `TripProvider` lights the item. Toast "Roteiro comprado · X"; a failure
+  goes in the row's `.aviso` (warn).
 - **Novo roteiro** (`NovoRegistro.tsx` + `.module.css`, shared collapse; top of the itinerary card): a full-width 44px
   collapse button (`aria-expanded`/`aria-controls`) drawn as an **unlit station** — dashed
   `--border-3` edge, 2rem dashed chip with a "+" that turns "−" when open, rotating `▸`
