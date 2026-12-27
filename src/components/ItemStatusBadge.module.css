@@ -28,3 +28,65 @@
   border-color: var(--border-3);
   border-style: dashed;
 }
+
+/* pendente that can be marked: an unlit lamp; hover/focus switches it on, the tap buys.
+   44px hit area without growing the pill. */
+.acionavel {
+  position: relative;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.acionavel::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 2.75rem);
+  height: 2.75rem;
+  transform: translate(-50%, -50%);
+}
+
+.lampada {
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  border: 1px dashed currentColor;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.acionavel:hover:not(:disabled),
+.acionavel:focus-visible {
+  color: var(--accent-strong);
+  background: var(--accent-dim);
+  border-style: solid;
+  border-color: var(--accent-border);
+}
+
+.acionavel:hover:not(:disabled) .lampada,
+.acionavel:focus-visible .lampada,
+.acionavel[aria-busy] .lampada {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.acionavel:disabled {
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acionavel,
+  .lampada {
+    transition: none;
+  }
+}

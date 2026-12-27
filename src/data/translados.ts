@@ -81,16 +81,17 @@ export async function marcarComprado(itemId: string): Promise<void> {
   await setDoc(doc(exigirDb(), "compras", itemId), { status: "comprado", criadoEm: serverTimestamp() });
 }
 
-/** Acende os translados marcados como comprados. */
+/** Acende os translados e itens do roteiro marcados como comprados. */
 export function aplicarExtras(trip: Trip, extras: ExtrasViagem): Trip {
   if (extras.comprados.size === 0) return trip;
+  const acender = <T extends { id: string; status?: string }>(item: T): T =>
+    item.status === "pendente" && extras.comprados.has(item.id) ? { ...item, status: "comprado" } : item;
   return {
     ...trip,
     stays: trip.stays.map((stay) => ({
       ...stay,
-      transfer: stay.transfer.map((item) =>
-        item.status === "pendente" && extras.comprados.has(item.id) ? { ...item, status: "comprado" } : item,
-      ),
+      transfer: stay.transfer.map(acender),
+      itinerary: stay.itinerary.map(acender),
     })),
   };
 }

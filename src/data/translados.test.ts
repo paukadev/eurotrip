@@ -32,6 +32,25 @@ describe("aplicarExtras", () => {
   });
 });
 
+describe("aplicarExtras no roteiro", () => {
+  it("acende o item do roteiro pendente marcado como comprado", () => {
+    const comRoteiro: Trip = {
+      ...TRIP,
+      stays: [
+        {
+          ...TRIP.stays[0],
+          itinerary: [
+            { id: "berlin-atividade-0", title: "Museu", kind: "atracao", status: "pendente", warnings: [] },
+            { id: "berlin-atividade-1", title: "Passeio", kind: "passeio", warnings: [] },
+          ],
+        },
+      ],
+    };
+    const trip = aplicarExtras(comRoteiro, { comprados: new Set(["berlin-atividade-0", "berlin-atividade-1"]) });
+    expect(trip.stays[0].itinerary.map((a) => a.status)).toEqual(["comprado", undefined]);
+  });
+});
+
 describe("docId do destino", () => {
   it("a estadia guarda o id do documento do Firestore, para gravar de volta", async () => {
     const { interpretarViagem } = await import("./trip");
